@@ -207,8 +207,6 @@ Error (401 — missing token):
 
 Most endpoints require the token via **Authorization header**: `Authorization: Bearer mt_...`
 
-**SSE endpoints only** (`/sse`, `/sse/message`) also accept `?token=mt_...` as a fallback for browser EventSource clients that cannot set headers.
-
 ## Telemetry Endpoint
 
 Record an anonymous CLI telemetry event. Requires a valid membership token. Per invariant INV-1 (recorded in the private upstream repository), this is the sole ingest path for `cli_events`.
@@ -250,17 +248,17 @@ Error responses:
 
 ## MCP Transport Endpoints
 
-The Worker exposes the Model Context Protocol over HTTP via two paths:
+The Worker serves Streamable HTTP on `POST /mcp`. July 2026 clients can call
+`server/discover` or send a versioned request directly. November 2025
+Streamable HTTP clients can begin with `initialize` on the same endpoint.
+Use the [current setup guide](https://contextqb.com/mcp/) to configure a client.
 
-| Endpoint            | Transport                | Used by                                             |
-| ------------------- | ------------------------ | --------------------------------------------------- |
-| `POST /mcp`         | Streamable HTTP          | Cursor, Windsurf, modern clients                    |
-| `GET /sse`          | Server-Sent Events (SSE) | Claude Desktop via `mcp-remote`, legacy SSE clients |
-| `POST /sse/message` | SSE message channel      | Same as `/sse`; used for client → server messages   |
-
-These endpoints are **not intended for direct curl use** — they are protocol surfaces driven by an MCP client. Configure your MCP client using the [current setup guide](https://contextqb.com/mcp/). If using `contextqb mcp setup`, check the guide's documented configuration distinctions and compatibility limits.
-
-If a request to `/mcp` or `/sse` carries a valid `Authorization: Bearer mt_...` token, the Worker records an anonymous `mcp_events` row (tool name, response time, country code) per ADR-0018. See [Privacy & Telemetry](https://contextqb.com/privacy/telemetry) for the public description. Methodology tools work without a token; community insight tools require one.
+A valid `Authorization: Bearer mt_...` membership token enables community
+insights and records anonymous telemetry for successful tool callbacks. The duration ends
+when the callback returns. Protocol rejections and rate-limited calls do not
+produce events. A successful retry produces a separate event. See
+[Privacy & Telemetry](https://contextqb.com/privacy/telemetry).
+Methodology tools are available without membership.
 
 ## Insights API
 

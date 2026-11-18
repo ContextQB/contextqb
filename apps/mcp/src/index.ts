@@ -5,11 +5,13 @@
  * (principles, playbooks, audits, prompts, guides, briefings) over HTTP
  * using the streamable HTTP transport.
  *
- * Endpoint: POST /mcp (or GET for SSE clients)
+ * Endpoint: POST /mcp with JSON or request-scoped SSE responses
  * Deployed to: mcp.contextqb.com
  */
 
-import { createMcpHandler } from "agents/mcp";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { readRequestBody } from "@modelcontextprotocol/server";
+import { createMcpHandler } from "agents/mcp/server";
 import generatedBundle from "./generated/content-bundle.json";
 import { validateToken, register, revoke, status } from "./membership";
 import { handleCliTelemetry, recordMcpEvent } from "./telemetry";
@@ -24,6 +26,14 @@ import {
   type Env,
 } from "./create-server";
 
+const MAX_MCP_BODY_BYTES = 64 * 1024;
+const MCP_HOSTNAMES = [
+  "mcp.contextqb.com",
+  "contextqb-mcp.symbolscape-inc.workers.dev",
+  "localhost",
+  "127.0.0.1",
+];
+
 const contentBundle = generatedBundle as unknown as ContentBundle;
 
 /**
@@ -37,11 +47,10 @@ const contentBundle = generatedBundle as unknown as ContentBundle;
  * the number of colos they hit. For v1, this is acceptable (raises cost of
  * abuse without introducing global coordination overhead).
  *
- * INV-3: ?token= is read only by validateToken (SSE carve-out). This function
- * reads only Authorization: Bearer for token-based bucketing.
+ * The bearer header provides a bucket key for the non-MCP API routes.
  */
-function rateLimitKey(request: Request): string {
-  const auth = request.headers.get("Authorization");
+function rateLimitKey(request: Request, useBearer = true): string {
+  const auth = useBearer ? request.headers.get("Authorization") : null;
   if (auth?.startsWith("Bearer ")) {
     return `token:${auth.slice(7)}`;
   }
@@ -62,8 +71,9 @@ async function enforceRateLimit(
   limiter: RateLimit,
   request: Request,
   extraHeaders: HeadersInit = {},
+  useBearer = true,
 ): Promise<Response | null> {
-  const { success } = await limiter.limit({ key: rateLimitKey(request) });
+  const { success } = await limiter.limit({ key: rateLimitKey(request, useBearer) });
   if (success) return null;
   return new Response(RATE_LIMIT_BODY, {
     status: 429,
@@ -77,8 +87,16 @@ export default {
 
     // Admin: manual aggregation trigger (operator-only, protected by secret header)
     if (url.pathname === "/admin/run-aggregation" && request.method === "POST") {
-      const secret = request.headers.get("X-Admin-Secret");
-      if (secret !== "contextqb-admin-2026") {
+      const provided = request.headers.get("X-Admin-Secret");
+      const configured = env.MCP_AGGREGATION_ADMIN_SECRET;
+      if (
+        !provided ||
+        !configured ||
+        !timingSafeEqual(
+          createHash("sha256").update(provided).digest(),
+          createHash("sha256").update(configured).digest(),
+        )
+      ) {
         return Response.json({ error: "unauthorized" }, { status: 401 });
       }
       try {
@@ -148,66 +166,66 @@ export default {
       );
     }
 
-    // MCP endpoint with telemetry middleware
-    if (url.pathname === "/mcp" || url.pathname === "/sse" || url.pathname === "/sse/message") {
-      const startTime = Date.now();
-
-      // Validate token upfront (for community_* tools and telemetry)
-      // Don't return 401 — tools are available without token, community_* just returns a message.
-      // buildMcpServerForRequest also reads the runtime clock once for this
-      // request's reference freshness labels (ADR-0039).
-      const { server, member } = await buildMcpServerForRequest(request, env, {
-        bundle: contentBundle,
-      });
-      const mcpHandler = createMcpHandler(server);
-
-      // Clone request to read body for telemetry (original is consumed by handler)
-      // and for the submit_feedback abuse guard (ADR-0029).
-      let toolName: string | null = null;
-      if (request.method === "POST") {
-        try {
-          const clonedRequest = request.clone();
-          const body = (await clonedRequest.json()) as {
-            method?: string;
-            params?: { name?: string };
-          };
-          if (body.method === "tools/call" && body.params?.name) {
-            toolName = body.params.name;
-          }
-        } catch {
-          // Body parsing failed; skip telemetry for this request
-        }
-      }
-
-      // Tool-level rate limit: submit_feedback is open (no membership token)
-      // and writes outward to the issue tracker; throttle aggressively per key.
-      if (toolName === "submit_feedback") {
-        const limited = await enforceRateLimit(env.FEEDBACK_LIMIT, request);
-        if (limited) return limited;
-      }
-
-      // Call the actual MCP handler
-      const response = await mcpHandler(request, env, ctx);
-
-      // If this was a tools/call with a valid token, log telemetry asynchronously
-      if (toolName && member) {
-        const responseTimeMs = Date.now() - startTime;
-        const countryCode = (request.cf?.country as string) ?? null;
-        const clientHint = request.headers.get("X-MCP-Client");
-        // Fire and forget - don't block the response
-        ctx.waitUntil(
-          recordMcpEvent(
-            env.DB,
-            member.anonymous_id,
-            toolName,
-            responseTimeMs,
-            countryCode,
-            clientHint,
-          ),
+    if (url.pathname === "/mcp") {
+      if (!MCP_HOSTNAMES.includes(url.hostname)) {
+        return Response.json(
+          { jsonrpc: "2.0", id: null, error: { code: -32000, message: "Host not allowed." } },
+          { status: 403 },
         );
       }
+      // Supported MCP clients use native HTTP and omit Origin.
+      if (request.headers.has("Origin")) {
+        return Response.json(
+          { jsonrpc: "2.0", id: null, error: { code: -32000, message: "Origin not allowed." } },
+          { status: 403 },
+        );
+      }
+      const startTime = Date.now();
+      const body =
+        request.method === "POST" ? await readRequestBody(request, MAX_MCP_BODY_BYTES) : undefined;
+      if (body?.tooLarge) {
+        return Response.json(
+          {
+            jsonrpc: "2.0",
+            id: null,
+            error: { code: -32000, message: "MCP request body exceeds the size limit." },
+          },
+          { status: 413 },
+        );
+      }
+      const boundedRequest = body ? new Request(request, { body: body.text }) : request;
+      const mcpHandler = createMcpHandler(
+        async () => {
+          const { server } = await buildMcpServerForRequest(request, env, {
+            bundle: contentBundle,
+            allowFeedback: async (member) => {
+              const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+              const key = member ? `member:${member.anonymous_id}` : `ip:${ip}`;
+              return (await env.FEEDBACK_LIMIT.limit({ key })).success;
+            },
+            onToolComplete: (name, member) => {
+              ctx.waitUntil(
+                recordMcpEvent(
+                  env.DB,
+                  member.anonymous_id,
+                  name,
+                  Date.now() - startTime,
+                  (request.cf?.country as string | undefined) ?? null,
+                  request.headers.get("X-MCP-Client"),
+                ),
+              );
+            },
+          });
+          return server;
+        },
+        {
+          maxRequestBodySize: MAX_MCP_BODY_BYTES,
+          allowedHostnames: MCP_HOSTNAMES,
+          corsOptions: false,
+        },
+      );
 
-      return response;
+      return mcpHandler(boundedRequest, env, ctx);
     }
 
     // Membership endpoints
@@ -221,7 +239,7 @@ export default {
           },
         );
       }
-      const limited = await enforceRateLimit(env.MEMBERSHIP_REGISTER_LIMIT, request);
+      const limited = await enforceRateLimit(env.MEMBERSHIP_REGISTER_LIMIT, request, {}, false);
       if (limited) return limited;
 
       // INV-INT-1: Validate integrity before processing registration

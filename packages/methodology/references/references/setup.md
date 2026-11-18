@@ -2,7 +2,7 @@
 id: setup
 title: Setup, compatibility and controls
 summary: Neutral, dated facts about exact commands, file locations, configuration shapes and safety controls — which instruction files each agent reads, how permissions and planning work, MCP client configuration, CI and git setup, platform secrets and provider policies. No recommendation.
-version: 0.1.4
+version: 0.1.6
 audience:
   - novice-builder
   - founder
@@ -698,9 +698,9 @@ entries:
     role: The configuration shape each named client documents for adding a remote MCP server, shown with the ContextQB server address and no credentials.
     status: current
     owner: ContextQB editorial
-    review_by: "2026-11-07"
+    review_by: "2026-12-13"
     review_trigger: A listed client changes its MCP configuration format or file location, or the ContextQB endpoint changes.
-    limits: Anonymous configurations only; they give access to the public methodology tools. Token-bearing configurations come only from the contextqb mcp setup command. Shapes follow each client's documentation on the check date and were not run against the live clients; the one exception is the Cursor fact for ContextQB's own setup output, which records what ContextQB emits rather than a documented vendor shape. Antigravity and the Devin Local agent were not checked.
+    limits: Anonymous configurations cover the public methodology tools. The contextqb mcp setup command also produces token-bearing configurations. The runtime notes describe local macOS tests of an unpublished candidate. The Cascade row describes the documented legacy agent as of October 7, 2026. Its former documentation now redirects to Devin Local. Antigravity, the Devin Local agent and one-click installs were outside these runtime tests.
     facts:
       - subject: Claude Code
         value: Remote servers are added with claude mcp add --transport http; in .mcp.json and other JSON configuration the type field is http (streamable-http is accepted as an alias). The SSE transport is deprecated in favour of HTTP. The command writes to local scope (the current project, for you only) unless --scope project or --scope user is given; --scope user makes the server available in every project.
@@ -710,8 +710,8 @@ entries:
           language: shell
           text: claude mcp add --transport http --scope user contextqb https://mcp.contextqb.com/mcp
       - subject: Claude Desktop — local configuration file
-        value: Local (stdio) servers are configured in claude_desktop_config.json under mcpServers, at ~/Library/Application Support/Claude/ on macOS and %APPDATA%\Claude\ on Windows. Remote servers can be added natively as Custom Connectors in Claude's settings, or through the third-party mcp-remote bridge, which runs as a local stdio server.
-        applies_to: MCP documentation (connect to local and remote servers); mcp-remote 0.14.3 README
+        value: Claude Desktop loads local stdio servers from the mcpServers object in claude_desktop_config.json. On macOS it is in ~/Library/Application Support/Claude/ and on Windows it is in %APPDATA%\Claude\. The example runs the third-party mcp-remote bridge as a local stdio process. Claude's account-level Custom Connectors are a separate remote setup and require a reachable HTTPS endpoint.
+        applies_to: Claude Desktop local configuration documentation and ContextQB's anonymous setup output
         evidence: [mcp-local-servers, mcp-remote-servers, mcp-remote-readme, contextqb-mcp-page]
         snippet:
           language: json
@@ -724,7 +724,7 @@ entries:
                 }
               }
             }
-        note: mcp-remote is a community package (punkpeye/mcp-remote), not part of Claude Desktop; its README says it can be removed once a client supports remote, authorized servers directly.
+        note: ContextQB tested Claude Desktop 1.569.0 with mcp-remote pinned to 0.16.6 on November 17, 2026. The anonymous loopback test retrieved a lesson and a setup reference before and after restart. The npx example resolves an unpinned version. Account-level Custom Connectors were outside the test.
       - subject: ContextQB remote MCP endpoint
         value: The hosted ContextQB MCP server is at https://mcp.contextqb.com/mcp; methodology tools work without a token, and the community_* tools need a membership token.
         applies_to: contextqb.com MCP page
@@ -732,7 +732,7 @@ entries:
       - subject: Cursor — documented remote shape
         value: Servers are configured in .cursor/mcp.json (project) or ~/.cursor/mcp.json (global) under mcpServers. The documented remote-server shape uses a url (optional headers); a type field is documented only for stdio servers, where "stdio" is required.
         applies_to: Cursor MCP documentation
-        evidence: [cursor-mcp]
+        evidence: [cursor-mcp, contextqb-cursor-setup-output]
         snippet:
           language: json
           text: |-
@@ -743,8 +743,9 @@ entries:
                 }
               }
             }
+        note: Cursor 3.30.14 loaded this anonymous shape in a disposable macOS workspace on November 17, 2026. A loopback endpoint served a lesson and a setup reference.
       - subject: Cursor — ContextQB setup output
-        value: ContextQB's own Cursor configuration, printed by contextqb mcp setup --client cursor and given in the MCP page source, adds a type field set to http to the documented remote shape. Cursor's MCP documentation lists a type field only for stdio servers, so this field is ContextQB's choice, not a documented requirement. Whether Cursor accepts it has not been tested, and neither shape has been run against a live Cursor client.
+        value: "The contextqb mcp setup --client cursor command and MCP page source add an explicit type: http field to the documented remote shape. Cursor's documentation describes a type field for stdio servers. The website's dedicated Cursor install link uses the URL-only shape."
         applies_to: "@context-qb/cli 2.5.0 generator (contextqb mcp setup --client cursor) and the MCP page source in this release"
         evidence: [contextqb-cursor-setup-output]
         snippet:
@@ -758,6 +759,7 @@ entries:
                 }
               }
             }
+        note: Cursor 3.30.14 accepted the anonymous HTTP config in a disposable macOS workspace on November 17, 2026. The test used a separate server name and loopback endpoint and verified a lesson and setup reference. A separate run of the published CLI 2.5.0 with a disposable opted-out profile emitted the same configuration fields. Token-bearing configuration was outside this test.
       - subject: Devin Desktop — Cascade agent
         value: The legacy Cascade agent reads ~/.config/devin/mcp_config.json (macOS and Linux) or %APPDATA%\devin\mcp_config.json (Windows); remote HTTP servers need a serverUrl or url field. The default Devin Local agent configures MCP servers in the Devin CLI configuration files instead.
         applies_to: Devin Desktop Cascade MCP documentation
@@ -804,12 +806,12 @@ entries:
         locator: "MCP page > Fastest setup; Community insight tools (token-gated)"
       - id: contextqb-cursor-setup-output
         url: "https://contextqb.com/mcp/"
-        checked_on: "2026-10-07"
+        checked_on: "2026-11-17"
         source_kind: first-party-source
-        locator: "Cursor block in the MCP page source of this release (unreleased when checked), verified locally against generateCursorConfig in @context-qb/cli 2.5.0, the PC-1 fixture, cursor.json and its README; the live page was not checked"
+        locator: "ContextQB MCP page > Cursor setup. The local qualification also exercised both anonymous shapes with Cursor 3.30.14 and checked the published CLI 2.5.0 output using a disposable opted-out profile."
       - id: cursor-mcp
-        url: "https://cursor.com/docs/context/mcp"
-        checked_on: "2026-10-07"
+        url: "https://cursor.com/docs/mcp"
+        checked_on: "2026-11-17"
         source_kind: vendor-docs
         locator: "Model Context Protocol > Using mcp.json (Remote Server); STDIO server configuration; Configuration locations"
       - id: devin-cascade-mcp
@@ -823,15 +825,15 @@ entries:
         source_kind: specification
         locator: "Connect to local MCP servers > configuration file location (macOS, Windows)"
       - id: mcp-remote-readme
-        url: "https://registry.npmjs.org/mcp-remote"
-        checked_on: "2026-10-07"
+        url: "https://registry.npmjs.org/mcp-remote/0.16.6"
+        checked_on: "2026-11-17"
         source_kind: first-party-source
-        locator: "Registry document: dist-tags.latest (0.14.3), repository; readme > Usage"
+        locator: "Package metadata for the pinned bridge in the November 17 native Claude Desktop loopback and restart checks."
       - id: mcp-remote-servers
-        url: "https://modelcontextprotocol.io/docs/develop/connect-remote-servers"
-        checked_on: "2026-10-07"
-        source_kind: specification
-        locator: "Connect to remote MCP Servers > What are Custom Connectors?; Connecting to a Remote MCP Server"
+        url: "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
+        checked_on: "2026-11-17"
+        source_kind: vendor-docs
+        locator: "Getting started with custom connectors using remote MCP > add your own remote MCP server and endpoint requirements."
       - id: vscode-mcp-configuration
         url: "https://code.visualstudio.com/docs/agents/reference/mcp-configuration"
         checked_on: "2026-10-31"

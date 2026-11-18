@@ -1,7 +1,7 @@
 /**
  * Membership module — single source of truth for token validation and member mutations.
  *
- * INV-3: This is the ONLY file that reads Authorization header or ?token= query param.
+ * INV-3: Membership credentials are verified here using the Authorization bearer header.
  * INV-5: This is the ONLY file that issues DELETE FROM cli_events or mcp_events.
  * INV-TOK-1: Tokens stored as sha256(token); plaintext only on client + wire.
  *
@@ -57,32 +57,15 @@ function errorResponse(
 }
 
 /**
- * Validate token from Authorization header or ?token= query param.
+ * Validate an Authorization bearer token.
  * Returns Member on success, or a 401 Response on failure.
- *
- * INV-3: This is the ONLY function that reads Authorization or ?token=.
- * ?token= is accepted ONLY for SSE endpoints (pathname starts with /sse).
- * All other endpoints require Authorization: Bearer.
  */
 export async function validateToken(request: Request, env: Env): Promise<Member | Response> {
   const authHeader = request.headers.get("Authorization");
-  const url = new URL(request.url);
-  const queryToken = url.searchParams.get("token");
-  const isSSE = url.pathname.startsWith("/sse");
-
-  let token: string | null = null;
-
-  if (authHeader?.startsWith("Bearer ")) {
-    token = authHeader.slice(7);
-  } else if (queryToken && isSSE) {
-    token = queryToken;
-  }
+  const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
 
   if (!token) {
-    const hint = isSSE
-      ? "Authorization header or ?token= query param required"
-      : "Authorization: Bearer <token> header required";
-    return errorResponse("missing_token", hint, 401);
+    return errorResponse("missing_token", "Authorization: Bearer <token> header required", 401);
   }
 
   const tokenHash = await hashToken(token);

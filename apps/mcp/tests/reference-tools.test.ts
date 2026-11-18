@@ -16,8 +16,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { InMemoryTransport, type McpServer } from "@modelcontextprotocol/server";
 
 import { buildBundle, canonicalSources } from "../scripts/bundle-content";
 import { PRICING_RESPONSE_NOTICE } from "../src/reference-render";

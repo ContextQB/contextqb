@@ -4,10 +4,14 @@
  * Extracted from index.ts so tests can build the real server (tools and
  * resources) without importing `agents/mcp`, which needs the Workers runtime.
  * index.ts keeps the fetch handler, authentication endpoints, telemetry,
- * rate limits and the scheduled aggregation; behaviour there is unchanged.
+ * and scheduled aggregation. Tool callbacks apply the request-scoped policies.
  */
 
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import {
+  McpServer,
+  type StandardSchemaWithJSON,
+  type ToolCallback,
+} from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { validateToken } from "./membership";
 import type { Member } from "./membership";
@@ -30,6 +34,7 @@ export const SERVER_VERSION = "0.1.0";
 const URI_SCHEME = "contextqb";
 
 export interface Env {
+  MCP_AGGREGATION_ADMIN_SECRET?: string;
   DB: D1Database;
   // Rate Limiting bindings (ADR-0018, Tranche G).
   // Configured in wrangler.jsonc under "ratelimits".
@@ -296,19 +301,45 @@ export interface ServerContext {
   // One UTC calendar date per request, used for every reference freshness
   // judgement in the response (ADR-0039). Never a build or bundle date.
   evaluationDate: string;
+  allowFeedback?: () => Promise<boolean>;
+  onToolComplete?: (name: string) => void;
 }
 
 export function createServer(ctx: ServerContext): McpServer {
-  const server = new McpServer({
-    name: SERVER_NAME,
-    version: SERVER_VERSION,
-  });
+  const server = new McpServer(
+    { name: SERVER_NAME, version: SERVER_VERSION },
+    {
+      capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
+      maxToolInputElements: 512,
+    },
+  );
+
+  function registerTool<Schema extends StandardSchemaWithJSON>(
+    name: string,
+    config: { description: string; inputSchema: Schema },
+    handler: ToolCallback<Schema>,
+  ) {
+    const guarded = (async (...args: Parameters<ToolCallback<Schema>>) => {
+      if (name === "submit_feedback" && ctx.allowFeedback && !(await ctx.allowFeedback())) {
+        return {
+          content: [{ type: "text", text: "Too many requests. Try again in a minute." }],
+          isError: true,
+        };
+      }
+      const result = await Reflect.apply(handler, undefined, args);
+      if (!result.isError) ctx.onToolComplete?.(name);
+      return result;
+    }) as ToolCallback<Schema>;
+    server.registerTool(name, config, guarded);
+  }
 
   // List tools
-  server.tool(
+  registerTool(
     "list_principles",
-    "List every ContextQB architecture principle with its URI, title, and summary.",
-    {},
+    {
+      description: "List every ContextQB architecture principle with its URI, title, and summary.",
+      inputSchema: z.object({}),
+    },
     async () => ({
       content: [
         { type: "text", text: renderSummaryList(ctx.bundle, "principles", "ContextQB Principles") },
@@ -316,19 +347,23 @@ export function createServer(ctx: ServerContext): McpServer {
     }),
   );
 
-  server.tool(
+  registerTool(
     "get_principle",
-    "Get the full Markdown content of a ContextQB principle by id.",
-    { id: idSchema },
+    {
+      description: "Get the full Markdown content of a ContextQB principle by id.",
+      inputSchema: z.object({ id: idSchema }),
+    },
     async ({ id }) => ({
       content: [{ type: "text", text: renderFullDocument(ctx.bundle, "principles", id) }],
     }),
   );
 
-  server.tool(
+  registerTool(
     "list_playbooks",
-    "List every ContextQB playbook with its URI, title, and summary.",
-    {},
+    {
+      description: "List every ContextQB playbook with its URI, title, and summary.",
+      inputSchema: z.object({}),
+    },
     async () => ({
       content: [
         { type: "text", text: renderSummaryList(ctx.bundle, "playbooks", "ContextQB Playbooks") },
@@ -336,19 +371,23 @@ export function createServer(ctx: ServerContext): McpServer {
     }),
   );
 
-  server.tool(
+  registerTool(
     "get_playbook",
-    "Get the full Markdown content of a ContextQB playbook by id.",
-    { id: idSchema },
+    {
+      description: "Get the full Markdown content of a ContextQB playbook by id.",
+      inputSchema: z.object({ id: idSchema }),
+    },
     async ({ id }) => ({
       content: [{ type: "text", text: renderFullDocument(ctx.bundle, "playbooks", id) }],
     }),
   );
 
-  server.tool(
+  registerTool(
     "list_audits",
-    "List every ContextQB audit template with its URI, title, and summary.",
-    {},
+    {
+      description: "List every ContextQB audit template with its URI, title, and summary.",
+      inputSchema: z.object({}),
+    },
     async () => ({
       content: [
         {
@@ -359,19 +398,23 @@ export function createServer(ctx: ServerContext): McpServer {
     }),
   );
 
-  server.tool(
+  registerTool(
     "get_audit_prompt",
-    "Get the full Markdown content of a ContextQB audit template by id.",
-    { id: idSchema },
+    {
+      description: "Get the full Markdown content of a ContextQB audit template by id.",
+      inputSchema: z.object({ id: idSchema }),
+    },
     async ({ id }) => ({
       content: [{ type: "text", text: renderFullDocument(ctx.bundle, "audits", id) }],
     }),
   );
 
-  server.tool(
+  registerTool(
     "list_prompts",
-    "List every ContextQB reusable agent prompt with its URI, title, and summary.",
-    {},
+    {
+      description: "List every ContextQB reusable agent prompt with its URI, title, and summary.",
+      inputSchema: z.object({}),
+    },
     async () => ({
       content: [
         { type: "text", text: renderSummaryList(ctx.bundle, "prompts", "ContextQB Prompts") },
@@ -379,19 +422,24 @@ export function createServer(ctx: ServerContext): McpServer {
     }),
   );
 
-  server.tool(
+  registerTool(
     "get_prompt",
-    "Get the full Markdown content of a ContextQB prompt by id.",
-    { id: idSchema },
+    {
+      description: "Get the full Markdown content of a ContextQB prompt by id.",
+      inputSchema: z.object({ id: idSchema }),
+    },
     async ({ id }) => ({
       content: [{ type: "text", text: renderFullDocument(ctx.bundle, "prompts", id) }],
     }),
   );
 
-  server.tool(
+  registerTool(
     "list_guides",
-    "List every ContextQB guide with its URI, title, and summary. Guides are longer-form teaching frames that sit above principles and playbooks — they help builders think about a problem before solving it.",
-    {},
+    {
+      description:
+        "List every ContextQB guide with its URI, title, and summary. Guides are longer-form teaching frames that sit above principles and playbooks — they help builders think about a problem before solving it.",
+      inputSchema: z.object({}),
+    },
     async () => ({
       content: [
         { type: "text", text: renderSummaryList(ctx.bundle, "guides", "ContextQB Guides") },
@@ -399,19 +447,24 @@ export function createServer(ctx: ServerContext): McpServer {
     }),
   );
 
-  server.tool(
+  registerTool(
     "get_guide",
-    "Get the full Markdown content of a ContextQB guide by id.",
-    { id: idSchema },
+    {
+      description: "Get the full Markdown content of a ContextQB guide by id.",
+      inputSchema: z.object({ id: idSchema }),
+    },
     async ({ id }) => ({
       content: [{ type: "text", text: renderFullDocument(ctx.bundle, "guides", id) }],
     }),
   );
 
-  server.tool(
+  registerTool(
     "list_briefings",
-    "List every ContextQB briefing with its URI, title, and summary. Briefings are short, focused pieces — comparisons, conceptual clarifications, 'X vs Y' distinctions. Each one is framed by a specific question or idea.",
-    {},
+    {
+      description:
+        "List every ContextQB briefing with its URI, title, and summary. Briefings are short, focused pieces — comparisons, conceptual clarifications, 'X vs Y' distinctions. Each one is framed by a specific question or idea.",
+      inputSchema: z.object({}),
+    },
     async () => ({
       content: [
         { type: "text", text: renderSummaryList(ctx.bundle, "briefings", "ContextQB Briefings") },
@@ -419,34 +472,42 @@ export function createServer(ctx: ServerContext): McpServer {
     }),
   );
 
-  server.tool(
+  registerTool(
     "get_briefing",
-    "Get the full Markdown content of a ContextQB briefing by id.",
-    { id: idSchema },
+    {
+      description: "Get the full Markdown content of a ContextQB briefing by id.",
+      inputSchema: z.object({ id: idSchema }),
+    },
     async ({ id }) => ({
       content: [{ type: "text", text: renderFullDocument(ctx.bundle, "briefings", id) }],
     }),
   );
 
-  server.tool(
+  registerTool(
     "get_architecture_principles",
-    "Get a single Markdown briefing document containing every ContextQB architecture principle. Use this to give an agent a full architectural context in one shot.",
-    {},
+    {
+      description:
+        "Get a single Markdown briefing document containing every ContextQB architecture principle. Use this to give an agent a full architectural context in one shot.",
+      inputSchema: z.object({}),
+    },
     async () => ({
       content: [{ type: "text", text: buildArchitecturePrinciplesBriefing(ctx.bundle) }],
     }),
   );
 
-  server.tool(
+  registerTool(
     "generate_audit_instruction",
-    "Generate a complete agent instruction document by combining an audit template with a target system description.",
     {
-      audit_id: z.string().describe("The id of the audit template (see list_audits)."),
-      target_system: z.string().min(1).describe("A one-line description of the system to audit."),
-      repo_path: z
-        .string()
-        .optional()
-        .describe("Optional path to the repo or directory being audited."),
+      description:
+        "Generate a complete agent instruction document by combining an audit template with a target system description.",
+      inputSchema: z.object({
+        audit_id: z.string().describe("The id of the audit template (see list_audits)."),
+        target_system: z.string().min(1).describe("A one-line description of the system to audit."),
+        repo_path: z
+          .string()
+          .optional()
+          .describe("Optional path to the repo or directory being audited."),
+      }),
     },
     async ({ audit_id, target_system, repo_path }) => ({
       content: [
@@ -458,11 +519,14 @@ export function createServer(ctx: ServerContext): McpServer {
     }),
   );
 
-  server.tool(
+  registerTool(
     "generate_feature_planning_prompt",
-    "Generate a feature planning prompt by combining the feature-planning playbook with a feature description.",
     {
-      feature_description: z.string().min(1).describe("A description of the feature to plan."),
+      description:
+        "Generate a feature planning prompt by combining the feature-planning playbook with a feature description.",
+      inputSchema: z.object({
+        feature_description: z.string().min(1).describe("A description of the feature to plan."),
+      }),
     },
     async ({ feature_description }) => ({
       content: [
@@ -471,57 +535,70 @@ export function createServer(ctx: ServerContext): McpServer {
     }),
   );
 
-  server.tool(
+  registerTool(
     "generate_refactor_plan_prompt",
-    "Generate a refactor plan prompt by combining the refactor-planning playbook with a scope description.",
     {
-      scope: z
-        .string()
-        .min(1)
-        .describe("The scope of the refactor (e.g. module, feature, or system area)."),
+      description:
+        "Generate a refactor plan prompt by combining the refactor-planning playbook with a scope description.",
+      inputSchema: z.object({
+        scope: z
+          .string()
+          .min(1)
+          .describe("The scope of the refactor (e.g. module, feature, or system area)."),
+      }),
     },
     async ({ scope }) => ({
       content: [{ type: "text", text: buildRefactorPlanPrompt(ctx.bundle, scope) }],
     }),
   );
 
-  server.tool(
+  registerTool(
     "get_anti_spaghetti_checklist",
-    "Get the ContextQB anti-spaghetti checklist as a Markdown document.",
-    {},
+    {
+      description: "Get the ContextQB anti-spaghetti checklist as a Markdown document.",
+      inputSchema: z.object({}),
+    },
     async () => ({
       content: [{ type: "text", text: buildAntiSpaghettiChecklist(ctx.bundle) }],
     }),
   );
 
-  server.tool(
+  registerTool(
     "get_naming_convention_checklist",
-    "Get the ContextQB naming convention checklist as a Markdown document.",
-    {},
+    {
+      description: "Get the ContextQB naming convention checklist as a Markdown document.",
+      inputSchema: z.object({}),
+    },
     async () => ({
       content: [{ type: "text", text: buildNamingChecklist(ctx.bundle) }],
     }),
   );
 
-  server.tool(
+  registerTool(
     "get_state_management_checklist",
-    "Get the ContextQB state management checklist, combining the underlying principle and the audit template.",
-    {},
+    {
+      description:
+        "Get the ContextQB state management checklist, combining the underlying principle and the audit template.",
+      inputSchema: z.object({}),
+    },
     async () => ({
       content: [{ type: "text", text: buildStateManagementChecklist(ctx.bundle) }],
     }),
   );
 
-  server.tool(
+  registerTool(
     "generate_security_audit_instruction",
-    "Generate a security-focused audit instruction by combining a security audit template with a target system description. Only works with security-tagged audits.",
     {
-      audit_id: z.string().describe("The id of the security audit template (see list_audits)."),
-      target_system: z.string().min(1).describe("A one-line description of the system to audit."),
-      repo_path: z
-        .string()
-        .optional()
-        .describe("Optional path to the repo or directory being audited."),
+      description:
+        "Generate a security-focused audit instruction by combining a security audit template with a target system description. Only works with security-tagged audits.",
+      inputSchema: z.object({
+        audit_id: z.string().describe("The id of the security audit template (see list_audits)."),
+        target_system: z.string().min(1).describe("A one-line description of the system to audit."),
+        repo_path: z
+          .string()
+          .optional()
+          .describe("Optional path to the repo or directory being audited."),
+      }),
     },
     async ({ audit_id, target_system, repo_path }) => ({
       content: [
@@ -533,28 +610,37 @@ export function createServer(ctx: ServerContext): McpServer {
     }),
   );
 
-  server.tool(
+  registerTool(
     "get_attack_surface_checklist",
-    "Get the ContextQB attack surface mapping checklist. Use this to inventory all public endpoints, secrets, agent capabilities, and third-party trusts in a system.",
-    {},
+    {
+      description:
+        "Get the ContextQB attack surface mapping checklist. Use this to inventory all public endpoints, secrets, agent capabilities, and third-party trusts in a system.",
+      inputSchema: z.object({}),
+    },
     async () => ({
       content: [{ type: "text", text: buildAttackSurfaceChecklist(ctx.bundle) }],
     }),
   );
 
-  server.tool(
+  registerTool(
     "get_ai_integration_checklist",
-    "Get the ContextQB AI integration security checklist. Use this to review what an AI integration reads, writes, executes, and what data it sees.",
-    {},
+    {
+      description:
+        "Get the ContextQB AI integration security checklist. Use this to review what an AI integration reads, writes, executes, and what data it sees.",
+      inputSchema: z.object({}),
+    },
     async () => ({
       content: [{ type: "text", text: buildAiIntegrationChecklist(ctx.bundle) }],
     }),
   );
 
-  server.tool(
+  registerTool(
     "get_secrets_audit_checklist",
-    "Get the ContextQB secrets audit checklist. Use this to inventory all credentials, assess blast radius, check rotation status, and identify exposure risks.",
-    {},
+    {
+      description:
+        "Get the ContextQB secrets audit checklist. Use this to inventory all credentials, assess blast radius, check rotation status, and identify exposure risks.",
+      inputSchema: z.object({}),
+    },
     async () => ({
       content: [{ type: "text", text: buildSecretsAuditChecklist(ctx.bundle) }],
     }),
@@ -588,58 +674,73 @@ export function createServer(ctx: ServerContext): McpServer {
     }
   };
 
-  server.tool(
+  registerTool(
     "community_stack_trends",
-    "Get community-wide stack trends (language distribution, monorepo usage). Counts distinct projects (k≥30). Requires membership token.",
     {
-      dim1: z
-        .enum(["lang", "mono"])
-        .optional()
-        .describe(
-          "Optional dimension: 'lang' for language distribution, 'mono' for monorepo usage.",
-        ),
+      description:
+        "Get community-wide stack trends (language distribution, monorepo usage). Counts distinct projects (k≥30). Requires membership token.",
+      inputSchema: z.object({
+        dim1: z
+          .enum(["lang", "mono"])
+          .optional()
+          .describe(
+            "Optional dimension: 'lang' for language distribution, 'mono' for monorepo usage.",
+          ),
+      }),
     },
     async ({ dim1 }) => respondWithCommunityInsights("stack", dim1 ?? null),
   );
 
-  server.tool(
+  registerTool(
     "community_structure_patterns",
-    "Get community-wide project structure patterns (tree entries, routes, decisions). Counts distinct projects (k≥30). Requires membership token.",
     {
-      dim1: z
-        .enum(["tree_entries", "routes", "decisions"])
-        .optional()
-        .describe("Optional dimension: 'tree_entries', 'routes', or 'decisions'."),
+      description:
+        "Get community-wide project structure patterns (tree entries, routes, decisions). Counts distinct projects (k≥30). Requires membership token.",
+      inputSchema: z.object({
+        dim1: z
+          .enum(["tree_entries", "routes", "decisions"])
+          .optional()
+          .describe("Optional dimension: 'tree_entries', 'routes', or 'decisions'."),
+      }),
     },
     async ({ dim1 }) => respondWithCommunityInsights("structure", dim1 ?? null),
   );
 
-  server.tool(
+  registerTool(
     "community_common_mistakes",
-    "Get community-wide common mistakes (validation status distribution). Counts distinct projects (k≥30). Requires membership token.",
     {
-      dim1: z
-        .enum(["validation_status"])
-        .optional()
-        .describe("Optional dimension: 'validation_status' for passed/failed distribution."),
+      description:
+        "Get community-wide common mistakes (validation status distribution). Counts distinct projects (k≥30). Requires membership token.",
+      inputSchema: z.object({
+        dim1: z
+          .enum(["validation_status"])
+          .optional()
+          .describe("Optional dimension: 'validation_status' for passed/failed distribution."),
+      }),
     },
     async ({ dim1 }) => respondWithCommunityInsights("mistakes", dim1 ?? null),
   );
 
-  server.tool(
+  registerTool(
     "community_deploy_distribution",
-    "Get community-wide deployment platform distribution. Counts distinct projects (k≥30). Requires membership token.",
-    {},
+    {
+      description:
+        "Get community-wide deployment platform distribution. Counts distinct projects (k≥30). Requires membership token.",
+      inputSchema: z.object({}),
+    },
     async () => respondWithCommunityInsights("deploy", null),
   );
 
   // Adopter feedback channel (ADR-0029). Open tool — no membership token
   // required. Returns three submission paths; does not file the issue itself
   // until ADR-0030 (server-side auth strategy) is Accepted.
-  server.tool(
+  registerTool(
     "submit_feedback",
-    "Prepare feedback about setting up or using ContextQB. Returns a prefilled GitHub issue link, a GitHub CLI command and text to paste; nothing is sent. Ask the user before preparing feedback. GitHub issues are public: leave out secrets and private project details.",
-    submitFeedbackInputShape,
+    {
+      description:
+        "Prepare feedback about setting up or using ContextQB. Returns a prefilled GitHub issue link, a GitHub CLI command and text to paste; nothing is sent. Ask the user before preparing feedback. GitHub issues are public: leave out secrets and private project details.",
+      inputSchema: z.object(submitFeedbackInputShape),
+    },
     async (rawInput) => {
       const input = rawInput as SubmitFeedbackInput;
       return {
@@ -659,7 +760,7 @@ export function createServer(ctx: ServerContext): McpServer {
   ] as const) {
     for (const doc of getDocuments(ctx.bundle, kind)) {
       const uri = makeUri(kind, doc.id);
-      server.resource(uri, uri, { mimeType: "text/markdown" }, async () => ({
+      server.registerResource(uri, uri, { mimeType: "text/markdown" }, async () => ({
         contents: [
           {
             uri,
@@ -673,19 +774,25 @@ export function createServer(ctx: ServerContext): McpServer {
 
   // Reference tables (ADR-0039): public, no membership token. Freshness uses
   // the request's single evaluation date; the bundle carries raw fields only.
-  server.tool(
+  registerTool(
     "list_references",
-    "List the ContextQB reference groups (neutral, dated facts outside the learning sequence).",
-    {},
+    {
+      description:
+        "List the ContextQB reference groups (neutral, dated facts outside the learning sequence).",
+      inputSchema: z.object({}),
+    },
     async () => ({
       content: [{ type: "text", text: renderReferenceListMarkdown(ctx.bundle.references) }],
     }),
   );
 
-  server.tool(
+  registerTool(
     "get_reference",
-    "Get a ContextQB reference group by id (tools, models, pricing, setup), or one entry of it.",
-    { id: idSchema, entry: idSchema.optional() },
+    {
+      description:
+        "Get a ContextQB reference group by id (tools, models, pricing, setup), or one entry of it.",
+      inputSchema: z.object({ id: idSchema, entry: idSchema.optional() }),
+    },
     async ({ id, entry }) => ({
       content: [{ type: "text", text: renderReference(ctx, id, entry) }],
     }),
@@ -693,7 +800,7 @@ export function createServer(ctx: ServerContext): McpServer {
 
   for (const group of ctx.bundle.references) {
     const uri = `${URI_SCHEME}://references/${group.id}`;
-    server.resource(uri, uri, { mimeType: "text/markdown" }, async () => ({
+    server.registerResource(uri, uri, { mimeType: "text/markdown" }, async () => ({
       contents: [{ uri, mimeType: "text/markdown", text: renderReference(ctx, group.id) }],
     }));
   }
@@ -717,10 +824,11 @@ export interface McpRequestDeps {
   // Defaults to the runtime clock. Injected in tests to prove the read-once
   // wiring; injection says nothing about the deployed clock's behaviour.
   clock?: () => Date;
+  allowFeedback?: (member: Member | null) => Promise<boolean>;
+  onToolComplete?: (name: string, member: Member) => void;
 }
 
-// The per-request entry point used by the Worker's fetch handler for /mcp and
-// /sse. Reads the clock exactly once, validates the token exactly once (as
+// The per-request entry point used by the Worker's fetch handler for /mcp. Reads the clock exactly once, validates the token exactly once (as
 // before), and builds the server for this request. Token gating is unchanged:
 // a missing or invalid token yields member = null, and community_* tools then
 // return the token-required message.
@@ -732,6 +840,14 @@ export async function buildMcpServerForRequest(
   const evaluationDate = utcDate((deps.clock ?? (() => new Date()))());
   const memberResult = await validateToken(request, env);
   const member = memberResult instanceof Response ? null : memberResult;
-  const server = createServer({ env, member, bundle: deps.bundle, evaluationDate });
+  const { allowFeedback, onToolComplete } = deps;
+  const server = createServer({
+    env,
+    member,
+    bundle: deps.bundle,
+    evaluationDate,
+    allowFeedback: allowFeedback && (() => allowFeedback(member)),
+    onToolComplete: member && onToolComplete ? (name) => onToolComplete(name, member) : undefined,
+  });
   return { server, member, evaluationDate };
 }

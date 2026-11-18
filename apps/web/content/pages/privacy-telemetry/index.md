@@ -128,12 +128,12 @@ After a sticky revocation, subsequent CLI runs will not re-provision a token. To
 
 ## Using the MCP with a token
 
-When you use the MCP server with a membership token (configured via `contextqb mcp setup`), we record which tools are called and how long they take. This helps us prioritize methodology improvements.
+When you use the MCP server with a membership token (configured via `contextqb mcp setup`), we record successful calls to registered tools. Timing ends when the tool finishes. A successful retry records a separate event. This helps us prioritize methodology improvements.
 
 ### What MCP telemetry records
 
 - **Tool name** — e.g., `get_principle`, `list_playbooks`
-- **Response time** — how long the call took
+- **Response time** — elapsed time through completion of the tool handler
 - **Country code** — from Cloudflare's edge
 - **Client hint** — which MCP client you're using (Cursor, Claude, etc.)
 
