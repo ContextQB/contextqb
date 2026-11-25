@@ -2,7 +2,7 @@
 id: run-an-agent-workstream
 title: Run an Agent Workstream
 summary: Define, operate, review, and close a documented flow of work between an operator and agents.
-version: 0.5.5
+version: 0.6.1
 problem: |
   An agent can complete an assignment while the objective remains unclear, unverified, or unfinished. Without a durable workstream record, authority, evidence, discoveries, and next actions disappear into chat history or competing notes.
 when_to_use: |
@@ -274,15 +274,27 @@ Maintain an outstanding-items register. Give every item an ID, origin or evidenc
 
 A **punchlist** is the final set of corrections separating a substantially complete deliverable from done. It does not replace the broader outstanding-items register. See [Scope vs Punchlist](contextqb://briefings/scope-vs-punchlist).
 
+### When is a dependency repair sufficient?
+
+A dependency is something your product relies on. Before repairing it, name the outcome someone needs, the behavior the dependency must support, and the check that will show the repair is sufficient.
+
+When one investigation leads to another, return to the original objective. Which agreed step would fail or become unsafe if you left this finding open? If the evidence is unclear, choose a small check whose result would change your decision. Before going deeper, say what work you would delay and what decision the extra investigation would unlock.
+
+Name exactly what must wait. Suppose a booking service sometimes times out after saving a reservation. A retry could create a duplicate. You can test the confirmation screen with sample bookings while release waits for evidence that a retry recovers the same reservation. If another team owns the service, check what your application sees and how it recovers. Give any investigation inside the service its own justification and owner.
+
+Once the agreed check passes, preserve the repair and its evidence, record any remaining risk, its owner and what would trigger another look, then resume the original work. Keep security, data integrity and other release requirements attached to the actions they protect. Carry unfinished approved work forward in the register. Capture a newly discovered improvement outside the agreement as a proposed addition so you can decide later whether to take it on.
+
 Ask the agent:
 
-> Triage the items from the last pass. Separate incomplete commitments, corrections, proposed additions, blockers, and decisions already made. Record evidence, owners, destinations, and resumption conditions. Show me anything that changes the agreement before implementing it.
+> Triage the items from the last pass. Separate incomplete commitments, corrections, proposed additions, blockers, and decisions already made. Record evidence, owners, destinations, and resumption conditions. For each claimed blocker, name the original outcome, the next step it prevents, the check that would let us resume, and what can safely proceed today. Show me anything that changes the agreement before implementing it.
 
 Operator check: can you tell what may proceed now and what still requires your decision?
 
 ## Step 6 — Checkpoint, hand off, and resume
 
-A **checkpoint** is the reconciled state at a stopping point. A **handoff** tells the next session what to read, verify, and do. It can be a section of the record or a separate dated file. Before stopping, reconcile the record with the actual files, outputs, saved revisions, and running jobs or processes, including any background, scheduled, or cloud agent runs: still running, finished, or failed. Record "none" when none exist. Say where the record is saved. Saving it in the project folder makes it available to a later session in that same checkout, even before it is committed. Saving alone does not show that it is backed up or available in another checkout or on another computer; that depends on your project's rules for committing, pushing, or copying. Anything that exists only in the chat or an unsaved editor must be saved, or explicitly carried forward, before another session can use it. Follow your project's own rules for when to commit or push. Refresh the boot-map line if the status changed.
+A **checkpoint** is the reconciled state at a stopping point. A **handoff** tells whoever takes over what to read, verify, and do. Prepare one when the operator asks to wrap up for another session or requests a transfer within the session, such as switching the model that will continue the work. During the session, record meaningful progress in the existing workstream record. An ordinary reply or a pause for feedback needs no handoff.
+
+A handoff can be a section of the record or a separate dated file. When preparing it, reconcile the record with the actual files, outputs, saved revisions, and running jobs or processes, including any background, scheduled, or cloud agent runs: still running, finished, or failed. Record "none" when none exist. Say where the record is saved. Saving it in the project folder makes it available to a later session in that same checkout, even before it is committed. Saving alone does not show that it is backed up or available in another checkout or on another computer; that depends on your project's rules for committing, pushing, or copying. Anything that exists only in the chat or an unsaved editor must be saved, or explicitly carried forward, before another session can use it. Follow your project's own rules for when to commit or push. Refresh the boot-map line if the status changed.
 
 Ask the agent:
 
@@ -339,7 +351,10 @@ read the active workstream record from the boot map before acting; act only
 within the approved scope; record delivery with evidence (commands, exit
 status, outputs); get a review from a session that did not do the work before
 relying on the result; and save the record with the next authorized action
-before stopping. Only the operator approves scopes and accepts results.
+when a meaningful pass ends. Ordinary replies and pauses for feedback need no
+handoff. Write one when the operator requests a session wrap-up for the next
+session or a transfer within this session, such as a model change. Only the
+operator approves scopes and accepts results.
 ```
 
 The companion prompts provide reusable versions of these instructions: [start](contextqb://prompts/start-an-agent-workstream), [update](contextqb://prompts/update-an-agent-workstream), [review](contextqb://prompts/review-an-agent-workstream), and [resume](contextqb://prompts/resume-an-agent-workstream). The [Workstream Record Audit](contextqb://audits/audit-a-workstream-record) checks whether a record is ready for another session to use.

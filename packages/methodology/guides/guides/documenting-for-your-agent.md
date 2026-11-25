@@ -2,7 +2,7 @@
 id: documenting-for-your-agent
 title: Documenting for Your Agent
 summary: Documentation in agentic dev isn't paperwork for a future hire — it's how you keep your current agent on the architecture you've chosen. This guide is the operator's plain-language introduction to the documentation discipline ContextQB depends on.
-version: 0.3.1
+version: 0.3.2
 audience:
   - novice-builder
   - founder
@@ -113,7 +113,7 @@ A reasonable growth curve looks like this:
 
 - **Day 1.** `AGENTS.md`, `context.qb.yaml`, the first ADR, the first overview, and `docs/archive/` (empty but with a README explaining the archive policy, so the first time a document is retired there is already a rule saying it is moved here, not deleted).
 - **First feature that takes more than a session.** Add `docs/scopes/` with a `README.md` describing the naming pattern. Then create the scope for the feature.
-- **First time you stop work mid-feature.** Add `docs/handoffs/` with a `README.md` describing the naming pattern. Then write the handoff.
+- **First time you ask for a handoff mid-feature.** When another session will pick up the work, add `docs/handoffs/` with a `README.md` describing the naming pattern and write the handoff. You can also request one when a different model takes over in the same session. An ordinary reply or a pause for feedback needs no handoff.
 - **First incident.** Add `docs/post-mortems/` with a `README.md`. Then write the post-mortem.
 - **First time you want to test a claim with data.** Add `experiments/` with a `README.md`. Then write the protocol.
 - **First scope or handoff that finishes.** Move it to `docs/archive/<category>/` with an archive header. Never delete a governance doc. See [`append-dont-overwrite`](contextqb://principles/append-dont-overwrite).
