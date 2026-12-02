@@ -2,7 +2,7 @@
 id: documenting-for-your-agent
 title: Documenting for Your Agent
 summary: Documentation in agentic dev isn't paperwork for a future hire — it's how you keep your current agent on the architecture you've chosen. This guide is the operator's plain-language introduction to the documentation discipline ContextQB depends on.
-version: 0.3.2
+version: 0.4.0
 audience:
   - novice-builder
   - founder
@@ -64,7 +64,7 @@ Your job, as the operator, is to make sure those documents exist and say what is
 
 ## The day-one minimum
 
-These four pieces of documentation pay back the time you spend on them in the first session you do not have to re-explain your project. Set them up now, even if you have not written a feature yet.
+For a local experiment with made-up data, the minimum is a short `AGENTS.md` carrying the project's description and security boundaries. Once the project will continue across many sessions or be shared, these four pieces pay back the time you spend on them in the first session you do not have to re-explain your project. Set them up then, even if you have not written a feature yet. Record an ADR when you make a real decision a future reader might question.
 
 | Document                                | What it answers                                              | Where it lives                 |
 | --------------------------------------- | ------------------------------------------------------------ | ------------------------------ |

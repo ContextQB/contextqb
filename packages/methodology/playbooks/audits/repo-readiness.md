@@ -2,7 +2,7 @@
 id: repo-readiness
 title: Repo Readiness Audit
 summary: A quick audit for a newly-prepared repo — does it have the boundaries, naming, and orchestration story it needs before the first feature ships?
-version: 0.2.2
+version: 0.3.0
 audience:
   - novice-builder
   - founder
@@ -26,11 +26,13 @@ required_sections:
   - Non-blocking suggestions
 evaluation_criteria:
   - The project's verifiers (typecheck, lint, format, tests — whichever exist) have named commands and were run, with exit status reported.
-  - A `context.qb.yaml` exists, validates against the published schema and passes the drift check.
-  - At least one architectural decision record exists.
+  - Missing protection or orientation is judged by what it could cause, given whether the repo is a local experiment or a continuing or shared project.
+  - An existing `context.qb.yaml` validates against the published schema. Where the project uses a drift check, it passes.
+  - Each real structural decision a future reader might question is recorded.
   - Each package (in a multi-package repo) or top-level area (in a single app) has a clear, single responsibility that is written down.
   - No dumping-ground files exist at the time of audit.
-  - There is an `AGENTS.md` file at the repo root (see the `set-up-agents-md` playbook) that points to `context.qb.yaml` and states security boundaries.
+  - There is an `AGENTS.md` file at the repo root (see the `set-up-agents-md` playbook) that states security boundaries and, where a map exists, points to `context.qb.yaml`.
+  - The agent tool's permission settings and a recoverable checkpoint exist.
   - The orchestration layer is documented.
 deliverables:
   - A single Markdown document with the required sections.
@@ -39,6 +41,7 @@ related:
   - how-to-use-contextqb
   - modularity
   - naming-conventions
+  - match-rigor-to-consequences
   - new-project-foundation
   - separation-of-concerns
   - repo-cleanup
@@ -50,7 +53,7 @@ tags:
 
 # Repo Readiness Audit
 
-This is the audit that runs _before_ the first real feature ships. It is the gate between "we scaffolded a repo" and "we are ready to build."
+This is the audit that runs _before_ the first real feature ships in a continuing or shared repo. It is the gate between "we scaffolded a repo" and "we are ready to build." It judges each gap by what it could cause ([Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences)). A local experiment needs a checkpoint and real permission boundaries to begin. It does not need a map, decision record or drift check until it continues.
 
 **Who does what.** You ask your agent to run the audit with the instruction below. The agent runs the commands and checks and writes the report. You read the blocking findings and decide which to fix before feature work — the agent does not decide that the repo is ready.
 
@@ -58,20 +61,20 @@ It checks the footprint the [foundation playbook](contextqb://playbooks/new-proj
 
 ## Use this as an agent instruction
 
-> You are auditing whether this repository is ready for sustained AI-assisted development. Read the top-level structure, `AGENTS.md`, `context.qb.yaml`, package or folder READMEs, and any architecture documentation.
+> You are auditing whether this repository is ready for sustained AI-assisted development. Read the top-level structure, `AGENTS.md`, `context.qb.yaml` if it exists, package or folder READMEs, and any architecture documentation. First state whether this is a local experiment or a continuing or shared project, and why. Judge every gap by the mistake it could cause for that kind of project.
 >
 > Do the mechanical checks first (sections 2, 4 and 5), then spend your judgment on boundaries and orchestration (sections 3 and 6).
 >
 > Produce a Markdown document with these sections:
 >
 > 1. **Executive summary.** 3–5 bullets.
-> 2. **Verification check.** Name the commands that typecheck, lint, format-check and test this project (whichever exist; say which are missing). Run each and report its exit status. Validate `context.qb.yaml` against the published schema and run the drift check; report each result.
+> 2. **Verification check.** Name the commands that typecheck, lint, format-check and test this project (whichever exist, and say which are missing). Run each and report its exit status. If `context.qb.yaml` exists, validate it against the published schema. Run the drift check where the project already uses one. Report each result and explain any missing check or map in terms of what it could cause.
 > 3. **Package boundary check.** For a multi-package repo, state each package's single responsibility (from its README) and flag any package with no README, an ambiguous responsibility, or overlapping responsibility with another package. For a single app, do the same for its top-level folders, using wherever the project documents them.
 > 4. **Naming check.** Scan for `utils.ts`, `helpers.ts`, `misc.ts`, `manager.ts`, `common.ts`, `lib.ts` at unscoped paths, and their equivalents in the project's languages (for example `utils.py` or `helpers.go`). Flag each occurrence.
-> 5. **Documentation check.** Confirm that at minimum the following exist and have meaningful content: README at the repo root, `AGENTS.md`, `context.qb.yaml`, a naming conventions document or section, package or folder boundary documentation, and at least one architectural decision record.
+> 5. **Documentation check.** Confirm that a README at the repo root and `AGENTS.md` exist with meaningful content. For a continuing or shared project, also check for `context.qb.yaml`, a naming conventions document or section, package or folder boundary documentation, and a decision record for each real structural decision a future reader might question. For each missing item, say what mistake its absence could cause.
 > 6. **Orchestration check.** Confirm there is a documented answer to "where do workflows live?" for at least one example user flow.
-> 7. **Agent instructions check.** Confirm `AGENTS.md` tells the agent to read `context.qb.yaml`, and covers naming, boundaries, security boundaries (what the agent must never do without approval) and out-of-scope behaviour.
-> 8. **Blocking findings.** Anything that should be fixed before feature work begins.
-> 9. **Non-blocking suggestions.** Improvements that can wait.
+> 7. **Agent instructions check.** Confirm `AGENTS.md` covers naming, boundaries, security boundaries (what the agent must never do without approval) and out-of-scope behaviour, and tells the agent to read `context.qb.yaml` where one exists. Confirm the agent tool's permission settings enforce those security boundaries and that a recoverable checkpoint of the project exists.
+> 8. **Blocking findings.** Gaps that could cause a meaningful mistake in the next feature work, such as missing permission settings, no recoverable checkpoint, or missing orientation that would mislead a continuing project.
+> 9. **Non-blocking suggestions.** Improvements that can wait, including infrastructure this project does not need yet.
 >
 > Be specific. Reference file paths and the exact commands you ran. Do not write code. Do not change files.

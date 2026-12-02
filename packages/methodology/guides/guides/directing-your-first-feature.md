@@ -2,7 +2,7 @@
 id: directing-your-first-feature
 title: Directing Your First Feature
 summary: Choose one useful part of your product, brief the agent clearly and decide whether the result is ready to accept.
-version: 0.3.0
+version: 0.4.0
 audience:
   - novice-builder
   - founder
@@ -18,6 +18,7 @@ related:
   - how-the-parts-of-your-app-work-together
   - how-to-use-contextqb
   - making-your-app-usable
+  - match-rigor-to-consequences
   - new-project-foundation
   - rehearse-backup-and-recovery
   - review-an-agent-workstream
@@ -80,13 +81,15 @@ Keep a short list of later ideas in the project's existing notes. When the agent
 
 Use [Plan a Feature Before Letting the Agent Code](contextqb://playbooks/feature-planning) to have the agent identify the files, responsibilities, data ownership, coordinating function, risks and exclusions. That playbook owns the planning procedure; this guide helps you judge its output.
 
+The playbook first asks the agent to choose between a short brief and a full plan. For this first feature, expect the full plan. The data stays on a local test copy, so a mistake costs little. The feature still creates saved records and needs entry, storage and reopening to work together, and the whole point is that a saved date stays exactly right. The plan is where you find out where the records live and what could quietly change them. Later, a small change you can easily undo, such as rewording the message shown when the list is empty, can use the short brief: the outcome, the boundary and one check. [Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences) explains how to tell the two apart.
+
 Read the goal and exclusions first. Then ask the agent to explain any structural term you cannot connect to the product. You should be able to say where the saved record lives, what happens if writing fails and which part coordinates saving. Ask it to distinguish existing files from proposed additions.
 
 Before implementation, define the checks in [Testing Agent-Built Software](contextqb://guides/testing-agent-built-software) and [Turn a Feature Brief Into Checks](contextqb://playbooks/turn-a-feature-brief-into-checks). You can choose the expected behavior now even though the automated check will run later. This prevents the code from quietly becoming the specification for its own tests.
 
 ## Approve work you can inspect
 
-When the plan matches your intent, authorize that plan. For a feature involving several parts, use the existing [feature build loop](contextqb://playbooks/feature-build-loop), which separates implementation from verification. That playbook also defines the proportional path for a small change. You do not need to invent another management system to use this lesson.
+When the plan matches your intent, authorize that plan. For a feature with more at stake or several parts that must work together, like this one, use the existing [feature build loop](contextqb://playbooks/feature-build-loop), which separates implementation from verification. That playbook also defines the small-change path for a change you can easily undo. You do not need to invent another management system to use this lesson.
 
 Before edits, have the agent identify a source checkpoint: a saved snapshot of the project files that you can return to. Have it explain which files and test data it will use. A source checkpoint lets you recover code; it does not automatically recover a database or an outside service. Keep this first exercise in its local test setting.
 
@@ -96,7 +99,9 @@ If implementation reveals a missing decision, return to the affected part of the
 
 Ask the agent to show the changed files, checks it ran, results and unresolved concerns. Use the feature yourself with the agreed example. Confirm that the reopened app reads the saved values, rather than relying on a success message or screenshot from the original session.
 
-Have the change reviewed independently as the build procedure requires: use a fresh agent session that did not write the code, or another person, with [Review an Agent Workstream Result](contextqb://prompts/review-an-agent-workstream). You can recognize a wrong product outcome without understanding every line of code; an independent reviewer can examine the implementation and checks. Those are complementary responsibilities. Neither a review nor a test run makes the application's remaining work disappear.
+Have this feature reviewed independently as the build loop requires: use a fresh agent session that did not write the code, or another person, with [Review an Agent Workstream Result](contextqb://prompts/review-an-agent-workstream). You can recognize a wrong product outcome without understanding every line of code; an independent reviewer can examine the implementation and checks. Those are complementary responsibilities. Neither a review nor a test run makes the application's remaining work disappear. For a later small change you can easily undo, running the agreed check and using the result yourself can be enough, unless your project's rules call for review.
+
+If the review turns up an idea that is not part of this feature, such as a nicer layout or tidier code, add it to your later-ideas list. It does not hold acceptance. A missed requirement, such as the date shifting after reopening, does.
 
 Accept the feature only within the scope demonstrated. Before using it for a team's private information or paying customers, work through the additional protection and readiness decisions those uses require.
 

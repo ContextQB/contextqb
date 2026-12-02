@@ -2,7 +2,7 @@
 id: feature-build-loop
 title: Run a Feature Build Loop From an Approved Plan
 summary: A planner-executor loop that turns the seven-section feature brief from the feature-planning playbook into shipped code, with each section verified against the actual implementation before the next tranche begins.
-version: 0.5.0
+version: 0.6.0
 problem: |
   An approved feature plan does not ship itself. Letting an agent execute the plan top-to-bottom in one session reproduces every failure mode the plan was supposed to prevent — the agent picks the easiest place to put each line, edge cases get acknowledged but not handled, and "done" means "the agent said so."
 when_to_use: |
@@ -37,6 +37,7 @@ related_principles:
   - anti-spaghetti
   - documentation-as-architecture
   - failure-modes
+  - match-rigor-to-consequences
   - orchestration
   - refactor-with-duplicates
   - separation-of-concerns
@@ -56,7 +57,7 @@ The feature brief and its tranche log govern this loop's implementation details.
 
 This playbook is the executor for the artifact produced by [`feature-planning`](contextqb://playbooks/feature-planning). The plan defines the contract; this loop ships against the contract without letting the agent invent architecture along the way.
 
-If you do not have an approved feature brief yet — one with all seven sections (Goal, Surfaces touched, New modules, State plan, Orchestration, Edge cases and risks, Out of scope) and an explicit "Implement plan as written" approval — stop and run [`feature-planning`](contextqb://playbooks/feature-planning) first. The build loop has no input without it.
+Choose the path below before preparing a full brief. The governed loop starts from an approved seven-section feature brief and an explicit "Implement plan as written" approval. [Plan a Feature Before Letting the Agent Code](contextqb://playbooks/feature-planning) supplies the format for either path.
 
 ## Why one-shot execution fails the plan
 
@@ -70,13 +71,14 @@ The build loop is designed to defend against all three.
 
 ## When to use the loop, and when not
 
-Use the loop when any of these is true:
+Size the process to the consequences of the change, as in [Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences). Use the loop when any of these is true:
 
-- the plan needs more than one tranche to build;
-- it introduces a new state owner;
-- it touches several surfaces.
+- a mistake could harm who can see or do what, private data, money, stored records or a service people depend on;
+- a mistake would be hard to undo;
+- the plan needs more than one tranche, introduces a new state owner or needs several parts to work together;
+- a serious unknown remains about a consequential change after a small read or reversible trial.
 
-Otherwise, take the small-change path: plan → build → one independent review ([Review an Agent Workstream Result](contextqb://prompts/review-an-agent-workstream)) → your own use of the feature. That keeps the contract and the independent check without the tranche machinery. Accept the change into the version you use or deploy only after that review passes. "When the loop is done", near the end of this page, explains what accepting means with and without pull requests.
+Otherwise, take the small-change path: short brief or plan → build → run the agreed check → your own use of the feature. Existing authorization for the change carries it, unless your project's rules call for a separate approval. That keeps the contract and a real check without the tranche machinery. Add one independent review ([Review an Agent Workstream Result](contextqb://prompts/review-an-agent-workstream)) when your project's rules require it or the change turns out to matter more than it first appeared. Then accept the change only after that review passes. If the small change grows past its boundary, stop and plan it fully. "When the loop is done", near the end of this page, explains what accepting means with and without pull requests.
 
 ## The shape of the loop
 
@@ -115,7 +117,9 @@ What matters is separation of _role and context_, not separate app windows. In a
 
 **Evidence.** Prefer evidence that can be re-run over prose: a test that exercises the item, the command that ran it and its exit status, a diff limited to the named surfaces. A passing test for each edge case or invariant is stronger than a `file:line` reference alone.
 
-**Roll-forward first.** Anything incomplete, inaccurate or regressed becomes the first task of the next tranche.
+**Roll-forward first — for the agreed commitments.** Anything the plan (or audit) committed to that is incomplete, inaccurate or regressed, and any failed safeguard, becomes the first task of the next tranche, and holds any action that relies on it. An unrelated improvement or new idea found along the way is not rolled forward: list it as a follow-up for the operator to decide, or add it to the workstream's discoveries if one exists.
+
+**Reuse evidence that still applies.** A result from an earlier pass still counts when the claim, the code and behavior it covers, the configuration and the conditions it ran under have not changed. Repeat what the tranche changed, and what needs fresh or independent evidence.
 
 **Recorded authority.** The approved plan (or audit) and its tranche log are the authority. When reality contradicts them, the planner revises the affected section on the record and the operator re-approves before work continues. A tranche never silently widens its own scope.
 
@@ -143,6 +147,7 @@ Add a **tranche history log** at the bottom of the plan. Per tranche, record:
 - What was actually completed (with line-of-code evidence).
 - What was incomplete or inaccurate.
 - Remediation rolled forward into the next tranche.
+- Follow-ups outside the brief, left for a later decision.
 - Plan revisions made (see below).
 - Feature contracts extracted.
 
@@ -172,14 +177,14 @@ Cross-reference: [`refactor-planning`](contextqb://playbooks/refactor-planning) 
 
 ## Verification — walking the seven sections
 
-Verification is the step that turns the plan from a one-time artifact into a contract. The planner, in a fresh session, performs all seven walks before any new tranche is planned:
+Verification is the step that turns the plan from a one-time artifact into a contract. The planner, in a fresh session, walks the plan before any new tranche is planned. Every pass includes the Goal and Out-of-scope walks and every section the tranche could have affected. For a section the tranche did not touch, the planner may carry forward its earlier result, saying so and why it still applies. Before the feature is accepted, every one of the seven sections has a current result:
 
 1. **Goal walk.** Open the feature. Use it. Does the user achieve the Goal sentence? An agent that can drive a browser can walk the flow and report what it saw, but your own use of the feature is the standard. If yes, mark Goal `SHIPPED` (only `VERIFIED` after every other section is also clean).
 2. **Surfaces walk.** Diff the tranche against the surfaces named in the plan. Any file changed outside the named surfaces is unauthorized — surface it as a finding, decide whether to revert or to revise the plan.
 3. **New modules walk.** For each named module: does it exist? Does its content match its stated single responsibility? Or has it grown a second concern already?
 4. **State walk.** For each piece of state: where does it live in the code? Does that match the plan? If the plan said "owned by the server" and you find a parallel client copy, that is drift.
 5. **Orchestration walk.** Open the named coordinator. Is it actually orchestrating? Or did the executor put orchestration into a component / hook / handler instead?
-6. **Edge cases walk.** For each named risk: find the code that handles it and the test that exercises it, and run the test. A passing test (command and exit status recorded) is the evidence; the list of test names is something the operator can read. If you cannot find the code, the case is not handled — only acknowledged. Roll it forward.
+6. **Edge cases walk.** For each named risk the tranche addressed or could have affected: find the code that handles it and the check that exercises it, and run the check. A passing automated test (command and exit status recorded) is the strongest evidence where a regression would matter and a repeatable test can catch it. For a low-consequence case, a recorded manual check can be enough. The list of test names is something the operator can read. If you cannot find the code, the case is not handled — only acknowledged. Roll it forward.
 7. **Out-of-scope walk.** Diff the tranche against the "Out of scope" list. Any item that crept in: revert, or escalate to a plan revision (see below).
 
 Write the result of each walk into the plan's status fields. Update the tranche history log. The first time you do this honestly, the rate of `VERIFIED` items will be lower than the rate of `SHIPPED` items. That gap is the loop working — it is the difference between what was claimed and what was actually built.
@@ -321,21 +326,24 @@ Use this for every cycle after Tranche 1 has been executed. Run it in a **fresh 
 >
 > ### Phase A — Walk the seven sections
 >
-> Walk every section of the brief and report findings:
+> Always do the Goal and Out-of-scope walks, and walk every other section the last tranche could have affected. For a section it could not have affected, you may carry forward the earlier result: say which result and why it still applies (same claim, code, configuration and conditions). Report findings:
 >
 > 1. **Goal walk.** Use the feature. Does the user achieve the Goal sentence? If not, what fails?
 > 2. **Surfaces walk.** Diff the tranche. Any file changed outside the named surfaces is unauthorized — surface it.
 > 3. **New modules walk.** Each named module: exists? Single responsibility? Or has it grown a second concern?
 > 4. **State walk.** Each piece of state: where does it live? Does it match the plan? Any parallel copy is drift.
 > 5. **Orchestration walk.** Is the named coordinator actually orchestrating? Has orchestration leaked into a component, hook, or handler?
-> 6. **Edge cases walk.** Each named risk: where in the code is it handled, and which test exercises it? Run the tests and record the command and exit status. If you cannot find the code, the case is acknowledged but not handled — roll forward.
+> 6. **Edge cases walk.** Each named risk the tranche addressed or could have affected: where in the code is it handled, and which check exercises it? Run the checks and record the command and exit status. If you cannot find the code, the case is acknowledged but not handled — roll forward.
 > 7. **Out-of-scope walk.** Any creep into the "Out of scope" list: revert, or flag for plan revision.
 >
-> For every issue discovered: explain the gap, assess severity, propose remediation, and include the remediation as **the first task** in the next tranche.
+> Sort every issue you find:
+>
+> - **A missed commitment from the brief, a regression or a failed safeguard:** explain the gap, assess severity, propose remediation and make it **the first task** in the next tranche. Name any action it holds — for example, accepting the feature or using real data.
+> - **Anything outside the brief** (an unrelated improvement, a new idea, a tidy-up): list it under "Follow-ups for the operator" with one line on why it might matter. Do not add it to the next tranche unless I approve.
 >
 > ### Phase B — Update the governance record
 >
-> Update each of the seven sections' statuses based on the walk. Add an entry to the tranche history log describing: what was verified, what was actually complete, what was incomplete or inaccurate, remediation required, plan revisions made (see Phase B').
+> Update each of the seven sections' statuses based on the walk. Add an entry to the tranche history log describing: what was verified, what was actually complete, what was incomplete or inaccurate, remediation required, follow-ups for the operator, plan revisions made (see Phase B').
 >
 > ### Phase B' — Plan revisions, if reality contradicted the plan
 >
@@ -412,13 +420,16 @@ The executor must also be told, explicitly:
 
 The loop has done its job when:
 
-- All seven sections of the plan are `VERIFIED`.
-- The Goal sentence is demonstrable end-to-end with no caveats.
-- No items remain rolled forward.
+- All seven sections of the plan are `VERIFIED`, each with a current result.
+- The Goal sentence is demonstrable end to end within the limits the brief states — for example, "on a local test copy with sample data". A limit the brief did not agree to is a gap, not a caveat.
+- No missed commitment, regression or failed safeguard remains open.
 - The "Out of scope" walk reports `CLEAN`.
 - All feature contracts are written down in the appropriate location.
+- Any review or approval the project or the brief requires is in place.
 
-At that point you can accept the feature: let it become the version you use or deploy. If you use pull requests, accepting means merging. If you commit straight to your main line, it means keeping those commits as your current version and deploying or relying on it. Until every walk is clean, the change waits. A walk that finds a blocking gap stops acceptance at that same point, whichever way you work.
+Follow-ups outside the brief do not keep the loop open. They are recorded for a later decision.
+
+At that point you can accept the feature for the use the evidence supports: let it become the version you use or deploy. If you use pull requests, accepting means merging. If you commit straight to your main line, it means keeping those commits as your current version and deploying or relying on it. Until every walk is clean, the change waits. A walk that finds a blocking gap stops acceptance at that same point, whichever way you work. Evidence from a local test copy supports local use. Letting other people rely on the feature may need the further protection and readiness work that use requires.
 
 The plan, with its tranche history log, becomes the post-hoc record of how the feature was built — useful as a reference for the next person (human or agent) who has to extend it.
 

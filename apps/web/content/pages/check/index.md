@@ -204,10 +204,11 @@ install_steps:
       # package.json
       "scripts": { "check:qb": "contextqb check" }
     body: >-
-      Add a script like this, then run it before commits or in a CI job on
-      every pull request. CI environments are detected automatically and do
-      not register a membership. For the full greenfield walkthrough, follow
-      [set up drift detection on day one](/playbooks/set-up-drift-detection).
+      Run the script when a change might make your map inaccurate. If you work
+      alone, a manual check before you share a change can be enough. If people
+      share a branch, a CI job can protect it regardless of who merges. CI
+      environments are detected automatically and do not register a membership.
+      See [Set Up Drift Detection for Your Project Map](/playbooks/set-up-drift-detection).
 
 firstrun_eyebrow: Membership
 firstrun_heading: After the first run.
@@ -250,15 +251,13 @@ closer_eyebrow: Why this matters
 closer_heading: The detector is what makes the map worth writing.
 closer_paragraphs:
   - >-
-    Writing a good `context.qb.yaml` takes twenty minutes. Keeping it current
-    as your project changes takes attention you don't have. Without a
-    watchdog, every map becomes a stale map within a month, and every stale
-    map becomes a confidently-wrong AI agent.
+    A project map helps your agent start in the right place. Keep it current
+    when you change something the next session will rely on, such as the
+    location of a package or the address of a deployment.
   - >-
-    **contextqb check** turns staleness from "something I'll notice
-    eventually" into "the build is red until you fix it." That single shift
-    is the difference between a map that decays and a map your agent can
-    actually trust.
+    **contextqb check** compares what the map declares with the parts of the
+    repository it can inspect. Choose where to run it based on who changes the
+    project and when an inaccurate map would cause a mistake.
 closer_cta_examples_label: Write your context.qb.yaml →
 closer_cta_examples_href: /playbooks/write-a-context-qb
 closer_cta_mcp_label: Pair with the MCP →

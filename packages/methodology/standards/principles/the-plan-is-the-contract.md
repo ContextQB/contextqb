@@ -2,7 +2,7 @@
 id: the-plan-is-the-contract
 title: The Plan Is the Contract
 summary: A plan that nobody verifies against is fiction. When an agent executes a plan, the plan is the contract — each batch of work (a tranche) is checked against it, divergences are deliberate amendments, and "done" means the plan's own sections say so.
-version: 0.3.0
+version: 0.4.0
 category: orchestration
 audience:
   - novice-builder
@@ -36,6 +36,7 @@ related:
   - feature-build-loop
   - feature-planning
   - launch-day-checklist
+  - match-rigor-to-consequences
   - orchestration
   - run-a-multi-agent-workflow
   - run-an-agent-workstream
@@ -61,6 +62,8 @@ The contract has three properties:
 
 A plan without those properties is a prompt with delusions.
 
+The contract's size follows the consequences ([Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences)). For an authorized change that is easy to undo, where a mistake could not meaningfully harm the behavior people depend on, a short brief is the whole contract: the outcome, the boundary and one check that could show it failed. A clear request can serve as that brief, and the authorization already given carries it unless the project's rules call for a separate approval. Work with more at stake gets the full plan, its written approval and the governed checking described below. Either way, the contract is checked against what was actually built.
+
 ## Why it matters in agentic dev specifically
 
 Agents are brilliant executors and unreliable accountants. Left alone with an approved plan, three failure modes show up in almost every long build:
@@ -75,7 +78,7 @@ None of these are malice. They are what a fast, confident generator does in the 
 
 Larger work is built in **tranches**: bounded batches, each small enough to check on its own. For a catalogue search feature, the first tranche might be searching the whole catalogue by name, including what staff see when nothing matches or the search fails; a later tranche might add filters by item type. Essential failure handling belongs inside each tranche, not in a later batch that may never come.
 
-**Verification walks the plan, not the vibes.** After every tranche, in a fresh session, walk the plan's sections against the actual code:
+**Verification walks the plan, not the vibes.** After every tranche, in a fresh session, walk the plan's sections against the actual code. Always check the goal and the out-of-scope list, and every section the tranche could have affected. An earlier result for an untouched section can be carried forward when you can say why it still applies. Before the feature is accepted, every section has a current result:
 
 - The goal: can a user actually do the thing, end to end?
 - The surfaces: did anything change outside the named files?
@@ -84,7 +87,9 @@ Larger work is built in **tranches**: bounded batches, each small enough to chec
 - The edge cases: for each named risk, point at the code that handles it — best of all, at a test that exercises the case and passes. If you can't find the code, the case was acknowledged, not handled. The list of test names is something you can read without reading the code.
 - The out-of-scope list: diff against it. Anything that crept in gets reverted or escalates to a plan revision.
 
-The gap between what was claimed and what was found is the contract working. Close the gap before the next tranche begins.
+The gap between what was claimed and what was found is the contract working. Close the gap before the next tranche begins. That applies to what the plan promised and to failed safeguards. An unrelated improvement noticed along the way is a follow-up for a later decision, not a gap in this contract.
+
+For a short brief, the check is simpler: run the agreed check and look at the result yourself. The agent's report is still a claim, not evidence. Add an independent review when your project's rules or the stakes call for it.
 
 "A fresh session" means a verifier that did not produce the work — a new session, a subagent, a separate review tool or a person — given the plan, the governance record (the plan together with its running log of what was built, checked and changed) and the actual artifacts. The executor's report is a claim to test, not evidence. A different model can add variety; it does not by itself make verification independent. The [feature build loop](contextqb://playbooks/feature-build-loop) describes these governed-loop mechanics in full.
 
@@ -114,8 +119,8 @@ The move is: stop, revise the affected sections on the record (strike through th
 
 You can claim this principle if all of the following hold:
 
-1. **Every non-trivial objective has a written contract before execution** — the contract names the goal, boundaries, evidence, risks, and out-of-scope choices. For software features, the seven-section feature brief supplies that contract.
-2. **Completion is verified against the plan's sections**, in a session that did not write the code.
+1. **Every change has an agreed contract before execution, sized to its consequences.** For an authorized, easy-to-undo change, a short brief names the outcome, the boundary and a check. For work with more at stake, the contract names the goal, boundaries, evidence, the risks that matter and out-of-scope choices. For software features, the seven-section feature brief supplies it.
+2. **Completion is verified against the contract.** For a full plan, a session that did not write the code walks the plan's sections. For a short brief, the agreed check is run and the owner inspects the result, with independent review wherever the project's rules or the stakes require it.
 3. **Divergences are amendments** — the plan is revised on the record, never silently abandoned or retro-fitted.
 4. **The out-of-scope list is enforced** — it appears verbatim in the constraints of every unit of work.
 
@@ -127,6 +132,8 @@ You can claim this principle if all of the following hold:
 
 **Orchestration** — The plan names the orchestrator. The contract is what keeps the orchestrator from leaking into a hook, a component, and three handlers.
 
+**Match Rigor to Consequences** — Decides how large the contract needs to be. A label change and a data migration both have a contract, and only one needs the full plan and governed loop.
+
 **Append, Don't Overwrite** — Plan revisions preserve the trail: strikethrough for the old line, a log entry for the reason. The contract's history is part of the contract.
 
 ## See also
@@ -136,3 +143,4 @@ You can claim this principle if all of the following hold:
 - [Playbook: Convert a Bug Into an Architectural Investigation](contextqb://playbooks/bug-as-investigation) — when a bug reveals the contract was never written
 - [Principle: Documentation as Architecture](contextqb://principles/documentation-as-architecture) — why the written plan is load-bearing at all
 - [Principle: Failure Modes](contextqb://principles/failure-modes) — the taxonomy the edge-case walk draws from
+- [Principle: Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences) — how large the contract and its checks need to be

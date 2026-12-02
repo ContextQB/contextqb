@@ -76,7 +76,7 @@ unclear_help: |-
   Experienced users can also find other setup formats on the [MCP page](/mcp/).
 next_steps_heading: What to try next
 next_steps: |-
-  Before you plan your next feature, ask your agent: "Use the ContextQB MCP to find the playbook for planning a feature, then help me follow it." To learn the ideas behind the library, follow the [Start here path](/start-here/).
+  Before your next change, ask your agent: "Use ContextQB to help me plan my next change. Start with the outcome and one check that could show it failed. Tell me if the consequences call for a fuller plan." To learn the ideas behind the library, follow the [Start here path](/start-here/).
 advanced_label: More setup options (for experienced users)
 sources_heading: Your app's own instructions
 copy_label: Copy

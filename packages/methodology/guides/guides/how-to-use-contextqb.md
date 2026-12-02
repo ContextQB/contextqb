@@ -2,7 +2,7 @@
 id: how-to-use-contextqb
 title: How to Use ContextQB
 summary: A first-time orientation to ContextQB for people who have not built much with AI agents yet — what it offers, how to use it with your project, and where to start.
-version: 0.4.3
+version: 0.4.4
 intro: |
   A plain-English orientation for people who want to start building with AI agents, but do not yet know how all the pieces fit together.
 audience:
@@ -21,6 +21,7 @@ related:
   - how-the-parts-of-your-app-work-together
   - launching-for-your-first-users
   - making-your-app-usable
+  - match-rigor-to-consequences
   - operating-a-small-app
   - preparing-for-real-users
   - protecting-users-and-their-data
@@ -99,6 +100,8 @@ You do not need to master these on day one. These are the basic terms that show 
 - **`context.qb.yaml`** — a small project map for your repo. It helps the agent understand what the project is, how it is organized, and what it needs to pay attention to.
 
 You do not need all of these tools immediately. Start with the concepts. Add the machinery when you need it.
+
+The same goes for planning and checking. A small change you can easily undo needs a quick check you actually run; a change that could lose data, expose private information or be hard to undo deserves a fuller plan. [Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences) explains how to tell the difference.
 
 ## What ContextQB actually gives you
 

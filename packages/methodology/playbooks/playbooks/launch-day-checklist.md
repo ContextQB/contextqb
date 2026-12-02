@@ -2,7 +2,7 @@
 id: launch-day-checklist
 title: Run a Launch Day Checklist
 summary: The going-live procedure — pre-flight verification, the deploy itself, live smoke checks, monitoring watch, and a recovery path you have actually tested. Launch is a stage, not a vibe.
-version: 0.2.4
+version: 0.3.0
 problem: |
   First launches fail in predictable ways: something passed locally but was never checked in production, an environment variable is missing, nobody is watching when the first real user hits an error, and when it goes wrong there is no practised way back. The fix is not courage — it is a checklist run in order.
 when_to_use: |
@@ -36,11 +36,13 @@ related:
   - respond-to-a-suspected-compromise
   - respond-to-an-outage
   - rollback-vs-restore
+  - run-an-agent-workstream
   - set-up-useful-monitoring
   - suspicious-behavior-investigation
   - the-plan-is-the-contract
 related_principles:
   - failure-modes
+  - match-rigor-to-consequences
   - public-endpoints-are-battlegrounds
   - security-drift-is-the-real-threat
 tags:
@@ -75,16 +77,20 @@ You need, already done:
 
 ## Step 1 — Pre-flight (T-minus one hour)
 
-Confirm each applicable item for the intended production configuration, using read-only inspection and the separate rehearsals. Record evidence and justified exclusions; do not execute the recovery action merely to check this list:
+Confirm each applicable item for the intended production configuration, using read-only inspection and the separate rehearsals. Record evidence and justified exclusions. Do not execute the recovery action merely to check this list.
+
+Carry earlier evidence forward when it still applies. A recovery rehearsal or security review still counts while the candidate's code, data format and configuration it covered are unchanged. Confirm facts that can change on the day itself, such as which candidate you are delivering, the production settings and the target:
 
 - [ ] The required build and checks pass for the exact candidate. Record CI results, or the agreed local checks when this project has no CI, including any uncommitted source changes.
 - [ ] Environment variables and secrets exist **in the production environment**, not just locally. Count them against your local `.env.example` or secrets inventory.
 - [ ] Database migrations (if any) have been applied or are part of the deploy sequence, in the right order.
-- [ ] The drift check (`contextqb check` or equivalent) passes — the map matches what you are about to ship.
+- [ ] If the project keeps a map with a drift check (`contextqb check` or equivalent), it passes — the map matches what you are about to ship.
 - [ ] The recovery procedure has been rehearsed and remains compatible with the candidate's data format; any data-loss decision is recorded.
 - [ ] Scheduled and background agents that could change this release target are paused for the launch window. No agent deploys or merges anything today unless you explicitly approve that one change.
 
-Any unresolved applicable requirement is a **no-go**; an explicit, justified non-applicable item is not a failed requirement. This is the discipline: the checklist decides, not adrenaline.
+Any unresolved applicable requirement, failed protection or critical unknown is a **no-go** for the release it affects. An explicit, justified non-applicable item is not a failed requirement, and an optional improvement goes on tomorrow's list. This is the discipline: the checklist decides, not adrenaline.
+
+A no-go holds the release. Suppose you are opening a booking tool to ten regular clients. The booking service sometimes times out after saving, and the check that a retry recovers the same booking instead of creating a duplicate has not passed yet. The invitations wait while you improve the confirmation screen on a copy with sample bookings. Once the retry check passes on the intended version, confirm the applicable pre-flight results and make the launch decision. [Run an Agent Workstream](contextqb://playbooks/run-an-agent-workstream) uses the same case to show what can proceed while one action waits.
 
 ## Step 2 — Deploy (the smallest delivery step)
 
@@ -125,7 +131,7 @@ Whatever happens, write the post-launch note the same day: what shipped, what su
 
 ## How to brief the agent on launch day
 
-> We are launching today. The plan and the launch checklist are at [paths]. Do not deploy, merge, or start any background or scheduled work today unless I approve that specific action. Your job today is verification, not invention: walk each checklist item, produce evidence (commands run, output observed), and flag anything you cannot verify as a launch blocker. Do not write code today unless I explicitly approve a hotfix. If you find a problem, report it with the evidence — do not quietly fix it.
+> We are launching today to **\[audience and target]**. The plan and the launch checklist are at [paths]. Do not deploy, merge, or start any background or scheduled work today unless I approve that specific action. Your job today is verification, not invention. Walk each applicable checklist item for this candidate and target and produce evidence (commands run, output observed). Reuse earlier evidence only where it still applies to this candidate, data format and configuration, and say why. Confirm facts that can change today, such as the candidate and production settings, and walk the critical flow on the delivered version within the safeguards in the checklist. Report a missing applicable requirement, a failed protection or a critical unknown as a blocker for this release. List anything else you could not verify with its likely effect, so I can decide. Do not write code today unless I explicitly approve a hotfix. If you find a problem, report it with the evidence rather than quietly fixing it.
 
 That instruction — verify, don't improvise — is the whole launch-day posture for an agent.
 
@@ -139,7 +145,7 @@ That instruction — verify, don't improvise — is the whole launch-day posture
 
 ## What "good enough" looks like
 
-- [ ] Pre-flight evidence exists for every box, gathered today.
+- [ ] Every applicable pre-flight item has evidence for this candidate and target. Facts that can change were confirmed today, and earlier rehearsal and review evidence was carried forward only where it still applies.
 - [ ] The deploy sequence was followed from the written list, not from memory.
 - [ ] Critical flows were verified live, with notes.
 - [ ] The watch has a named person, a window, and a place they are looking.

@@ -2,7 +2,7 @@
 id: documentation-as-architecture
 title: Documentation as Architecture
 summary: In the agentic era, documentation is not a byproduct of building — it is load-bearing. Agents re-derive context on every call; without explicit docs, every session starts from guesses.
-version: 0.2.0
+version: 0.3.0
 category: documentation
 audience:
   - novice-builder
@@ -40,6 +40,7 @@ related:
   - documenting-for-your-agent
   - feature-build-loop
   - maintainability
+  - match-rigor-to-consequences
   - naming-conventions
   - operations-baseline
   - product-engineering-alignment
@@ -77,7 +78,7 @@ Explicit documentation closes that gap.
 
 You don't have to write it all by hand. The agent drafts and maintains the documentation surfaces as it works; you approve what becomes canon — the decisions, the boundaries and the rules — and you check that what is written is true.
 
-Four documentation surfaces are load-bearing in an agentic project. Skip any of them and you pay continuously, not once.
+Four documentation surfaces become load-bearing as an agentic project grows. Add each when it starts preventing a real mistake. A local experiment starts with a short `AGENTS.md` that carries its description and security boundaries. A continuing or shared project needs all four, because without them every session starts from guesses and you pay continuously, not once ([Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences)).
 
 ### 1. `AGENTS.md` — the project-level operating instructions
 
@@ -144,14 +145,14 @@ The cure is not more prompts. The cure is documentation that the prompts can poi
 
 ## How to ask an agent to enforce this
 
-> Audit this repository's documentation surface. Confirm that the following exist and have meaningful content:
+> Audit this repository's documentation surface. First say whether it is a local experiment or a continuing or shared project, and why. Then check:
 >
-> 1. `AGENTS.md` at the repo root.
-> 2. `context.qb.yaml` at the repo root.
-> 3. An ADR directory with an index and at least one decision recorded.
-> 4. Per-area architecture overviews.
+> 1. `AGENTS.md` at the repo root, with the project's description and security boundaries. Every project needs this.
+> 2. `context.qb.yaml` at the repo root, if sessions or contributors would otherwise guess about what exists.
+> 3. An ADR directory with an index, holding the real structural decisions a future reader might question.
+> 4. Per-area architecture overviews, once an area is large enough that an agent would misread it.
 >
-> For each, evaluate whether the content is specific to this project or generic. Flag generic content. Flag any place where current code contradicts documentation. Propose a prioritised list of documentation work, smallest viable items first.
+> For each surface that exists, evaluate whether the content is specific to this project or generic. Flag generic content. Flag any place where current code contradicts documentation. For a missing surface, say what mistake its absence could cause. Propose a prioritised list of documentation work, smallest viable items first.
 
 To check the result from the agent's side, run the fresh-session test in [Documenting for Your Agent](contextqb://guides/documenting-for-your-agent).
 

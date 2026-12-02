@@ -1,15 +1,15 @@
 ---
 id: set-up-a-documentation-system
 title: Set Up a Documentation System for Your Project
-summary: Scaffold the small, deliberate set of documentation surfaces your project needs from day one — sized for an operator with one agent today, ready to grow into a team-sized doc system later without restructuring.
-version: 0.3.0
+summary: Scaffold the small, deliberate set of documentation surfaces your project needs — a short AGENTS.md for a local experiment, the four audience surfaces once the repo continues or is shared — ready to grow into a team-sized doc system later without restructuring.
+version: 0.4.0
 problem: |
   Without an intentional documentation system, every project drifts into one of two failure modes: a sprawling "docs/" folder no one reads, or no documentation at all. Both leave the agent reinventing the project on every prompt. The cost is paid in every session, not at some far-off handoff.
 when_to_use: |
-  At the very start of a new project, alongside `set-up-agents-md` and `write-a-context-qb`. Also: at the start of a new major objective or subsystem, when a new documentation surface (a workstream, scope, runbook, or post-mortem) is about to appear for the first time.
+  When a new project will continue across sessions or be shared, alongside `set-up-agents-md` and `write-a-context-qb`. A local experiment can start with `AGENTS.md` alone. Also: at the start of a new major objective or subsystem, when a new documentation surface (a workstream, scope, runbook, or post-mortem) is about to appear for the first time.
 expected_outputs:
   - A documented set of audience surfaces (AGENTS.md, ADRs, architecture overviews, operator-facing content) with one example file in each.
-  - A list of the process surfaces (scopes, workstreams, handoffs, post-mortems, experiments, runbooks) you will add when each first instance arrives, plus an archive policy from day one.
+  - A list of the process surfaces (scopes, workstreams, handoffs, post-mortems, experiments, runbooks) you will add when each first instance arrives, plus an archive policy.
   - A naming pattern recorded in each directory's README so the second instance of any document already knows what to call itself.
   - References to the three documentation-related principles so future contributors do not re-derive the system.
 audience:
@@ -25,6 +25,7 @@ related_principles:
   - documentation-as-architecture
   - documentation-file-naming
   - documentation-for-agent-alignment
+  - match-rigor-to-consequences
   - naming-conventions
 tags:
   - documentation
@@ -64,11 +65,11 @@ Every long-lived project ends up with two kinds of documentation:
 1. **Audience surfaces** — written for a specific reader (the agent, the operator, the future engineer). Defined by [`documentation-as-architecture`](contextqb://principles/documentation-as-architecture).
 2. **Process surfaces** — written to track the work itself (planning, handoffs, postmortems, experiments). These are the documents `documentation-as-architecture` does not name, and they are where the [`documentation-file-naming`](contextqb://principles/documentation-file-naming) discipline matters most because a second instance almost always arrives.
 
-Set up both at once. Treating them as the same thing is the most common documentation-design mistake.
+Start with the documents your agent needs to work safely. Add records for planning, handoffs or other processes when there is work for those records to carry.
 
-## The audience surfaces (day one minimum)
+## The audience surfaces (for a continuing or shared project)
 
-These four are the day-one minimum for any project that will be touched by agents. Set them all up before writing your first feature — if you followed [`new-project-foundation`](contextqb://playbooks/new-project-foundation), most of them already exist.
+A local experiment with made-up data can start with a short `AGENTS.md` carrying its description and security boundaries. As work continues across sessions or other people join it, use the four surfaces below where each helps someone make a decision or find the right starting point. If you followed [`new-project-foundation`](contextqb://playbooks/new-project-foundation), you may already have the ones you need. [Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences) explains how to make that choice.
 
 | Surface                | Path                           | Purpose                                                                                           |
 | ---------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------- |
@@ -83,11 +84,11 @@ Concrete first files — the same footprint the foundation playbook creates:
 - `context.qb.yaml` — the project map a new session reads first: workspace tree, routes, decisions, status, entry points.
 - `docs/product/overview.md` — the one-page "what is this, who is it for" you wrote first.
 - `docs/architecture/stack.md` — the language and stack decision (the output of the choose-a-language-stack playbook). This is your first architecture overview.
-- `docs/architecture/decisions/0001-<your-first-decision>.md` — the first real ADR, even if it just records "use this language and framework."
+- `docs/architecture/decisions/0001-<your-first-decision>.md` — the first real ADR, recording a structural choice a future reader might question, such as a framework chosen over a close alternative.
 - `docs/architecture/decisions/README.md` — index pointing at the entries.
 - `docs/archive/README.md` — one paragraph stating the archive policy (below). No subfolders yet.
 
-That is the entire day-one footprint. Naming rules and the orchestration note can live as sections of `AGENTS.md` in a single app; move them to `docs/architecture/naming.md` and `docs/architecture/orchestration.md` when they outgrow a screen. Add an ADR `_template.md` when you write the second decision, if a template helps.
+That is the entire starting footprint for a continuing project. Naming rules and the orchestration note can live as sections of `AGENTS.md` in a single app. Move them to `docs/architecture/naming.md` and `docs/architecture/orchestration.md` when they outgrow a screen. Add an ADR `_template.md` when you write the second decision, if a template helps.
 
 ## The process surfaces (add each when its first document arrives)
 
@@ -95,22 +96,22 @@ These are the surfaces that show up the moment work is underway. The trap is to 
 
 The fix is not to create every directory on day one. It is to know the list below, and when the first document of a kind is about to be written, create its directory with a one-line `README.md` naming the pattern first. The first real document then has a name pattern waiting for it.
 
-| Surface      | Path                 | When it shows up                                                                      | Naming pattern                                                                                                 |
-| ------------ | -------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Scopes       | `docs/scopes/`       | First bounded assignment that takes more than a session.                              | `NNNN-<slug>.md` (ADR-anchored) or `<objective-slug>.md`.                                                      |
-| Workstreams  | `docs/workstreams/`  | First objective that needs several passes, a review, or a session boundary.           | `<objective-slug>.md`; one current record per objective. An owning scope may serve instead.                    |
-| Handoffs     | `docs/handoffs/`     | First time you stop work mid-objective and need to leave context for a fresh session. | `YYYY-MM-DD-<objective-slug>.md`.                                                                              |
-| Post-mortems | `docs/post-mortems/` | First incident or non-trivial bug.                                                    | `YYYY-MM-DD-<incident-slug>.md`.                                                                               |
-| Experiments  | `experiments/`       | First time you want to test a claim with data.                                        | `YYYY-MM-<experiment-slug>/` folder with `experiment-protocol.md` and other files.                             |
-| Runbooks     | `docs/operations/`   | First time you need to record "how to deploy" or "how to rotate this secret."         | `<verb-noun>.md` (e.g. `rotate-<service>-keys.md`).                                                            |
-| Archive      | `docs/archive/`      | Day one (policy README only); populated when the first scope or handoff finishes.     | One subfolder per archived category (`scopes/`, `handoffs/`, …), created on first use. Files keep their names. |
-| Changelog    | `<package>/`         | First version you want to record (often v1.0.0).                                      | `CHANGELOG.md` (Keep a Changelog format).                                                                      |
+| Surface      | Path                 | When it shows up                                                                          | Naming pattern                                                                                                 |
+| ------------ | -------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Scopes       | `docs/scopes/`       | First bounded assignment that takes more than a session.                                  | `NNNN-<slug>.md` (ADR-anchored) or `<objective-slug>.md`.                                                      |
+| Workstreams  | `docs/workstreams/`  | First objective that needs several passes, a review, or a session boundary.               | `<objective-slug>.md`; one current record per objective. An owning scope may serve instead.                    |
+| Handoffs     | `docs/handoffs/`     | First time you stop work mid-objective and need to leave context for a fresh session.     | `YYYY-MM-DD-<objective-slug>.md`.                                                                              |
+| Post-mortems | `docs/post-mortems/` | First incident or non-trivial bug.                                                        | `YYYY-MM-DD-<incident-slug>.md`.                                                                               |
+| Experiments  | `experiments/`       | First time you want to test a claim with data.                                            | `YYYY-MM-<experiment-slug>/` folder with `experiment-protocol.md` and other files.                             |
+| Runbooks     | `docs/operations/`   | First time you need to record "how to deploy" or "how to rotate this secret."             | `<verb-noun>.md` (e.g. `rotate-<service>-keys.md`).                                                            |
+| Archive      | `docs/archive/`      | With the system (policy README only); populated when the first scope or handoff finishes. | One subfolder per archived category (`scopes/`, `handoffs/`, …), created on first use. Files keep their names. |
+| Changelog    | `<package>/`         | First version you want to record (often v1.0.0).                                          | `CHANGELOG.md` (Keep a Changelog format).                                                                      |
 
 **Terminology note:** A _scope_ is the pre-build contract: the goal, what may change, the risks and, for larger work, its _tranches_ — the bounded batches it will be built in, each checked before the next starts. A _punchlist_ is the end-of-build remediation list. Scopes, workstream records, handoffs and punchlists are often called _governance documents_: working records that say what is approved and where the work stands. Most of them are scopes; true punchlists are rare. See [`append-dont-overwrite`](contextqb://principles/append-dont-overwrite) for the full vocabulary and a worked example of a changed plan.
 
 A **workstream** is the continuing flow of work toward an objective. Its record coordinates the objective, deliverables, approved scopes, pass history, evidence, decisions, and next action. A scope is one bounded assignment inside that flow; a handoff is a continuity record for moving it between sessions. Use [`run-an-agent-workstream`](contextqb://playbooks/run-an-agent-workstream) when the work needs that continuity. Add one line pointing to the record in `AGENTS.md` or the project map (`context.qb.yaml`), the files every session reads first, so the next session finds it. The workstream record points to architecture docs, ADRs, and specialized loops; it does not replace them.
 
-You do not need to create any of these on day one except the archive policy. When the moment for one arrives, set it up before writing the first document inside it — never the other way around. `docs/archive/` is the exception: its `README.md` exists from day one so the policy is visible from the start; its subfolders appear with the first archived document. A `punchlists/` directory, like `workstreams/`, appears only if you ever need one.
+You do not need to create any of these when you set up the system, except the archive policy. When the moment for one arrives, set it up before writing the first document inside it — never the other way around. `docs/archive/` is the exception: its `README.md` exists when you set up the system, so the policy is visible from the start. Its subfolders appear with the first archived document. A `punchlists/` directory, like `workstreams/`, appears only if you ever need one.
 
 ## The discipline that makes this work
 
@@ -123,23 +124,23 @@ Four rules. All small, all cheap to enforce:
 
 ## Copy-pasteable scaffold
 
-This is what a freshly-scaffolded greenfield repo looks like on day one. Adjust for stack, but keep the shape.
+This is what a freshly-scaffolded continuing project looks like when you set the system up. Adjust for stack, but keep the shape. A local experiment starts with only `AGENTS.md` and a `README.md`, and grows into this shape when it continues.
 
 ```
 your-project/
-├── AGENTS.md                          ← Day 1
-├── README.md                          ← Day 1
-├── context.qb.yaml                    ← Day 1
+├── AGENTS.md                          ← Start (every project)
+├── README.md                          ← Start (every project)
+├── context.qb.yaml                    ← Continuing project
 └── docs/
     ├── product/
-    │   └── overview.md                ← Day 1
+    │   └── overview.md                ← Continuing project
     ├── architecture/
-    │   ├── stack.md                   ← Day 1 (first architecture overview)
+    │   ├── stack.md                   ← Continuing project (first architecture overview)
     │   └── decisions/
-    │       ├── README.md              ← Day 1 (ADR index)
-    │       └── 0001-<your-decision>.md ← Day 1 (first ADR)
+    │       ├── README.md              ← With the first ADR (index)
+    │       └── 0001-<your-decision>.md ← First real decision
     └── archive/
-        └── README.md                  ← Day 1 (archive policy only)
+        └── README.md                  ← Continuing project (archive policy only)
 ```
 
 Later, each process directory from the table above appears with its first document — `docs/scopes/`, `docs/handoffs/`, `docs/operations/`, `docs/post-mortems/`, `experiments/`, archive subfolders — each with a one-line `README.md` written just before that first document.
@@ -148,17 +149,17 @@ Each directory's `README.md` is one screen at most. Index, naming pattern, link 
 
 ## How to ask an agent to scaffold this
 
-> Scaffold a ContextQB-style documentation system for this project per the `set-up-a-documentation-system` playbook. Create only the day-one footprint: drafts of AGENTS.md and context.qb.yaml if they do not exist, docs/product/overview.md (leave the content for me if it is missing), docs/architecture/stack.md if a stack decision exists, docs/architecture/decisions/ with its README index and ADR 0001, and docs/archive/README.md stating the archive policy from `append-dont-overwrite`. Do not create process directories (scopes, handoffs, operations, post-mortems, experiments) or archive subfolders; I will add each when its first document arrives. After scaffolding, list every file you created and the one-line purpose of each.
+> Scaffold a ContextQB-style documentation system for this project per the `set-up-a-documentation-system` playbook. This project is **\[a local experiment / a continuing or shared project]**. For a local experiment, draft only AGENTS.md if it does not exist. For a continuing or shared project, create the starting footprint: drafts of AGENTS.md and context.qb.yaml if they do not exist, docs/product/overview.md (leave the content for me if it is missing), docs/architecture/stack.md if a stack decision exists, docs/architecture/decisions/ with its README index and an ADR 0001 draft for a real structural decision we have made (ask me which one, or leave the folder for the first one), and docs/archive/README.md stating the archive policy from `append-dont-overwrite`. Do not create process directories (scopes, handoffs, operations, post-mortems, experiments) or archive subfolders. I will add each when its first document arrives. After scaffolding, list every file you created and the one-line purpose of each.
 
 Then read the agent's output. Each generated file is a draft, not a finished document. The structure is what the playbook produces; the specifics — especially the overview and the first decision — are your call. To check that the drafts actually work, run the fresh-session test in [Documenting for Your Agent](contextqb://guides/documenting-for-your-agent).
 
 ## Anti-patterns
 
 - **A single `docs/` folder with no internal structure.** Inevitable accretion produces a folder no one reads.
-- **Deferring the first ADR until "we have something worth deciding."** The act of writing the first ADR — even for a small decision — is what teaches the team (including the agent) where ADRs live and what they look like.
+- **Leaving a real decision unrecorded.** When you choose between real alternatives that a future reader might question, write the ADR in the same change. Waiting for a "big enough" decision lets the first few slip by. An ADR for a choice nobody would question is overhead.
 - **Creating empty process directories with no `README.md`.** The directory's purpose has to be readable from inside it, or the next contributor will create a different directory for the same purpose.
 - **A README at the repo root that tries to be both human introduction and agent boot manifest.** Those are two different jobs. See [`context-quarterback-the-onboarding-map`](contextqb://principles/context-quarterback-the-onboarding-map).
-- **Generic process docs at the repo root (`PUNCHLIST.md`, `HANDOFF.md`, `NOTES.md`).** These violate [`documentation-file-naming`](contextqb://principles/documentation-file-naming) on day one and cost a rename the moment a second instance appears.
+- **Generic process docs at the repo root (`PUNCHLIST.md`, `HANDOFF.md`, `NOTES.md`).** These violate [`documentation-file-naming`](contextqb://principles/documentation-file-naming) from the start and cost a rename the moment a second instance appears.
 - **Deleting finished scopes or handoffs instead of archiving them.** The archive exists so references continue to resolve and post-mortems have a trail. See [`append-dont-overwrite`](contextqb://principles/append-dont-overwrite).
 
 ## Pairing this with ContextQB

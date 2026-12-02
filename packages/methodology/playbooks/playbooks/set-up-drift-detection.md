@@ -1,18 +1,17 @@
 ---
 id: set-up-drift-detection
-title: Set Up Drift Detection on Day One
-summary: Wire the contextqb drift detector into your repo from the moment you author your first context.qb.yaml, so the map can never drift away from the territory unnoticed.
-version: 0.3.3
+title: Set Up Drift Detection for Your Project Map
+summary: Choose how to check whether your project map still matches the repository. Start with a manual check or use automation where it protects shared work.
+version: 0.4.0
 problem: |
-  A context.qb.yaml is only useful if it stays honest as the repo changes. Without a drift detector wired into your loop, every map becomes a stale map within a month, and your agent silently reads the wrong file. Setting it up on day one costs five minutes; setting it up later means triaging accumulated drift first.
+  A stale context.qb.yaml can send an agent to the wrong file or hide a changed boundary. A drift check compares what your map declares with the parts of the repository it can inspect.
 when_to_use: |
-  Immediately after authoring your first context.qb.yaml on a fresh or near-fresh repo. Pair this with the write-a-context-qb playbook: author the file, then run this playbook the same day.
+  When you have a context.qb.yaml and an inaccurate map could mislead someone. Pair this with the write-a-context-qb playbook when you set up a map that others or future sessions will rely on.
 expected_outputs:
   - "@context-qb/cli installed as a devDependency in your project."
   - A passing first run (`contextqb` exits 0, "no drift detected").
   - A `check:qb` script in `package.json` that wraps the binary.
-  - A pre-commit hook or equivalent that runs `check:qb` before every commit.
-  - A CI step that runs `check:qb` on every pull request.
+  - One enforcement point sized to who changes the repo — a habit of running it before you ship, a pre-commit hook, or a CI step — with more than one only where each protects something the other misses.
 audience:
   - novice-builder
   - founder
@@ -29,6 +28,7 @@ related_principles:
   - context-quarterback-the-onboarding-map
   - documentation-as-architecture
   - machine-verifiable-substrate
+  - match-rigor-to-consequences
 tags:
   - context-qb
   - drift
@@ -37,11 +37,11 @@ tags:
 
 ---
 
-# Set Up Drift Detection on Day One
+# Set Up Drift Detection for Your Project Map
 
 Your `context.qb.yaml` is the map your agent reads first. The drift detector is the habit that keeps that map honest.
 
-Set this up while the repo is still simple. A clean first run tells you the file matches reality. After that, every workspace, route, or ADR change has to update the map before it can ship.
+Set this up when you write the map, while the repo is still simple. A clean first run tells you the file matches reality. After that, every workspace, route or ADR change updates the map before it ships. A local experiment without a map does not need this playbook yet. It becomes useful once a stale map could send an agent to the wrong file or hide a changed boundary ([Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences)).
 
 ## Before you start
 
@@ -53,7 +53,7 @@ You need:
 
 No `context.qb.yaml` yet? Start with [`write-a-context-qb`](contextqb://playbooks/write-a-context-qb). Write the map first, then come back here.
 
-**Who does what.** Step 1 is your decision: read it and choose how the CLI should run on your machine. Steps 2–6 are mechanical — ask your agent to do them in one pass. Then read the first clean run's output and the hook and CI files it added; that is your check that the setup works.
+**Who does what.** Step 1 is your decision: read it and choose how the CLI should run on your machine. Steps 2–4 are mechanical, so ask your agent to do them in one pass. Then choose where the check runs (Steps 5 and 6) and read the first clean run's output and any hook or CI file the agent added. That is your check that the setup works.
 
 ## Step 1 — Know what the CLI sends, then choose
 
@@ -136,9 +136,19 @@ If it reports drift on day one, treat that as useful feedback. The most likely c
 
 Fix the map, then run the check again.
 
+## Choose where the check runs
+
+One enforcement point is enough when it protects the boundary you care about: the map matches the repo before anyone relies on the change. Pick by who changes the structure:
+
+- **Working alone, changing structure occasionally.** Running `pnpm check:qb` before you ship or share a change can be enough. Add a hook if you find yourself forgetting.
+- **Working alone with agents that commit often.** A pre-commit hook (Step 5) catches drift in the same commit that caused it.
+- **Several people or agents merging into a shared branch.** A CI check (Step 6) protects the shared branch whatever each contributor's machine does. A hook on top is optional and gives faster feedback.
+
+Add a second point only when it protects something the first misses. Keep any enforcement your project already relies on.
+
 ## Step 5 — Add a pre-commit check
 
-The goal is simple: if the repo shape changes, the same commit updates `context.qb.yaml`.
+Use this step if you chose a hook. It checks that a commit which changes the repo's shape also updates `context.qb.yaml`.
 
 If you use Husky (one of several Git hook managers), install it, initialise it, and set the pre-commit hook to run the check:
 
@@ -167,7 +177,7 @@ A hook runs the check on every commit, and on a registered machine each check se
 
 ## Step 6 — Add a CI check
 
-Add a small GitHub Actions job:
+If you chose CI, add the check to your existing jobs or use this GitHub Actions example:
 
 ```yaml
 name: contextqb

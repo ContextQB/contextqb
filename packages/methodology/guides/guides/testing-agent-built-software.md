@@ -2,7 +2,7 @@
 id: testing-agent-built-software
 title: Testing Agent-Built Software
 summary: Choose checks from the behavior you need, recognize weak tests and judge what a passing result actually demonstrates.
-version: 0.2.0
+version: 0.3.0
 audience:
   - novice-builder
   - founder
@@ -19,6 +19,7 @@ related:
   - how-to-use-contextqb
   - machine-verifiable-substrate
   - making-your-app-usable
+  - match-rigor-to-consequences
   - preparing-for-real-users
   - test-an-integration-failure
   - turn-a-feature-brief-into-checks
@@ -117,6 +118,8 @@ The broader principle is [Machine-Verifiable Substrate](contextqb://principles/m
 ## Use the evidence to make a decision
 
 For each important criterion, ask the agent to show the check, target, command or manual steps, observed result and remaining limits. Treat an unrun check as unknown. Use the fresh-session or human-review route described in [Directing Your First Feature](contextqb://guides/directing-your-first-feature) to inspect the relevant code and checks against the brief; your own use should confirm the promised behavior.
+
+Name the next action the evidence supports. A check on a local copy with sample data supports continuing on that copy. Letting other people rely on the feature calls for evidence from the setting they will use, under its own safeguards. Earlier results still count while the revision, configuration, inputs and paths they covered are unchanged, so repeat the checks a change could affect. For a small change you can easily undo, the focused check and your own use can be enough unless your project's rules call for review. [Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences) explains how to size that choice.
 
 Keep the evidence in the existing feature record. The playbook [Turn a Feature Brief Into Checks](contextqb://playbooks/turn-a-feature-brief-into-checks) turns this approach into a repeatable procedure. [Checks, Tests and Review](contextqb://briefings/checks-tests-and-review) helps you read a completion report without treating different kinds of evidence as interchangeable.
 

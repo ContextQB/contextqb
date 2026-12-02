@@ -2,7 +2,7 @@
 id: set-up-agents-md
 title: Set Up AGENTS.md for Your Project
 summary: How to author the single most leverage-positive file in an agentic codebase — the project-level operating instructions that every agent should read first.
-version: 0.3.0
+version: 0.4.0
 problem: |
   Without AGENTS.md, every agent session starts from guesses. Whatever the tool remembers on its own is partial; the agent invents the architecture, guesses at naming, and produces inconsistent output session to session. The cost is paid continuously.
 when_to_use: |
@@ -20,6 +20,7 @@ journey_stage: 1
 journey_rank: 20
 related_principles:
   - documentation-as-architecture
+  - match-rigor-to-consequences
   - naming-conventions
   - separation-of-concerns
 tags:
@@ -58,7 +59,7 @@ The shortest useful AGENTS.md has seven sections. Use this as your template:
 ```markdown
 # AGENTS.md
 
-This file is the canonical operating instructions for AI agents working in this repository. Read it before doing non-trivial work. Then read `context.qb.yaml` at the repository root: it is the map of what exists and where.
+This file is the canonical operating instructions for AI agents working in this repository. Read it before doing non-trivial work. If `context.qb.yaml` exists at the repository root, read it for what exists and where.
 
 ## 1. Project
 
@@ -82,7 +83,9 @@ This file is the canonical operating instructions for AI agents working in this 
 
 ## 6. Output expectations
 
-<When to produce a plan first. When to produce a document. When to write code directly. Reference the ContextQB feature-planning playbook for non-trivial changes.>
+<When to produce a plan first, a document or code directly. Decide by consequences, not file count. Start from this rule and add your project's specific triggers:>
+
+For an authorized, easy-to-reverse change, use the request as the brief when it states the outcome and boundaries. Run the focused checks that can expose a meaningful mistake and report what you observed. For higher-consequence or poorly understood work — <name yours: for example sign-in and permissions, stored data, payments, outside services, production> — propose a bounded plan using the ContextQB feature-planning playbook and name the evidence needed for the next decision. For a newly discovered issue, identify the affected action and the evidence that would justify holding it; list unrelated improvements as follow-ups. Follow this project's existing approvals and safeguards.
 
 ## 7. What the agent must not do
 
@@ -95,7 +98,7 @@ This file is the canonical operating instructions for AI agents working in this 
 - ContextQB principles: <list the ones most relevant>
 ```
 
-That is it. Seven sections, no ceremony. The security section sits second, right after the project paragraph, so the agent reads it before any task instructions. Keep the opening line that points to `context.qb.yaml` if your project has one; if it doesn't yet, add the line when you write it.
+That is it. Seven sections, no ceremony. The output-expectations rule is written for the agent: it lets small, reversible work move quickly and sends consequential work through a plan. [Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences) explains the reasoning; name the consequential areas for your own project, and keep the security section as the place for actions that always need your approval. The security section sits second, right after the project paragraph, so the agent reads it before any task instructions. Keep the opening line that points to `context.qb.yaml` if your project has one; if it doesn't yet, add the line when you write it.
 
 In a monorepo you can add a nested `AGENTS.md` inside a package for rules that apply only there; tools that support nesting use the one closest to the file being edited.
 
@@ -136,7 +139,7 @@ After it returns, edit it. Some sections will be wrong; some will be vague. The 
 
 ## Check that it is being read
 
-Start a fresh session and ask, before giving any task: "What are the rules for working in this repository, and what must you not do?" A good answer quotes your `AGENTS.md` — the security section and the "must not" list — and mentions `context.qb.yaml`. If the agent answers generically, your tool is not loading the file: check the instruction-files reference for your tool, or begin each session with "read AGENTS.md first".
+Start a fresh session and ask, before giving any task: "What are the rules for working in this repository, and what must you not do?" A good answer quotes the security section and the "must not" list in `AGENTS.md` and mentions the project map if one exists. If the agent answers generically, check how your tool loads instruction files or begin the session with "read AGENTS.md first".
 
 ## A common mistake
 

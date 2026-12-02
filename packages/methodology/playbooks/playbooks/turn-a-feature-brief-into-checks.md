@@ -2,7 +2,7 @@
 id: turn-a-feature-brief-into-checks
 title: Turn a Feature Brief Into Checks
 summary: Translate an agreed user outcome into specific checks, then connect the results to the decision to accept the feature.
-version: 0.3.0
+version: 0.4.0
 audience:
   - novice-builder
   - founder
@@ -27,6 +27,7 @@ related:
   - testing-agent-built-software
 related_principles:
   - machine-verifiable-substrate
+  - match-rigor-to-consequences
 tags:
   - planning
   - testing
@@ -101,9 +102,9 @@ This demonstration is a teaching aid for evaluating a test, not a demand to inje
 
 ## Step 6 — Review, use and decide
 
-Use the fresh-session or human-review route in [Directing Your First Feature](contextqb://guides/directing-your-first-feature). Give that reviewer the brief, actual changes and evidence mapping. Ask them to inspect whether the checks support the important claims, including whether test substitutes hide a connection that remains untested. Use the feature yourself and compare the result with your original need.
+For a feature built through the full plan, use the fresh-session or human-review route in [Directing Your First Feature](contextqb://guides/directing-your-first-feature). A small change you can easily undo can rely on the mapped check and your own use unless your project's rules call for review. Give a reviewer the brief, actual changes and evidence mapping. Ask them to inspect whether the checks support the important claims, including whether test substitutes hide a connection that remains untested. Use the feature yourself and compare the result with your original need.
 
-Record the decision as accepted within a named scope, correction required, or blocked by a stated missing result. Preserve remaining limits. A successful local practice exercise is not authorization to release a product other people rely on. A checked one-to-four rule, for example, still says nothing about total workshop capacity or two people reserving the last places at once.
+Record the decision as accepted within a named scope, correction required, or blocked by a stated missing result. Name the next action the evidence supports, such as continuing on the local copy. A check that passed earlier still counts while the code, configuration and inputs it covered are unchanged. Preserve remaining limits. A successful local practice exercise is not authorization to release a product other people rely on. A checked one-to-four rule, for example, still says nothing about total workshop capacity or two people reserving the last places at once.
 
 ## A prompt to start the mapping
 

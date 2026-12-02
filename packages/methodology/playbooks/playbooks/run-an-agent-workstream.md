@@ -2,7 +2,7 @@
 id: run-an-agent-workstream
 title: Run an Agent Workstream
 summary: Define, operate, review, and close a documented flow of work between an operator and agents.
-version: 0.6.1
+version: 0.6.2
 problem: |
   An agent can complete an assignment while the objective remains unclear, unverified, or unfinished. Without a durable workstream record, authority, evidence, discoveries, and next actions disappear into chat history or competing notes.
 when_to_use: |
@@ -31,6 +31,7 @@ related_principles:
   - append-dont-overwrite
   - context-quarterback-the-onboarding-map
   - documentation-as-architecture
+  - match-rigor-to-consequences
   - the-plan-is-the-contract
 related:
   - architectural-hardening-loop
@@ -38,6 +39,7 @@ related:
   - bug-as-investigation
   - feature-build-loop
   - feature-planning
+  - launch-day-checklist
   - refactor-with-duplicates
   - resume-an-agent-workstream
   - review-an-agent-workstream
@@ -281,6 +283,8 @@ A dependency is something your product relies on. Before repairing it, name the 
 When one investigation leads to another, return to the original objective. Which agreed step would fail or become unsafe if you left this finding open? If the evidence is unclear, choose a small check whose result would change your decision. Before going deeper, say what work you would delay and what decision the extra investigation would unlock.
 
 Name exactly what must wait. Suppose a booking service sometimes times out after saving a reservation. A retry could create a duplicate. You can test the confirmation screen with sample bookings while release waits for evidence that a retry recovers the same reservation. If another team owns the service, check what your application sees and how it recovers. Give any investigation inside the service its own justification and owner.
+
+A passing result keeps counting while the claim, the revision, the affected behavior, the configuration and the conditions it covered still hold. Repeat a check when one of those changes or the decision needs fresh or independent evidence. Size the depth of the investigation to what the held step could cause ([Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences)).
 
 Once the agreed check passes, preserve the repair and its evidence, record any remaining risk, its owner and what would trigger another look, then resume the original work. Keep security, data integrity and other release requirements attached to the actions they protect. Carry unfinished approved work forward in the register. Capture a newly discovered improvement outside the agreement as a proposed addition so you can decide later whether to take it on.
 
