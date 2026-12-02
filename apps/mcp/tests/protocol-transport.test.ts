@@ -391,10 +391,11 @@ describe("bundled hosted MCP transport", () => {
       expect(catalog.resources.map((resource) => resource.uri)).toEqual(
         legacyResources.resources.map((resource) => resource.uri),
       );
-      expect(catalog.resources).toHaveLength(131);
+      expect(catalog.resources).toHaveLength(132);
       expect((await modern.listResourceTemplates()).resourceTemplates).toEqual([]);
       for (const uri of [
         "contextqb://principles/ai-output-is-untrusted-code",
+        "contextqb://principles/match-rigor-to-consequences",
         "contextqb://prompts/anti-spaghetti-review",
         "contextqb://briefings/agents-md-vs-readme",
         "contextqb://references/tools",
