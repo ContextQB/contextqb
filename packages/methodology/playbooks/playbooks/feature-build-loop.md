@@ -2,7 +2,7 @@
 id: feature-build-loop
 title: Run a Feature Build Loop From an Approved Plan
 summary: A planner-executor loop that turns the seven-section feature brief from the feature-planning playbook into shipped code, with each section verified against the actual implementation before the next tranche begins.
-version: 0.6.0
+version: 0.7.0
 problem: |
   An approved feature plan does not ship itself. Letting an agent execute the plan top-to-bottom in one session reproduces every failure mode the plan was supposed to prevent — the agent picks the easiest place to put each line, edge cases get acknowledged but not handled, and "done" means "the agent said so."
 when_to_use: |
@@ -117,11 +117,11 @@ What matters is separation of _role and context_, not separate app windows. In a
 
 **Evidence.** Prefer evidence that can be re-run over prose: a test that exercises the item, the command that ran it and its exit status, a diff limited to the named surfaces. A passing test for each edge case or invariant is stronger than a `file:line` reference alone.
 
-**Roll-forward first — for the agreed commitments.** Anything the plan (or audit) committed to that is incomplete, inaccurate or regressed, and any failed safeguard, becomes the first task of the next tranche, and holds any action that relies on it. An unrelated improvement or new idea found along the way is not rolled forward: list it as a follow-up for the operator to decide, or add it to the workstream's discoveries if one exists.
+**Roll-forward first — for the agreed commitments.** Anything the plan (or audit) committed to that is incomplete, inaccurate or regressed, and any failed safeguard, becomes the first task of the next tranche, and holds any action that relies on it. An unrelated improvement or new idea found along the way is not rolled forward: list it as a follow-up for the operator to decide, or add it to the workstream's discoveries if one exists. Nor is behavior that works as agreed but gets in the way of the need the plan was written for: that goes to the operator as a proposed revision (see "Plan revisions", below).
 
 **Reuse evidence that still applies.** A result from an earlier pass still counts when the claim, the code and behavior it covers, the configuration and the conditions it ran under have not changed. Repeat what the tranche changed, and what needs fresh or independent evidence.
 
-**Recorded authority.** The approved plan (or audit) and its tranche log are the authority. When reality contradicts them, the planner revises the affected section on the record and the operator re-approves before work continues. A tranche never silently widens its own scope.
+**Recorded authority.** The approved plan (or audit) and its tranche log are the authority. When reality contradicts them, or use shows that what they require gets in the way of the need they were written for, the planner revises the affected section on the record and the operator re-approves before the affected work continues. A tranche never silently widens its own scope.
 
 In this loop the planner also walks each of the seven plan sections and extracts feature contracts. See [`agent-instructions`](contextqb://playbooks/agent-instructions) for how to write document-producing prompts that hold an executor to a structured output.
 
@@ -179,7 +179,7 @@ Cross-reference: [`refactor-planning`](contextqb://playbooks/refactor-planning) 
 
 Verification is the step that turns the plan from a one-time artifact into a contract. The planner, in a fresh session, walks the plan before any new tranche is planned. Every pass includes the Goal and Out-of-scope walks and every section the tranche could have affected. For a section the tranche did not touch, the planner may carry forward its earlier result, saying so and why it still applies. Before the feature is accepted, every one of the seven sections has a current result:
 
-1. **Goal walk.** Open the feature. Use it. Does the user achieve the Goal sentence? An agent that can drive a browser can walk the flow and report what it saw, but your own use of the feature is the standard. If yes, mark Goal `SHIPPED` (only `VERIFIED` after every other section is also clean).
+1. **Goal walk.** Open the feature. Use it as the person it is for would, with representative data. Does that person achieve the Goal sentence and the need behind it? An agent that can drive a browser can walk the flow and report what it saw, but your own use of the feature is the standard. If yes, mark Goal `SHIPPED` (only `VERIFIED` after every other section is also clean). If something the brief agreed gets in the way, see "Plan revisions" below.
 2. **Surfaces walk.** Diff the tranche against the surfaces named in the plan. Any file changed outside the named surfaces is unauthorized — surface it as a finding, decide whether to revert or to revise the plan.
 3. **New modules walk.** For each named module: does it exist? Does its content match its stated single responsibility? Or has it grown a second concern already?
 4. **State walk.** For each piece of state: where does it live in the code? Does that match the plan? If the plan said "owned by the server" and you find a parallel client copy, that is drift.
@@ -193,13 +193,15 @@ For the failure-mode taxonomy that informs walks 4–6 in particular, see [`fail
 
 ## Plan revisions — when reality contradicts the plan
 
-This is the one step the build loop has that the hardening loop does not. The feature plan can be wrong. You will discover this during execution, usually at walk 1, 4 or 5, when the executor reports that the goal can't be met as planned, or that a piece of state or the coordinator can't live where the plan put it.
+The hardening loop has no plan to revise; it records a disputed rule in its audit entry for the owner instead. The feature plan can be wrong. You will discover this during execution, usually at walk 1, 4 or 5, when the executor reports that the goal can't be met as planned, or that a piece of state or the coordinator can't live where the plan put it.
+
+Use can also show the plan is wrong while every check, and even the Goal sentence, passes. Compare what happened with the need the brief was written for. In the library example below, suppose the brief had agreed exact-title search. "Find an item by name" passes, but staff with a half-remembered title must scroll for minutes before they find it. A person who can finish, but only with avoidable effort, is still evidence; one clear observation is enough to raise it, and the owner decides whether it matters. If instead the code fails a sound requirement, that is a defect: roll the repair forward as usual.
 
 When this happens:
 
-1. **Stop.** Do not silently roll forward. Silent roll-forward turns the plan into a fiction — and a fiction is worse than no plan, because future agents will read it as truth.
-2. **Return to feature-planning.** Revise the affected sections of the brief. Strike through revised lines (`~~old~~ new`) for substantive changes. If one line has been revised several times, move its history to a short revision history table near the top of the brief, one Date / Event row per change. Mark the change in the tranche history log with the rationale.
-3. **Re-approve.** "Implement revised plan as written" — the contract is amendable, but only deliberately.
+1. **Stop the affected work.** Do not silently roll forward, and do not patch around agreed behavior. Silent roll-forward turns the plan into a fiction — and a fiction is worse than no plan, because future agents will read it as truth.
+2. **Return to feature-planning.** Revise the affected sections of the brief. Strike through revised lines (`~~old~~ new`) for substantive changes. If one line has been revised several times, move its history to a short revision history table near the top of the brief, one Date / Event row per change. Mark the change in the tranche history log with the rationale. When the trigger came from use, record what the person attempted, what happened, the passing result against the old requirement (keep it; it is still true) and the decision that belongs to the owner. Carry forward the checks whose claims still apply.
+3. **Re-approve.** "Implement revised plan as written" — the contract is amendable, but only deliberately. A change to the Goal, the promise or the architecture goes through this same approval and log. Work the revision does not affect continues under the existing approval.
 4. **Resume the loop** with the revised brief as the new input.
 
 ### A small revision record
@@ -328,7 +330,7 @@ Use this for every cycle after Tranche 1 has been executed. Run it in a **fresh 
 >
 > Always do the Goal and Out-of-scope walks, and walk every other section the last tranche could have affected. For a section it could not have affected, you may carry forward the earlier result: say which result and why it still applies (same claim, code, configuration and conditions). Report findings:
 >
-> 1. **Goal walk.** Use the feature. Does the user achieve the Goal sentence? If not, what fails?
+> 1. **Goal walk.** Use the feature as the person it is for would, with representative data. Does that person achieve the Goal sentence and the need behind it (the situation the brief was written to address; ask me if the brief doesn't record it)? Report anything that gets in their way, including avoidable effort when they can still finish.
 > 2. **Surfaces walk.** Diff the tranche. Any file changed outside the named surfaces is unauthorized — surface it.
 > 3. **New modules walk.** Each named module: exists? Single responsibility? Or has it grown a second concern?
 > 4. **State walk.** Each piece of state: where does it live? Does it match the plan? Any parallel copy is drift.
@@ -338,7 +340,8 @@ Use this for every cycle after Tranche 1 has been executed. Run it in a **fresh 
 >
 > Sort every issue you find:
 >
-> - **A missed commitment from the brief, a regression or a failed safeguard:** explain the gap, assess severity, propose remediation and make it **the first task** in the next tranche. Name any action it holds — for example, accepting the feature or using real data.
+> - **A missed commitment from the brief, a regression or a failed safeguard** — the code fails something the brief requires: explain the gap, assess severity, propose remediation and make it **the first task** in the next tranche. Name any action it holds — for example, accepting the feature or using real data.
+> - **Behavior the brief agreed, working as specified, that gets in the way of the person's need** — even if every check and the Goal sentence pass: this is my decision, not a repair. Do not patch around it or roll it forward. Take it to Phase B'.
 > - **Anything outside the brief** (an unrelated improvement, a new idea, a tidy-up): list it under "Follow-ups for the operator" with one line on why it might matter. Do not add it to the next tranche unless I approve.
 >
 > ### Phase B — Update the governance record
@@ -347,19 +350,22 @@ Use this for every cycle after Tranche 1 has been executed. Run it in a **fresh 
 >
 > ### Phase B' — Plan revisions, if reality contradicted the plan
 >
-> If any walk surfaced a contradiction between the plan and what the codebase requires (typical for state ownership and orchestration), do not silently roll forward. Instead:
+> If any walk surfaced a contradiction between the plan and what the codebase requires (typical for state ownership and orchestration), or evidence that agreed behavior gets in the way of the person's need, do not silently roll forward. Instead:
 >
 > - identify the specific plan section to revise
 > - state the reason in one paragraph (what reality required and why)
-> - rewrite the affected section
+> - if the evidence came from use, record what the person attempted and what happened, keep the passing result against the old requirement, and name the decision that belongs to me
+> - rewrite the affected section as a proposal
+> - list the existing checks whose claims still apply after the revision, and carry them forward
 > - log the revision in the tranche history with the rationale
-> - flag the brief as requiring re-approval before the next tranche begins
+> - flag the brief as requiring my re-approval, and hold the work the revision affects until then
 >
 > ### Phase C — Plan the next tranche
 >
 > Identify the next architecturally coherent tranche. It must:
 >
 > - put remediation items from Phase A first
+> - leave out work held for a plan revision
 > - advance the next plan section in foundations → orchestration → edges order
 > - reproduce the (revised, if applicable) "Out of scope" list verbatim as a constraint
 > - preserve deployability
@@ -403,7 +409,7 @@ The executor never plans the next tranche and never verifies its own work. Its j
 
 The executor must also be told, explicitly:
 
-- The brief is the contract. Do not improvise architecture; if reality requires divergence, surface a "Plan-reality contradiction" rather than improvising a fix.
+- The brief is the contract. Do not improvise architecture; if reality requires divergence, or agreed behavior visibly gets in the person's way, surface a "Plan-reality contradiction" rather than improvising a fix.
 - Preserve existing behavior outside the tranche scope.
 - Do not perform opportunistic rewrites.
 - Do not extend the "Out of scope" list silently — every item there is a guardrail, not a suggestion.
@@ -421,7 +427,7 @@ The executor must also be told, explicitly:
 The loop has done its job when:
 
 - All seven sections of the plan are `VERIFIED`, each with a current result.
-- The Goal sentence is demonstrable end to end within the limits the brief states — for example, "on a local test copy with sample data". A limit the brief did not agree to is a gap, not a caveat.
+- The Goal sentence is demonstrable end to end, in the use the feature is for, within the limits the brief states — for example, "on a local test copy with sample data". A limit the brief did not agree to is a gap, not a caveat.
 - No missed commitment, regression or failed safeguard remains open.
 - The "Out of scope" walk reports `CLEAN`.
 - All feature contracts are written down in the appropriate location.

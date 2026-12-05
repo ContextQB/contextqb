@@ -2,7 +2,7 @@
 id: architectural-hardening-loop
 title: Run an Architectural Hardening Loop on a Drifted Codebase
 summary: A repeating planner-executor loop that converges an AI-built codebase back toward governed architectural invariants — without a rewrite, and without trusting an agent's own claim that work is done.
-version: 0.2.0
+version: 0.3.0
 problem: |
   Codebases built across hundreds of agent sessions drift away from their own foundations. A one-shot audit cannot hold — the next 100 turns will undo it. You need a continuous loop that hardens the system faster than entropy returns to it.
 when_to_use: |
@@ -149,11 +149,12 @@ Verification is the step most workflows skip. It is also the step that makes thi
 
 After every executed tranche, the **planner** (in a fresh session) does the following before any new work is planned:
 
-1. **Validate every claimed completion against the actual code.** Open the files. Read what changed. Run the project's verifiers and the tests that cover the tranche, and record each command and its exit status. Confirm the behavior described in the executor's report matches what was actually shipped.
+1. **Validate every claimed completion against the actual code.** Open the files. Read what changed. Run the project's verifiers and the tests that cover the tranche, and record each command and its exit status. Confirm the behavior described in the executor's report matches what was actually shipped. Where the tranche changed behavior people rely on for an ordinary task, or someone reports that task getting harder, try it with representative data: passing checks show the code does what the rules say, not that the task is still easy to do.
 2. **Look for things the executor cannot see.** New duplication. Drift in naming. New patterns introduced "temporarily." Hidden coupling. Race conditions added during a refactor. See [`failure-modes`](contextqb://principles/failure-modes) for the full failure-mode taxonomy.
 3. **Update the audit document.** Move items to `VERIFIED`, `PARTIALLY SHIPPED`, or `DEFERRED` based on what was actually found.
-4. **Roll failed work forward.** Any item that is incomplete, inaccurate, or regressed becomes the **first** item in the next tranche. Not a deferred item — the **first** item. This creates back-pressure against completion theater.
-5. **Add an entry to the tranche history log** describing what was verified, what was wrong, and what was learned.
+4. **Roll failed work forward.** Any item that is incomplete, inaccurate, or regressed, and any failed safeguard, becomes the **first** item in the next tranche. Not a deferred item — the **first** item. This creates back-pressure against completion theater. A finding that only needs a fix but has nothing to do with the audit's approved work can instead be logged as deferred work for the operator to schedule.
+5. **Check the rule before repairing around it.** One kind of finding does not roll forward as a repair: the code does what an inherited rule requires, and the trouble comes from the rule. Watch for three signs: successive fixes move a responsibility into the wrong part of the system, a design the project already rejected comes back under a new name, or the ordinary task gets harder for the people the product serves. Before proposing more work on that rule, trace it to its rationale: where it was decided, why, and what it protects today. Record the conflict in that item's existing audit entry, marked `BLOCKED`, as a decision for the product owner, with the evidence, including the representative attempt where the task is affected. Keep the rule and its safeguards in force until the owner decides, and continue the work it does not affect.
+6. **Add an entry to the tranche history log** describing what was verified, what was wrong, and what was learned.
 
 The first time you do this honestly, the rate of `VERIFIED` items will be lower than the rate of `SHIPPED` items. This is the loop working, not failing.
 
@@ -203,7 +204,7 @@ Run this in your **planner** session. Planning-mode names differ by tool ([refer
 > Primary audit document: **\[path]**
 > Supporting architecture / governance documents: **\[paths, if any]**
 >
-> Treat the audit document as a working architectural map and prioritization layer, **not** as unquestioned truth. The codebase itself is the source of truth. Verify every claim, assumption, and finding against the actual implementation.
+> Treat the audit document as a working architectural map and prioritization layer, **not** as unquestioned truth. The codebase itself is the source of truth for what the software currently does. Verify every claim, assumption, and finding against the actual implementation.
 >
 > ### Task 1 — Prepare the audit as a governance document
 >
@@ -262,11 +263,11 @@ Use this for every cycle after Tranche 1 has been executed. Run it in a **fresh 
 >
 > Your first responsibility is a full verification pass on the last tranche, against the actual codebase — not against the executor's completion notes.
 >
-> Treat the audit document as a working architectural map, **not** as unquestioned truth. The codebase is the source of truth.
+> Treat the audit document as a working architectural map, **not** as unquestioned truth. The codebase is the source of truth for what the software currently does. It cannot settle on its own whether people should have to do what it requires; that question belongs to me as the product owner.
 >
 > ### Phase A — Verification
 >
-> 1. Validate every claimed completion item against implementation reality.
+> 1. Validate every claimed completion item against implementation reality. Where the last tranche changed behavior people rely on for an ordinary task, or I have reported that task getting harder, try it with representative data and report what happened.
 > 2. Identify:
 >    - incomplete work
 >    - regressions
@@ -276,11 +277,13 @@ Use this for every cycle after Tranche 1 has been executed. Run it in a **fresh 
 >    - misleading completion claims
 >    - newly introduced duplication or drift
 >    - audit assumptions that are now outdated or inaccurate
-> 3. For every issue discovered, explain the gap, assess severity and architectural impact, propose remediation, and include the remediation as **the first task** in the next tranche.
+> 3. Sort every issue discovered:
+>    - **Incomplete or regressed work, a missed commitment, a failed safeguard, or code that breaks a sound rule:** explain the gap, assess severity and architectural impact, propose remediation, and include the remediation as **the first task** in the next tranche. A finding that only needs a fix but has nothing to do with the audit's approved work can be logged as deferred work for me to schedule instead.
+>    - **Code that correctly follows a rule from the audit or the invariants, where the rule itself appears to cause the trouble** — successive fixes move a responsibility into the wrong part of the system, a design rejected earlier returns under a new name, or the ordinary task gets harder for the people the product serves: do not propose more work on that rule yet. Trace the rule to its rationale: where it was decided, why, and what it protects today (say so if you find no record). Where the disputed behavior affects the ordinary task, describe a representative attempt and what happened. Record the conflict in that item's audit entry, marked `BLOCKED`, as a decision for me, with the evidence. Keep the rule and its safeguards in force; do not loosen access or remove a protection to make the task easier.
 >
 > ### Phase B — Update the governance record
 >
-> 4. Update the audit document statuses and notes: status changes, implementation notes, verification notes, architectural observations, deferred items, blocked items, superseded items.
+> 4. Update the audit document statuses and notes: status changes, implementation notes, verification notes, architectural observations, deferred items, blocked items (including rules awaiting my decision), superseded items.
 > 5. Add an entry to the tranche history / execution log describing: what was verified, what was actually complete, what was incomplete or inaccurate, remediation required, architectural decisions or corrections made, cross-cutting concerns discovered.
 > 6. If the tranche revealed any architectural invariants that should now be enforced, add them to the invariants document and note the addition in the log.
 >
@@ -289,6 +292,7 @@ Use this for every cycle after Tranche 1 has been executed. Run it in a **fresh 
 > 7. Re-review the audit and supporting architecture / governance documentation.
 > 8. Identify the next architecturally coherent tranche. It must:
 >    - put remediation items from verification first
+>    - leave work on any rule awaiting my decision out of the tranche, and continue the work it does not affect
 >    - continue sequentially from where the last tranche concluded
 >    - prioritise foundational architectural convergence over cosmetic cleanup
 >    - avoid mixing unrelated concerns
@@ -346,10 +350,11 @@ The executor must also be told, explicitly: preserve existing behavior unless ch
 
 ## What you check yourself
 
-You don't need to read the code to keep this loop honest. After each tranche, look at two things:
+You don't need to read the code to keep this loop honest. After each tranche, look at:
 
 - **The gap between `SHIPPED` and `VERIFIED`.** If the executor claims far more than the verifier confirms, the loop is catching real problems; if the two are always equal from the first tranche, ask whether verification is actually happening.
 - **The invariants file.** Read it. Each rule should be a sentence you understand, such as "UI components may not own persistence logic." If a rule makes no sense to you, ask for a plain-language version.
+- **The task a change touched.** If a tranche changed something people rely on, or someone tells you a task has become harder while the tranches keep passing, try it yourself. If it is harder, ask the planner why the rule behind it exists before approving more work on that rule.
 
 ## When to stop the loop
 
@@ -359,6 +364,9 @@ The loop has done its job when:
 - Two consecutive verification passes find nothing material to roll forward.
 - New agent sessions complete their work without violating the invariants document.
 - The audit document stops growing — items are closing faster than new findings are being added.
+- Where tranches changed behavior people rely on, a representative attempt at the ordinary task succeeds. Closed items and passing checks alone do not show this.
+
+A rule waiting for the owner's decision does not keep the loop running. It stays open in its audit entry, and the rest of the work can still converge.
 
 At that point, the loop becomes a maintenance cadence: one tranche when a new symptom appears, not a continuous program. The invariants document is what keeps the codebase converged between cycles.
 

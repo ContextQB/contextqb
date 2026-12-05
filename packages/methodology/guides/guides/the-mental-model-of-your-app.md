@@ -2,7 +2,7 @@
 id: the-mental-model-of-your-app
 title: The Mental Model of Your App
 summary: Before you write a line of code or prompt a single agent, you have to know — in plain words — what your app is actually for. This guide works through one small invented example, a repair shop's job list, from first idea to a first feature, then helps you do the same with yours.
-version: 0.5.0
+version: 0.6.0
 audience:
   - novice-builder
   - founder
@@ -160,6 +160,14 @@ A few weeks after the app goes into use, the same brass lamp comes back. Its fir
 The model was vague in a useful way. Nobody had decided what one repair job represents: the physical item, or one visit for one repair. Using the app showed that it has to be the visit. The returning lamp needs a new repair job with its own ticket number, even though it is the same lamp. If the shop later wants to see every repair an item has had, it can decide to record items separately and link them to jobs. That is a separate decision for later. The lesson is to decide what one record represents before adding more fields to it.
 
 That decision came from using the app, not from a feature someone imagined. If it lives only in the owner's head, the agent may keep building ways to reopen old jobs. If it lives in the repo — in `AGENTS.md`, in `context.qb.yaml`, in an ADR that records why each visit gets its own job — every future session builds from the current model. [Designing Your App's Data](contextqb://guides/designing-your-apps-data) shows how to make decisions like this about records and the relationships between them deliberately.
+
+### Check the repair against the original need
+
+A correction can also go too far, one sensible fix at a time. After the lamp, the owner asks the agent to stop staff reopening finished jobs. The agent makes staff search past jobs before saving a new one. Later fixes add a warning when two descriptions look alike, then require staff to open each look-alike job before the warning closes. Every check passes. But the shop repairs a lot of brass lamps, and on a busy Saturday each drop-off takes several minutes, so staff go back to paper slips. A job that is never entered can't be found.
+
+When fixes keep accumulating, try the task your product was meant to help someone do. If the checks pass and the person still struggles, find out why the troublesome rule was introduced and what it protects today. Bring that evidence to the person who owns the product decision. Here the rule protects one job per visit, which still matters. The owner might keep that protection by removing the option to reopen a finished job and dropping the search, or decide the search is worth the wait. If you are the owner, decide deliberately and record it where the agent will read it.
+
+If the app breaks an agreed rule — it still lets someone reopen a finished job — that is a defect for an ordinary repair. If it follows the rule and the rule is what gets in the way, the checks keep passing because they test the rule. Keep the rule in place until the owner decides.
 
 Here's how each piece of ContextQB holds part of the evolving model:
 
