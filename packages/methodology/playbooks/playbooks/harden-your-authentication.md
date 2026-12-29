@@ -2,7 +2,7 @@
 id: harden-your-authentication
 title: Harden Your Authentication
 summary: Walk through your login, signup, and session management and apply baseline security hardening — rate limiting, brute-force protection, session hygiene, and secure defaults.
-version: 0.4.0
+version: 0.4.1
 problem: |
   Authentication is the front door to your application. If it's weak, nothing else matters. Most applications ship with default settings that are functional but not secure.
 when_to_use: |
@@ -61,7 +61,9 @@ You'll need:
 - Access to your codebase (to check how auth is implemented)
 - A test account to verify changes don't break legitimate login
 
-This playbook covers hosted authentication providers, framework auth libraries and custom implementations ([what common providers do](contextqb://references/tools#managed-services)). The concepts apply universally; the names and locations of settings vary by provider and change often, so each step names the kind of setting to look for — search your provider's documentation for it. ContextQB's [auth provider settings reference](contextqb://references/setup#auth-provider-settings) is marked unverified: it lists candidate settings only, and none of its dashboard paths has been checked. Published provider defaults and standards are in the dated [security defaults reference](contextqb://references/pricing#security-defaults).
+For hosted authentication, start with the [documented provider controls and defaults](contextqb://references/pricing#security-defaults). Check which controls your plan includes. Auth0 distinguishes failed logins from session lifetime limits. Clerk documents account lockout and session duration. Supabase’s per-IP request limit and its session limits answer different questions. A request limit shared by many people behind one IP does not tell you when one account will lock.
+
+Ask the person who manages the account to compare those controls with the effective settings in the intended tenant and environment. Record the scope, units, exceptions and date. Leave any value you cannot confirm marked unknown. Keep credentials and screenshots containing personal information out of the report. Dashboard labels can change. Use the provider’s documentation to find the setting. For a framework library or a custom implementation, check the active configuration and the code that enforces it. See [common provider roles](contextqb://references/tools#managed-services).
 
 **Test on a copy.** Steps 2, 4 and 5 suggest testing failed logins and weak passwords. Do that on a staging or local copy with a test account, not on production, where lockouts and alerts affect real users.
 

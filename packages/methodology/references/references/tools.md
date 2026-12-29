@@ -2,7 +2,7 @@
 id: tools
 title: Tools and agent environments
 summary: Neutral, dated facts about the tools that lessons name as examples of a role — agentic coding tools, code search, verifiers, scanners, secrets managers, managed services, SDKs and git hosting and clients. Each row says what the tool is according to its own documentation. No ranking and no recommendation.
-version: 0.1.1
+version: 0.2.0
 audience:
   - novice-builder
   - founder
@@ -19,7 +19,7 @@ entries:
     role: What each agentic coding tool that lessons name is, where it runs, and the parallel-work features its documentation describes.
     status: current
     owner: ContextQB editorial
-    review_by: "2026-11-07"
+    review_by: "2027-01-29"
     review_trigger: A listed tool is renamed, acquired, retired or changes its surfaces or agent features.
     limits: Describes each tool in its vendor's own terms on the check date; inclusion is not an endorsement, the list is not exhaustive, and nothing here compares quality, price or safety. Prices are in the pricing group, instruction files and permissions in the setup group.
     facts:
@@ -28,7 +28,7 @@ entries:
         applies_to: aider.chat
         evidence: [aider-home]
       - subject: Antigravity (Google)
-        value: Google describes Antigravity as an agent platform; its product list names Antigravity 2.0, Antigravity CLI, Antigravity Extensions, Antigravity IDE and Antigravity SDK.
+        value: Google lists an Antigravity IDE, CLI, extensions and SDK for working with agents.
         applies_to: antigravity.google
         evidence: [antigravity-home]
       - subject: Claude Code (Anthropic)
@@ -40,23 +40,23 @@ entries:
         applies_to: Claude Code documentation (subagents; agent view)
         evidence: [claude-code-subagents, claude-code-agent-view]
       - subject: Codex (OpenAI)
-        value: Offered as the Codex CLI (inspect, edit and run code from the terminal), an IDE extension and Codex Cloud. ChatGPT Work and Codex can run subagent workflows that spawn specialized agents in parallel and collect their results.
+        value: Codex CLI runs in a terminal and can inspect and change code and run commands. Subagent workflows can split independent tasks across agents and collect their results.
         applies_to: Codex documentation
         evidence: [codex-cli, codex-subagents]
       - subject: Continue
         value: The continue.dev site states that Continue has been acquired by Cursor.
         applies_to: continue.dev
         evidence: [continue-home]
-      - subject: Cursor
-        value: An AI coding agent; its documentation covers the desktop app, a CLI and cloud agents, which run in isolated cloud virtual machines with full development environments instead of on your machine.
-        applies_to: Cursor site and Cloud Agents documentation
+      - subject: Cursor links — Grok Build
+        value: The Cursor links now lead to Grok. The cloud agent runs in a remote virtual machine with its own development environment.
+        applies_to: Current destination of the Cursor site and cloud agent documentation
         evidence: [cursor-home, cursor-cloud-agents]
       - subject: Devin Desktop (Cognition; formerly Windsurf)
-        value: Manages local and cloud agents from one surface. Spaces group agent sessions, pull requests, files and shared context for a task in the Agent Command Center. windsurf.com addresses now redirect to devin.ai.
+        value: Devin Desktop supports local and cloud sessions. The Agent Command Center groups sessions by workspace. The Windsurf pricing address leads to Devin plans.
         applies_to: Devin Desktop site and documentation
         evidence: [devin-desktop, devin-spaces, windsurf-redirect]
       - subject: GitHub Copilot
-        value: Works in the editor, the terminal, on the desktop and on GitHub, from an open issue to reviewing and merging a pull request; the plans page lists agent mode, code review, the Copilot cloud agent and Copilot CLI among the features that use AI credits.
+        value: GitHub provides coding assistance in editors and on GitHub. The plan comparison covers CLI access, code review and AI credits.
         applies_to: GitHub Copilot feature and plans pages
         evidence: [copilot-home, copilot-plans]
       - subject: Junie (JetBrains)
@@ -64,104 +64,104 @@ entries:
         applies_to: junie.jetbrains.com
         evidence: [junie-home]
       - subject: VS Code (Microsoft)
-        value: A code editor whose agent sessions run through selectable harnesses; its instructions documentation lists Copilot, Anthropic Claude, OpenAI Codex and Local harnesses.
+        value: VS Code distinguishes instructions for different agent harnesses. Local is deprecated.
         applies_to: VS Code custom instructions documentation
         evidence: [vscode-instructions]
       - subject: Zed
-        value: A code editor with a native agent, Zed Agent, and support for External Agents — such as Claude, Codex, OpenCode, Copilot and Cursor — integrated through the Agent Client Protocol (ACP).
+        value: The Zed editor supports its own agent and external agents through the Agent Client Protocol.
         applies_to: Zed documentation index
         evidence: [zed-docs-index]
     evidence:
       - id: aider-home
-        url: "https://aider.chat/"
-        checked_on: "2026-10-07"
+        url: https://aider.chat/
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Home page title ('AI Pair Programming in Your Terminal')"
+        locator: Home page title ('AI Pair Programming in Your Terminal')
       - id: antigravity-home
-        url: "https://antigravity.google/"
-        checked_on: "2026-10-07"
+        url: https://antigravity.google/
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Home page description and Products menu"
+        locator: Products menu
       - id: claude-code-agent-view
-        url: "https://code.claude.com/docs/en/agent-view"
-        checked_on: "2026-10-07"
+        url: https://code.claude.com/docs/en/agent-view
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Manage multiple agents with agent view > introduction"
+        locator: Manage multiple agents with agent view > introduction
       - id: claude-code-overview
-        url: "https://code.claude.com/docs/en/overview"
-        checked_on: "2026-10-07"
+        url: https://code.claude.com/docs/en/overview
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Overview > page description"
+        locator: Overview > page description
       - id: claude-code-subagents
-        url: "https://code.claude.com/docs/en/sub-agents"
-        checked_on: "2026-10-07"
+        url: https://code.claude.com/docs/en/sub-agents
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Create custom subagents > introduction"
+        locator: Create custom subagents > introduction
       - id: codex-cli
-        url: "https://developers.openai.com/codex/cli"
-        checked_on: "2026-10-07"
+        url: https://developers.openai.com/codex/cli
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Codex CLI > introduction; 'Available on' list (Codex CLI, Codex IDE extension, Codex Cloud)"
+        locator: Codex CLI > introduction; 'Available on' list (Codex CLI, Codex IDE extension, Codex Cloud)
       - id: codex-subagents
-        url: "https://developers.openai.com/codex/subagents"
-        checked_on: "2026-10-07"
+        url: https://developers.openai.com/codex/subagents
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Subagents > introduction"
+        locator: Subagents > introduction
       - id: continue-home
-        url: "https://www.continue.dev/"
-        checked_on: "2026-10-07"
+        url: https://www.continue.dev/
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Home page title and description ('Continue has been acquired by Cursor')"
+        locator: Home page title and description ('Continue has been acquired by Cursor')
       - id: copilot-home
-        url: "https://github.com/features/copilot"
-        checked_on: "2026-10-07"
+        url: https://github.com/features/copilot
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "GitHub Copilot feature page description"
+        locator: GitHub Copilot feature page description
       - id: copilot-plans
-        url: "https://github.com/features/copilot/plans"
-        checked_on: "2026-10-07"
+        url: https://github.com/features/copilot/plans
+        checked_on: "2026-12-29"
         source_kind: vendor-pricing
-        locator: "GitHub AI Credits description (features that consume credits)"
+        locator: GitHub AI Credits description (features that consume credits)
       - id: cursor-cloud-agents
-        url: "https://cursor.com/docs/cloud-agent"
-        checked_on: "2026-10-07"
+        url: https://cursor.com/docs/cloud-agent
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Cloud Agents > introduction"
+        locator: Cloud Agents introduction, remote execution
       - id: cursor-home
-        url: "https://cursor.com/"
-        checked_on: "2026-10-07"
+        url: https://cursor.com/
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Home page title and description"
+        locator: Landing page and product links reached from cursor.com
       - id: devin-desktop
-        url: "https://devin.ai/desktop"
-        checked_on: "2026-10-07"
+        url: https://devin.ai/desktop
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Devin Desktop page description"
+        locator: Devin Desktop page description
       - id: devin-spaces
-        url: "https://docs.devin.ai/desktop/spaces"
-        checked_on: "2026-10-07"
+        url: https://docs.devin.ai/desktop/spaces
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Spaces > introduction and What lives in a Space"
+        locator: Agent Command Center, local and cloud agents and grouping sessions
       - id: junie-home
-        url: "https://junie.jetbrains.com/"
-        checked_on: "2026-10-07"
+        url: https://junie.jetbrains.com/
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Home page title and product menu (Junie Local, Junie CLI)"
+        locator: Home page title and product menu (Junie Local, Junie CLI)
       - id: vscode-instructions
-        url: "https://code.visualstudio.com/docs/copilot/customization/custom-instructions"
-        checked_on: "2026-10-07"
+        url: https://code.visualstudio.com/docs/copilot/customization/custom-instructions
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Use custom instructions in VS Code > harness table"
+        locator: Use custom instructions in VS Code > harness table
       - id: windsurf-redirect
-        url: "https://windsurf.com/pricing"
-        checked_on: "2026-10-07"
+        url: https://windsurf.com/pricing
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "HTTP redirect from windsurf.com/pricing to devin.ai/pricing, observed on the check date"
+        locator: HTTP redirect from windsurf.com/pricing to devin.ai/pricing, observed on the check date
       - id: zed-docs-index
-        url: "https://zed.dev/docs/llms.txt"
-        checked_on: "2026-10-07"
+        url: https://zed.dev/docs/llms.txt
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Documentation index, AI section (Zed Agent; External Agents)"
+        locator: Agent panel, Zed Agent and External Agents
   - id: ai-sdks
     title: AI SDK packages
     role: The package names under which the AI SDKs that lessons mention are published, so an audit can recognise AI integrations in a project's dependencies.
@@ -245,7 +245,7 @@ entries:
     role: How named tools find relevant code in a repository — maps, indexes and search tools — as their documentation describes it.
     status: current
     owner: ContextQB editorial
-    review_by: "2026-11-07"
+    review_by: "2027-01-29"
     review_trigger: A listed tool changes its search, indexing or repository-map behaviour.
     limits: Documented mechanisms only; nothing here measures retrieval quality. Index storage and privacy details are as the vendor states them.
     facts:
@@ -253,9 +253,9 @@ entries:
         value: Aider sends a concise map of the whole git repository, with the most important classes and functions and their signatures, to the model along with each change request.
         applies_to: Aider repository map documentation
         evidence: [aider-repomap]
-      - subject: Cursor — search
-        value: Agent uses Instant Grep, an exact-match and regex search that builds and queries its index on your machine; Cursor states it does not upload file paths or code to build a search index and does not store embeddings of your codebase for search. Agent can also spawn an Explore subagent in its own context window.
-        applies_to: Cursor search documentation
+      - subject: Grok Build — search
+        value: Instant grep builds its exact-match index locally. A local index does not make the session private. A file opened from a result can still supply context to the model.
+        applies_to: Search documentation reached from Cursor
         evidence: [cursor-search]
       - subject: "GitHub Copilot in VS Code — #codebase"
         value: "The semantic search tool, referenced as #codebase, finds code by meaning and requires a workspace index that Copilot maintains automatically; text search, grep and file search work alongside it, and grep works without an index."
@@ -263,20 +263,20 @@ entries:
         evidence: [vscode-workspace-context]
     evidence:
       - id: aider-repomap
-        url: "https://aider.chat/docs/repomap.html"
-        checked_on: "2026-10-07"
+        url: https://aider.chat/docs/repomap.html
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Repository map > introduction"
+        locator: Repository map > introduction
       - id: cursor-search
-        url: "https://cursor.com/docs/context/semantic-search"
-        checked_on: "2026-10-07"
+        url: https://cursor.com/docs/context/semantic-search
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Search > Instant Grep; Privacy and security; Explore subagent"
+        locator: Search, Instant grep and local indexing
       - id: vscode-workspace-context
-        url: "https://code.visualstudio.com/docs/copilot/reference/workspace-context"
-        checked_on: "2026-10-07"
+        url: https://code.visualstudio.com/docs/copilot/reference/workspace-context
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Search and read tools table; Semantic search"
+        locator: Search and read tools table; Semantic search
   - id: data-fetching
     title: Data-fetching and server-state libraries
     role: What the data-fetching tools that lessons and examples name are, so that a lesson can speak of the role while a project uses a specific library.

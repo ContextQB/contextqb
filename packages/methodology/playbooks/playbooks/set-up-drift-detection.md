@@ -2,7 +2,7 @@
 id: set-up-drift-detection
 title: Set Up Drift Detection for Your Project Map
 summary: Choose how to check whether your project map still matches the repository. Start with a manual check or use automation where it protects shared work.
-version: 0.4.1
+version: 0.4.2
 problem: |
   A stale context.qb.yaml can send an agent to the wrong file or hide a changed boundary. A drift check compares what your map declares with the parts of the repository it can inspect.
 when_to_use: |
@@ -208,7 +208,7 @@ This makes drift visible before it merges. The check is small, fast, and specifi
 
 This is the recipe for a pnpm project. It expects a `packageManager` field in `package.json` (for example `"packageManager": "pnpm@<version>"`) and a committed `pnpm-lock.yaml`; without the field, give `pnpm/action-setup` a `version` input instead. For npm or yarn, drop the pnpm step and use that package manager's install command.
 
-The versions in this recipe were checked in October 2026 (last verified 2026-10): Node.js 24 is a long-term-support line, supported until April 2028 according to the Node.js release schedule, and these three action versions run on Node 24 themselves. Runtimes and action versions move on; before you copy the recipe, check the [CI runtime and action versions reference](contextqb://references/setup#ci-recipes), which records the release lines and action versions with their dates, and prefer a supported long-term-support line.
+This example selects Node.js 24 for your project. As of December 29, 2026, it is in maintenance LTS. The actions also have their own runtimes. The three releases listed in the [CI runtime and action versions reference](contextqb://references/setup#ci-recipes) run on Node 24. The major tags in the example can move to newer releases. Before adopting the recipe, check the current action requirements and choose a supported Node version for your project.
 
 ## What happens on first run
 

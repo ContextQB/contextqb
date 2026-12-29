@@ -2,7 +2,7 @@
 id: checks-tests-and-review
 title: Checks, Tests and Review
 summary: Understand what different checks establish so you can read an agent's completion report without accepting claims it has not demonstrated.
-version: 0.1.3
+version: 0.1.4
 audience:
   - novice-builder
   - founder
@@ -40,9 +40,11 @@ The principle groups independent review and your own use together in its final l
 
 ## A report you should challenge
 
-Use the [flawed note-validation exercise](contextqb://guides/testing-agent-built-software). The requirement rejects notes containing only spaces, but the test expects those notes to be accepted. The test passes and the agent calls the feature ready for customers.
+In [Testing Agent-Built Software](contextqb://guides/testing-agent-built-software), try “a passing test with the wrong expectation.” A family can reserve one to four places at a workshop. The agent reports that the test called “Rejects zero places” passed and the form is ready for families.
 
-You have three reasons to stop: the expectation contradicts the requirement, saving and reopening have not been demonstrated, and customer readiness extends beyond the local exercise. Ask for corrected evidence and a narrower conclusion, rather than requesting “more tests” without specifying the missing claim.
+Look at what the test actually asks. It expects `canReservePlaces(0)` to return `true`. The code accepts zero, so the test passes. Ask for the expectation to change to `false` and watch the test fail against the faulty rule. Then check the fix with zero, one, four and five places.
+
+Even a correct rule leaves two questions open. Does a valid reservation survive saving and reopening? What else has been checked before families can rely on the form? Ask for evidence for each claim and narrow the report to what the evidence covers.
 
 GitHub's [responsible-use guidance for its agents](https://docs.github.com/en/copilot/responsible-use/agents) also calls for reviewing and testing generated work. That guidance supports the need for scrutiny; it does not establish that every tool's review has the same capabilities or catches every error.
 

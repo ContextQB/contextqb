@@ -2,7 +2,7 @@
 id: setup
 title: Setup, compatibility and controls
 summary: Neutral, dated facts about exact commands, file locations, configuration shapes and safety controls — which instruction files each agent reads, how permissions and planning work, MCP client configuration, CI and git setup, platform secrets and provider policies. No recommendation.
-version: 0.1.6
+version: 0.2.0
 audience:
   - novice-builder
   - founder
@@ -20,121 +20,116 @@ entries:
     role: How named agents load persistent instructions, write their own notes and compact a long conversation when the context window fills.
     status: current
     owner: ContextQB editorial
-    review_by: "2026-11-07"
+    review_by: "2027-01-29"
     review_trigger: A listed tool changes how it loads instruction files, stores memory or compacts context.
     limits: Covers the tools whose documentation was checked; other tools behave differently and some publish no equivalent detail. Version numbers are the minimum versions the documentation names. Does not measure how reliably a tool follows loaded instructions.
     facts:
       - subject: Claude Code — auto memory
-        value: Claude writes its own notes to a per-repository directory, ~/.claude/projects/<project>/memory/, holding a MEMORY.md index and one file per memory. The notes are machine-local and shared by all worktrees of the repository; the first 200 lines or 25KB load into every session.
+        value: With auto memory enabled, Claude Code loads up to the first 200 lines or 25 KB of MEMORY.md. Worktrees of the same repository share this memory.
         applies_to: Claude Code (memory documentation)
         evidence: [claude-code-memory]
-        note: Auto memory can be turned off per project with "autoMemoryEnabled" set to false, or with the environment variable CLAUDE_CODE_DISABLE_AUTO_MEMORY=1.
       - subject: Claude Code — compaction
         value: Claude Code compacts automatically as the context window fills, and instructions given early in a conversation can be lost. /compact accepts a focus, a "Compact Instructions" section in CLAUDE.md controls what is preserved, and /context shows what is using space.
         applies_to: Claude Code (how Claude Code works)
         evidence: [claude-code-how-it-works]
       - subject: Claude Code — instruction files after compaction
-        value: The project-root CLAUDE.md is re-read from disk and re-injected after /compact; nested CLAUDE.md files and path-scoped rules load again on demand. Instructions given only in conversation do not persist.
+        value: After /compact, Claude Code reads the project-root CLAUDE.md from disk again. Nested instructions and path-specific rules load on demand. Instructions given only in chat can be lost.
         applies_to: Claude Code (memory documentation, troubleshooting)
-        evidence: [claude-code-memory]
+        evidence: [claude-code-memory, claude-code-how-it-works]
       - subject: Codex — compaction
-        value: The /compact command summarizes the visible chat to free tokens.
-        applies_to: Codex CLI (slash commands)
+        value: Where available, /compact reduces the context of the current chat.
+        applies_to: ChatGPT slash commands, availability varies by environment
         evidence: [codex-commands]
-      - subject: Cursor — rules as persistent context
-        value: Cursor's documentation states that models do not retain memory between completions and that rules provide persistent, reusable context at the prompt level.
-        applies_to: Cursor (rules documentation)
+      - subject: Grok Build — rules
+        value: Project rules supply reusable instructions to the agent across requests.
+        applies_to: Rules documentation reached from Cursor
         evidence: [cursor-rules]
     evidence:
       - id: claude-code-how-it-works
-        url: "https://code.claude.com/docs/en/how-claude-code-works"
-        checked_on: "2026-10-07"
+        url: https://code.claude.com/docs/en/how-claude-code-works
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "How Claude Code works > The context window"
+        locator: How Claude Code works > The context window
       - id: claude-code-memory
-        url: "https://code.claude.com/docs/en/memory"
-        checked_on: "2026-10-07"
+        url: https://code.claude.com/docs/en/memory
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "How Claude remembers your project > CLAUDE.md vs auto memory; Auto memory > Storage location; Instructions seem lost after /compact"
+        locator: How Claude remembers your project, CLAUDE.md vs auto memory and Troubleshooting (Instructions seem lost after /compact)
       - id: codex-commands
-        url: "https://developers.openai.com/codex/cli/slash-commands"
-        checked_on: "2026-10-07"
+        url: https://learn.chatgpt.com/docs/reference/slash-commands
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Developer commands > Built-in slash commands (/compact)"
+        locator: Slash commands table, /compact
       - id: cursor-rules
-        url: "https://cursor.com/docs/rules"
-        checked_on: "2026-10-07"
+        url: https://cursor.com/docs/rules
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Rules > How rules work"
+        locator: Rules > How rules work
   - id: agent-permissions
     title: Agent permission, approval and sandbox controls
     role: What named agents do by default before editing files, running commands or reaching the network, and which modes change that.
     status: current
     owner: ContextQB editorial
-    review_by: "2026-11-07"
+    review_by: "2027-01-29"
     review_trigger: A listed tool changes a default mode, approval rule or sandbox behaviour.
     limits: States each vendor's documented defaults on the check date. Defaults depend on version, plan, surface and settings, and an organization or project setting can override them; check the tool you actually run. Documented controls are not proof of enforcement, and a classifier or allow list is not a security boundary unless the vendor says so.
     facts:
-      - subject: Claude Code — approvals in Manual (default) mode
-        value: Read-only actions such as file reads and grep in the working directory need no approval. Shell commands need approval except a built-in set of read-only commands; file edits need approval; web fetches need approval except a built-in set of preapproved documentation domains.
+      - subject: Claude Code — Manual mode
+        value: Manual mode can prompt before a tool runs. Rules can allow or deny specific uses. Prompt behavior depends on both the mode and effective rules.
         applies_to: Claude Code (permissions documentation)
         evidence: [claude-code-permissions]
       - subject: Claude Code — permission modes
-        value: "Modes are default (labelled Manual: prompts on first use of each tool), acceptEdits (accepts file edits and common filesystem commands), plan (reads and explores without editing source files), auto (a background classifier reviews actions instead of prompting), dontAsk (denies anything that would prompt) and bypassPermissions (documented for isolated containers and VMs only)."
+        value: Plan mode supports exploration before edits. Auto uses a classifier. The acceptEdits mode permits common edits. With dontAsk, operations requiring a prompt are denied. Bypassing permissions removes safeguards.
         applies_to: Claude Code (permission modes documentation)
         evidence: [claude-code-permission-modes]
       - subject: Claude Code — starting mode
-        value: With Claude Code v2.1.283 or later, auto is the built-in starting permission mode for interactive terminal and VS Code sessions. The built-in auto default requires v2.1.228 or later (v2.1.233 on native Windows); on earlier versions the built-in default is Manual. A --permission-mode flag or a permissions.defaultMode setting replaces the built-in default.
+        value: For interactive terminal and VS Code sessions, the built-in starting mode from Claude Code v2.1.283 is auto. Settings, launch flags and managed restrictions can change the result.
         applies_to: Claude Code interactive terminal and VS Code sessions
         evidence: [claude-code-permission-modes]
-        note: The documentation's table lists further cases, including plan-dependent behaviour between v2.1.228 and v2.1.283 and settings files where "auto" or "bypassPermissions" do not take effect.
       - subject: Codex CLI and IDE extension — sandbox defaults
-        value: Network access is off by default. An OS-enforced sandbox limits writes to the active workspace, and an approval policy controls when Codex stops to ask. The Auto preset corresponds to --sandbox workspace-write --ask-for-approval on-request.
+        value: Network access starts off by default. The workspace-write sandbox limits writes. With on-request approval, the agent can ask to go beyond its sandbox.
         applies_to: Codex CLI and IDE extension (agent approvals and security)
         evidence: [codex-security]
-        note: Codex no longer supports approval_policy = "untrusted"; the retired setting can prevent the client from starting.
-      - subject: Cursor — agent approvals
+      - subject: Grok Build — agent approvals
         value: By default, sensitive actions require manual approval. Reading files and searching code need none; agents can modify workspace files without approval except configuration files such as workspace settings; terminal commands need approval; every MCP connection and each MCP tool call needs approval unless pre-approved. Run Modes, from allow lists to an Auto-review classifier, are described as best-effort guardrails rather than a hard security boundary.
-        applies_to: Cursor (agent security documentation)
+        applies_to: Agent security documentation reached from Cursor
         evidence: [cursor-security]
-        note: A .cursorignore file blocks agent access to specific files.
       - subject: GitHub Copilot in VS Code — permission levels
-        value: "Manual permissions is the default level: actions not auto-approved by the tool, URL and terminal approval settings require confirmation. Assisted permissions (experimental) uses an LLM judge; Allow all and Autopilot run tool calls without confirmation. Sandboxing of terminal commands is independent of the permission level."
+        value: Manual prompts for actions without prior approval. Assisted uses a model to decide when to ask. Review the session permission level and sandbox independently. Approving a command does not expand its sandbox.
         applies_to: VS Code agents (approvals and permissions); new sessions use the chat.permissions.default setting
         evidence: [vscode-approvals]
-        note: The page states that, for the Copilot harness, worktree sessions always use Allow all.
     evidence:
       - id: claude-code-permission-modes
-        url: "https://code.claude.com/docs/en/permission-modes"
-        checked_on: "2026-10-07"
+        url: https://code.claude.com/docs/en/permission-modes
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Choose a permission mode > introduction, Available modes, Which mode a session starts in"
+        locator: Choose a permission mode > introduction, Available modes, Which mode a session starts in
       - id: claude-code-permissions
-        url: "https://code.claude.com/docs/en/permissions"
-        checked_on: "2026-10-07"
+        url: https://code.claude.com/docs/en/permissions
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Permissions > Permission system (tool type / approval required table)"
+        locator: Permissions > Permission system (tool type / approval required table)
       - id: codex-security
-        url: "https://developers.openai.com/codex/agent-approvals-security"
-        checked_on: "2026-10-07"
+        url: https://developers.openai.com/codex/agent-approvals-security
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Agent approvals & security > introduction; Codex CLI / IDE extension defaults; Migrate from the retired untrusted approval policy"
+        locator: Agent approvals and security, default network access and workspace-write example
       - id: cursor-security
-        url: "https://cursor.com/docs/agent/security"
-        checked_on: "2026-10-07"
+        url: https://cursor.com/docs/agent/security
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Agent Security > First-party tool calls; Third-party tool calls"
+        locator: Agent Security > First-party tool calls; Third-party tool calls
       - id: vscode-approvals
-        url: "https://code.visualstudio.com/docs/agents/run/approvals"
-        checked_on: "2026-10-07"
+        url: https://code.visualstudio.com/docs/agents/run/approvals
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Manage approvals and permissions > Permission levels"
+        locator: Manage approvals and permissions > Permission levels
   - id: agents-md-support
     title: Project instruction files each agent reads
     role: Which agents read AGENTS.md, which tool-specific instruction files they read instead or as well, and in what order.
     status: current
     owner: ContextQB editorial
-    review_by: "2026-11-07"
+    review_by: "2027-01-29"
     review_trigger: A listed tool changes the instruction files it reads or their precedence.
     limits: Covers the tools whose own documentation was checked; the agents.md compatibility list is the format site's claim, not each tool's. Devin Desktop and Antigravity were not checked. Reading a file is not the same as following it; tools give no guarantee about adherence.
     facts:
@@ -143,7 +138,7 @@ entries:
         applies_to: agents.md (format site)
         evidence: [agents-md]
       - subject: AGENTS.md — tools the format site lists as compatible
-        value: The site lists, among others, Codex, Jules, Factory, Aider, goose, opencode, Zed, Warp, VS Code, Devin, Junie, Amp, Cursor, RooCode, Gemini CLI, Kilo Code, the GitHub Copilot coding agent, Windsurf and Augment Code.
+        value: The compatibility list includes Codex, Aider, Zed, VS Code and Junie. Lookup rules vary by tool.
         applies_to: agents.md (format site)
         evidence: [agents-md]
       - subject: Aider
@@ -151,19 +146,19 @@ entries:
         applies_to: Aider (conventions documentation)
         evidence: [aider-conventions, agents-md]
       - subject: Claude Code
-        value: Reads CLAUDE.md files. It reads AGENTS.md and .claude/AGENTS.md only when there is no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md in the working directory or any directory above it; reading AGENTS.md directly requires v2.1.277 or later.
+        value: Starting with v2.1.277, the default lookup can read AGENTS.md and .claude/AGENTS.md. A CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md in the working directory or above takes priority. Some sessions require importing the file explicitly.
         applies_to: Claude Code (memory documentation)
         evidence: [claude-code-memory]
       - subject: Codex
         value: Builds an instruction chain once per run from ~/.codex/AGENTS.override.md or AGENTS.md, then AGENTS.override.md or AGENTS.md in each directory from the project root down to the working directory, and stops adding files at project_doc_max_bytes (32 KiB by default).
         applies_to: Codex (AGENTS.md documentation)
         evidence: [codex-agents-md]
-      - subject: Cursor
-        value: Supports project rules in .cursor/rules as .mdc files (a plain .md file there is ignored), user rules, team rules on Team and Enterprise plans, and AGENTS.md as a simple alternative to .cursor/rules.
-        applies_to: Cursor (rules documentation)
+      - subject: Grok Build — Agents Window
+        value: Project rules use .mdc files in .cursor/rules. A project-root AGENTS.md can supply simpler instructions.
+        applies_to: Rules documentation reached from Cursor
         evidence: [cursor-rules]
       - subject: GitHub Copilot in VS Code
-        value: Recommended project instructions are .github/copilot-instructions.md or AGENTS.md; targeted instructions are .github/instructions/**/*.instructions.md. The Local agent also reads CLAUDE.md and Markdown files in .claude/rules for compatibility.
+        value: The Copilot harness supports .github/copilot-instructions.md and AGENTS.md. Targeted .instructions.md files can apply rules to matching paths.
         applies_to: VS Code custom instructions documentation
         evidence: [vscode-instructions]
       - subject: Junie CLI (JetBrains)
@@ -176,57 +171,57 @@ entries:
         evidence: [zed-instructions]
     evidence:
       - id: agents-md
-        url: "https://agents.md/"
-        checked_on: "2026-10-07"
+        url: https://agents.md/
+        checked_on: "2026-12-29"
         source_kind: specification
-        locator: "One AGENTS.md works across many agents (compatibility list); About; FAQ (conflicts, Aider and Gemini CLI configuration)"
+        locator: One AGENTS.md works across many agents (compatibility list); About; FAQ (conflicts, Aider and Gemini CLI configuration)
       - id: aider-conventions
-        url: "https://aider.chat/docs/usage/conventions.html"
-        checked_on: "2026-10-07"
+        url: https://aider.chat/docs/usage/conventions.html
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Specifying coding conventions > Always load conventions"
+        locator: Specifying coding conventions > Always load conventions
       - id: claude-code-memory
-        url: "https://code.claude.com/docs/en/memory"
-        checked_on: "2026-10-07"
+        url: https://code.claude.com/docs/en/memory
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "AGENTS.md > When Claude Code reads AGENTS.md"
+        locator: AGENTS.md > When Claude Code reads AGENTS.md
       - id: codex-agents-md
-        url: "https://developers.openai.com/codex/guides/agents-md"
-        checked_on: "2026-10-07"
+        url: https://developers.openai.com/codex/guides/agents-md
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Custom instructions with AGENTS.md > How Codex discovers guidance"
+        locator: Custom instructions with AGENTS.md > How Codex discovers guidance
       - id: cursor-rules
-        url: "https://cursor.com/docs/rules"
-        checked_on: "2026-10-07"
+        url: https://cursor.com/docs/rules
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Rules > rule types; Project rules"
+        locator: Rules > rule types; Project rules
       - id: junie-guidelines
-        url: "https://junie.jetbrains.com/docs/guidelines-and-memory.html"
-        checked_on: "2026-10-07"
+        url: https://junie.jetbrains.com/docs/guidelines-and-memory.html
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Guidelines and memory > How Junie CLI discovers guidelines; Global guidelines"
+        locator: Guidelines and memory > How Junie CLI discovers guidelines; Global guidelines
       - id: vscode-instructions
-        url: "https://code.visualstudio.com/docs/copilot/customization/custom-instructions"
-        checked_on: "2026-10-07"
+        url: https://code.visualstudio.com/docs/copilot/customization/custom-instructions
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Use custom instructions in VS Code > Types of instruction files (harness table)"
+        locator: Use custom instructions in VS Code > Types of instruction files (harness table)
       - id: zed-instructions
-        url: "https://zed.dev/docs/ai/instructions.md"
-        checked_on: "2026-10-07"
+        url: https://zed.dev/docs/ai/instructions.md
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Instructions > Personal instructions; Project Instructions (ordered list)"
+        locator: Instructions > Personal instructions; Project Instructions (ordered list)
   - id: auth-provider-settings
     title: Authentication provider dashboard settings
-    role: Where the brute-force, lockout and session settings that lessons mention live in each authentication provider's signed-in dashboard.
+    role: Dashboard navigation still requiring confirmation in a signed-in account. This entry provides no verified menu paths.
     status: unverified
     owner: ContextQB editorial
     facts:
       - subject: Auth0 dashboard — attack protection and session settings
-        note: Navigation labels need an operator-present check in a signed-in tenant. Documented defaults are in the pricing group (security defaults).
+        note: Navigation labels need an operator-present check in a signed-in tenant. See the security defaults entry for documented controls. Confirm the effective values separately.
       - subject: Clerk Dashboard — attack protection and session settings
-        note: Navigation labels need an operator-present check in a signed-in instance. Documented defaults are in the pricing group (security defaults).
+        note: Navigation labels need an operator-present check in a signed-in instance. See the security defaults entry for documented controls. Confirm the effective values separately.
       - subject: Supabase dashboard — Auth rate limits and session settings
-        note: Navigation labels need an operator-present check in a signed-in project. Documented defaults are in the pricing group (security defaults).
+        note: Navigation labels need an operator-present check in a signed-in project. See the security defaults entry for documented controls. Confirm the effective values separately.
     leads:
       - url: "https://auth0.com/docs/secure/attack-protection/brute-force-protection"
         note: Describes brute-force protection settings; navigation not observed.
@@ -277,23 +272,23 @@ entries:
     role: The Node.js release lines, GitHub-hosted runner label and setup-action versions that a GitHub Actions CI recipe pins.
     status: current
     owner: ContextQB editorial
-    review_by: "2026-10-29"
+    review_by: "2027-01-29"
     review_trigger: A Node.js line changes phase, or a listed action publishes a new major version.
     limits: Release-table and release-page facts only. Does not test a recipe; whether a recipe works also depends on the project's package manager pin and lockfile. The Node.js schedule dates are the project's planned dates.
     facts:
       - subject: actions/checkout
-        value: Latest release v7.0.1 (published 2026-07-20); the action runs on the node24 runtime.
+        value: The v7.0.1 release uses Node 24. The v7 major tag in the example can move.
         applies_to: GitHub Marketplace action actions/checkout
         evidence: [checkout-release, checkout-action-yml]
         snippet:
           language: yaml
           text: "- uses: actions/checkout@v7"
       - subject: actions/setup-node
-        value: Latest release v7.0.0 (published 2026-07-14); the action runs on the node24 runtime.
+        value: Version v7.0.0 runs on Node 24. This is separate from the Node version it installs for the job.
         applies_to: GitHub Marketplace action actions/setup-node
         evidence: [setup-node-release, setup-node-action-yml]
       - subject: GitHub-hosted runner label ubuntu-latest
-        value: ubuntu-latest currently selects the Ubuntu 24.04 image; Ubuntu 26.04 is available under its own label, ubuntu-26.04.
+        value: The x64 ubuntu-latest label currently points to Ubuntu 26.04. The explicit label for that image is ubuntu-26.04.
         applies_to: GitHub-hosted runners (actions/runner-images)
         evidence: [runner-images]
       - subject: Node.js 20 (Iron)
@@ -305,64 +300,69 @@ entries:
         applies_to: Node.js release schedule
         evidence: [node-releases, node-schedule]
       - subject: Node.js 24 (Krypton)
-        value: Long-term support line (latest LTS release v24.21.0); maintenance is scheduled from 2026-10-20 and end of life for 2028-04-30.
+        value: Maintenance LTS since October 20, 2026. Scheduled end of support is April 30, 2028.
         applies_to: Node.js release schedule
         evidence: [node-releases, node-schedule]
         note: The Node.js releases page states that production applications should only use Active LTS or Maintenance LTS releases.
-      - subject: Node.js 26
-        value: Current release line (latest v26.11.0); scheduled to enter long-term support on 2026-10-28, with end of life planned for 2029-04-30.
+      - subject: Node.js 26 (Lithium)
+        value: Active LTS since October 28, 2026. Maintenance is scheduled for October 20, 2027 and end of support for April 30, 2029.
         applies_to: Node.js release schedule
         evidence: [node-releases, node-schedule]
       - subject: pnpm/action-setup
-        value: Latest release v6.1.0 (published 2026-09-05) adds pnpm v12 support; the action runs on the node24 runtime. Its README notes that pnpm/setup is also available for pnpm v11 and newer and that pnpm/action-setup continues to work with actions/setup-node.
+        value: The v6.1.0 release runs on Node 24 and adds support for pnpm 12. The README also lists pnpm/setup for pnpm 11 or newer.
         applies_to: GitHub Marketplace action pnpm/action-setup
-        evidence: [pnpm-action-release, pnpm-action-readme]
+        evidence: [pnpm-action-release, pnpm-action-readme, pnpm-action-runtime]
     evidence:
       - id: checkout-action-yml
-        url: "https://raw.githubusercontent.com/actions/checkout/v7.0.1/action.yml"
-        checked_on: "2026-10-07"
+        url: https://raw.githubusercontent.com/actions/checkout/v7.0.1/action.yml
+        checked_on: "2026-12-29"
         source_kind: first-party-source
-        locator: "action.yml > runs.using"
+        locator: action.yml > runs.using
       - id: checkout-release
-        url: "https://github.com/actions/checkout/releases/tag/v7.0.1"
-        checked_on: "2026-10-07"
+        url: https://github.com/actions/checkout/releases/tag/v7.0.1
+        checked_on: "2026-12-29"
         source_kind: release-notes
-        locator: "Latest release v7.0.1 (read through the GitHub releases API)"
+        locator: Release tag v7.0.1
       - id: node-releases
-        url: "https://nodejs.org/en/about/previous-releases"
-        checked_on: "2026-10-07"
+        url: https://nodejs.org/en/about/previous-releases
+        checked_on: "2026-12-29"
         source_kind: release-table
-        locator: "Node.js Releases > release table (Status column) and latest LTS / latest release headings"
+        locator: Node.js Releases > release table (Status column) and latest LTS / latest release headings
       - id: node-schedule
-        url: "https://raw.githubusercontent.com/nodejs/Release/main/schedule.json"
-        checked_on: "2026-10-07"
+        url: https://raw.githubusercontent.com/nodejs/Release/main/schedule.json
+        checked_on: "2026-12-29"
         source_kind: release-table
-        locator: "schedule.json entries v20, v22, v24 and v26 (lts, maintenance, end)"
+        locator: schedule.json entries v20, v22, v24 and v26 (lts, maintenance, end)
+      - id: pnpm-action-runtime
+        url: https://raw.githubusercontent.com/pnpm/action-setup/v6.1.0/action.yml
+        checked_on: "2026-12-29"
+        source_kind: first-party-source
+        locator: action.yml, runs.using
       - id: pnpm-action-readme
-        url: "https://raw.githubusercontent.com/pnpm/action-setup/v6.1.0/README.md"
-        checked_on: "2026-10-07"
+        url: https://raw.githubusercontent.com/pnpm/action-setup/v6.1.0/README.md
+        checked_on: "2026-12-29"
         source_kind: first-party-source
-        locator: "README > opening notes and 'Using pnpm/setup instead'"
+        locator: README > opening notes and 'Using pnpm/setup instead'
       - id: pnpm-action-release
-        url: "https://github.com/pnpm/action-setup/releases/tag/v6.1.0"
-        checked_on: "2026-10-07"
+        url: https://github.com/pnpm/action-setup/releases/tag/v6.1.0
+        checked_on: "2026-12-29"
         source_kind: release-notes
-        locator: "Release v6.1.0 notes (read through the GitHub releases API); action.yml runs.using at that tag"
+        locator: Release v6.1.0, changes for pnpm 12
       - id: runner-images
-        url: "https://raw.githubusercontent.com/actions/runner-images/main/README.md"
-        checked_on: "2026-10-07"
+        url: https://raw.githubusercontent.com/actions/runner-images/main/README.md
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Available Images table (YAML label column for Ubuntu 26.04 and 24.04)"
+        locator: Available images, Ubuntu 26.04 x64 labels
       - id: setup-node-action-yml
-        url: "https://raw.githubusercontent.com/actions/setup-node/v7.0.0/action.yml"
-        checked_on: "2026-10-07"
+        url: https://raw.githubusercontent.com/actions/setup-node/v7.0.0/action.yml
+        checked_on: "2026-12-29"
         source_kind: first-party-source
-        locator: "action.yml > runs.using"
+        locator: action.yml > runs.using
       - id: setup-node-release
-        url: "https://github.com/actions/setup-node/releases/tag/v7.0.0"
-        checked_on: "2026-10-07"
+        url: https://github.com/actions/setup-node/releases/tag/v7.0.0
+        checked_on: "2026-12-29"
         source_kind: release-notes
-        locator: "Latest release v7.0.0 (read through the GitHub releases API)"
+        locator: Release tag v7.0.0
   - id: context-qb-validation
     title: Checking a context.qb.yaml with the published CLI
     role: Where the context.qb format and its drift detector are published, how the CLI is installed, and which deployment configurations it reads.
@@ -695,10 +695,10 @@ entries:
         locator: "CLI reference > Download a model"
   - id: mcp-clients
     title: MCP client configuration shapes
-    role: The configuration shape each named client documents for adding a remote MCP server, shown with the ContextQB server address and no credentials.
+    role: Configuration formats for each client, including historical examples for older installations. Examples contain no credentials.
     status: current
     owner: ContextQB editorial
-    review_by: "2026-12-13"
+    review_by: "2027-01-29"
     review_trigger: A listed client changes its MCP configuration format or file location, or the ContextQB endpoint changes.
     limits: Anonymous configurations cover the public methodology tools. The contextqb mcp setup command also produces token-bearing configurations. The runtime notes describe local macOS tests of an unpublished candidate. The Cascade row describes the documented legacy agent as of October 7, 2026. Its former documentation now redirects to Devin Local. Antigravity, the Devin Local agent and one-click installs were outside these runtime tests.
     facts:
@@ -710,7 +710,7 @@ entries:
           language: shell
           text: claude mcp add --transport http --scope user contextqb https://mcp.contextqb.com/mcp
       - subject: Claude Desktop — local configuration file
-        value: Claude Desktop loads local stdio servers from the mcpServers object in claude_desktop_config.json. On macOS it is in ~/Library/Application Support/Claude/ and on Windows it is in %APPDATA%\Claude\. The example runs the third-party mcp-remote bridge as a local stdio process. Claude's account-level Custom Connectors are a separate remote setup and require a reachable HTTPS endpoint.
+        value: Claude Desktop loads local stdio servers from the mcpServers object in claude_desktop_config.json. On macOS it is in ~/Library/Application Support/Claude/ and on Windows it is in %APPDATA%\Claude\. The example runs the third-party mcp-remote bridge as a local stdio process. Claude also supports remote servers through custom connectors. That is a separate setup.
         applies_to: Claude Desktop local configuration documentation and ContextQB's anonymous setup output
         evidence: [mcp-local-servers, mcp-remote-servers, mcp-remote-readme, contextqb-mcp-page]
         snippet:
@@ -730,8 +730,8 @@ entries:
         applies_to: contextqb.com MCP page
         evidence: [contextqb-mcp-page]
       - subject: Cursor — documented remote shape
-        value: Servers are configured in .cursor/mcp.json (project) or ~/.cursor/mcp.json (global) under mcpServers. The documented remote-server shape uses a url (optional headers); a type field is documented only for stdio servers, where "stdio" is required.
-        applies_to: Cursor MCP documentation
+        value: The remote example uses a url and optional headers under mcpServers. Project and user paths are .cursor/mcp.json and ~/.cursor/mcp.json. The former Cursor documentation now describes Grok Build.
+        applies_to: Agents Window MCP configuration and the dated Cursor test below
         evidence: [cursor-mcp, contextqb-cursor-setup-output]
         snippet:
           language: json
@@ -745,7 +745,7 @@ entries:
             }
         note: Cursor 3.30.14 loaded this anonymous shape in a disposable macOS workspace on November 17, 2026. A loopback endpoint served a lesson and a setup reference.
       - subject: Cursor — ContextQB setup output
-        value: "The contextqb mcp setup --client cursor command and MCP page source add an explicit type: http field to the documented remote shape. Cursor's documentation describes a type field for stdio servers. The website's dedicated Cursor install link uses the URL-only shape."
+        value: The ContextQB CLI and page example include type http alongside the URL. The dedicated Cursor install link uses the URL alone.
         applies_to: "@context-qb/cli 2.5.0 generator (contextqb mcp setup --client cursor) and the MCP page source in this release"
         evidence: [contextqb-cursor-setup-output]
         snippet:
@@ -761,9 +761,9 @@ entries:
             }
         note: Cursor 3.30.14 accepted the anonymous HTTP config in a disposable macOS workspace on November 17, 2026. The test used a separate server name and loopback endpoint and verified a lesson and setup reference. A separate run of the published CLI 2.5.0 with a disposable opted-out profile emitted the same configuration fields. Token-bearing configuration was outside this test.
       - subject: Devin Desktop — Cascade agent
-        value: The legacy Cascade agent reads ~/.config/devin/mcp_config.json (macOS and Linux) or %APPDATA%\devin\mcp_config.json (Windows); remote HTTP servers need a serverUrl or url field. The default Devin Local agent configures MCP servers in the Devin CLI configuration files instead.
-        applies_to: Devin Desktop Cascade MCP documentation
-        evidence: [devin-cascade-mcp, contextqb-mcp-page]
+        value: The snippet below records the older Cascade setup. The Devin Local documentation lists .devin/mcp_config.json for a shared project and ~/.config/devin/mcp_config.json for a user. Both clients have used the same user file. The legacy serverUrl example is historical and unverified for Devin Local.
+        applies_to: Historical Cascade example on the ContextQB MCP page and current Devin Local documentation
+        evidence: [devin-cascade-mcp, devin-local-mcp, contextqb-mcp-page]
         snippet:
           language: json
           text: |-
@@ -775,9 +775,9 @@ entries:
               }
             }
       - subject: VS Code (GitHub Copilot)
-        value: The workspace file .vscode/mcp.json defines servers in a top-level servers object, with type http and a url for remote servers. A portable .mcp.json at the workspace root uses a top-level mcpServers object; the Add Server flow lists .vscode/mcp.json as deprecated and prefers the portable destinations for new servers.
-        applies_to: VS Code MCP servers documentation
-        evidence: [vscode-mcp, contextqb-mcp-page]
+        value: The snippet below uses the deprecated Local format in .vscode/mcp.json. The Copilot workspace format uses mcpServers in a root .mcp.json. Guided setup may require chat.mcp.workspaceRootConfig.enabled for that destination. Existing workspace files work independently of that switch.
+        applies_to: VS Code MCP configuration, Local example and Copilot alternative
+        evidence: [vscode-mcp-configuration, contextqb-mcp-page]
         snippet:
           language: json
           text: |-
@@ -790,70 +790,65 @@ entries:
               }
             }
       - subject: VS Code — Copilot and Local chat harnesses
-        value: VS Code chat sessions run in a harness chosen under Session Target. Workspace and user-profile mcp.json files (VS Code format) serve Local sessions; Copilot harness sessions read the portable format (workspace .mcp.json, or ~/.copilot/mcp-config.json when COPILOT_HOME is unset), and VS Code forwards eligible VS Code-format servers except those needing interactive input. When VS Code shows a customization migration notice, Migrate moves selected MCP servers to the Copilot destination; Migrate with Agent is a guided chat migration that uses Copilot credits. Copilot harness tools are managed under Chat Open Customizations > Tools; Local sessions use Configure Tools in the chat input.
-        applies_to: VS Code MCP configuration, migration and tools documentation (checked against VS Code 1.141.0)
-        evidence: [vscode-mcp-configuration, vscode-migrate-customizations, vscode-tools]
+        value: Copilot reads .mcp.json in the workspace or ~/.copilot/mcp-config.json when COPILOT_HOME is unset. Local is deprecated. Migrate with Agent is a guided chat migration that uses Copilot credits.
+        applies_to: VS Code configuration locations and migration documentation
+        evidence: [vscode-mcp-configuration, vscode-migrate-customizations]
     evidence:
       - id: claude-code-mcp
-        url: "https://code.claude.com/docs/en/mcp"
-        checked_on: "2026-10-31"
+        url: https://code.claude.com/docs/en/mcp
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Connect Claude Code to tools via MCP > Option 1 Add a remote HTTP server; Option 2 Add a remote SSE server (deprecated); MCP installation scopes"
+        locator: Connect Claude Code to tools via MCP > Option 1 Add a remote HTTP server; Option 2 Add a remote SSE server (deprecated); MCP installation scopes
       - id: contextqb-mcp-page
-        url: "https://contextqb.com/mcp/"
-        checked_on: "2026-10-07"
+        url: https://contextqb.com/mcp/
+        checked_on: "2026-12-29"
         source_kind: first-party-source
-        locator: "MCP page > Fastest setup; Community insight tools (token-gated)"
+        locator: MCP page > Fastest setup; Community insight tools (token-gated)
       - id: contextqb-cursor-setup-output
-        url: "https://contextqb.com/mcp/"
+        url: https://contextqb.com/mcp/
         checked_on: "2026-11-17"
         source_kind: first-party-source
-        locator: "ContextQB MCP page > Cursor setup. The local qualification also exercised both anonymous shapes with Cursor 3.30.14 and checked the published CLI 2.5.0 output using a disposable opted-out profile."
+        locator: ContextQB MCP page > Cursor setup. The local qualification also exercised both anonymous shapes with Cursor 3.30.14 and checked the published CLI 2.5.0 output using a disposable opted-out profile.
       - id: cursor-mcp
-        url: "https://cursor.com/docs/mcp"
-        checked_on: "2026-11-17"
+        url: https://cursor.com/docs/mcp
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Model Context Protocol > Using mcp.json (Remote Server); STDIO server configuration; Configuration locations"
+        locator: Grok Build MCP, Remote Server and Configuration locations
       - id: devin-cascade-mcp
-        url: "https://docs.devin.ai/desktop/cascade/mcp"
+        url: https://docs.devin.ai/desktop/cascade/mcp
         checked_on: "2026-10-07"
         source_kind: vendor-docs
-        locator: "Cascade MCP Configuration > mcp_config.json; Remote HTTP MCPs"
+        locator: Historical Cascade MCP Configuration, Remote HTTP MCPs. On December 29 this address redirected to Devin Local.
+      - id: devin-local-mcp
+        url: https://docs.devin.ai/desktop/devin-local/customizations
+        checked_on: "2026-12-29"
+        source_kind: vendor-docs
+        locator: Devin Local Customizations, MCP server configuration files
       - id: mcp-local-servers
-        url: "https://modelcontextprotocol.io/docs/develop/connect-local-servers"
-        checked_on: "2026-10-07"
+        url: https://modelcontextprotocol.io/docs/develop/connect-local-servers
+        checked_on: "2026-12-29"
         source_kind: specification
-        locator: "Connect to local MCP servers > configuration file location (macOS, Windows)"
+        locator: Connect to local MCP servers > configuration file location (macOS, Windows)
       - id: mcp-remote-readme
-        url: "https://registry.npmjs.org/mcp-remote/0.16.6"
-        checked_on: "2026-11-17"
+        url: https://github.com/punkpeye/mcp-remote
+        checked_on: "2026-12-29"
         source_kind: first-party-source
-        locator: "Package metadata for the pinned bridge in the November 17 native Claude Desktop loopback and restart checks."
+        locator: README, client configuration using npx and mcp-remote
       - id: mcp-remote-servers
-        url: "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
-        checked_on: "2026-11-17"
+        url: https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Getting started with custom connectors using remote MCP > add your own remote MCP server and endpoint requirements."
+        locator: Getting started with custom connectors using remote MCP > add your own remote MCP server and endpoint requirements.
       - id: vscode-mcp-configuration
-        url: "https://code.visualstudio.com/docs/agents/reference/mcp-configuration"
-        checked_on: "2026-10-31"
+        url: https://code.visualstudio.com/docs/agents/reference/mcp-configuration
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "MCP configuration reference > Configuration file"
+        locator: MCP configuration reference, native destinations and Local compatibility
       - id: vscode-migrate-customizations
-        url: "https://code.visualstudio.com/docs/agent-customization/migrate-customizations"
-        checked_on: "2026-10-31"
+        url: https://code.visualstudio.com/docs/agent-customization/migrate-customizations
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Migrate customizations to the Copilot harness > Open the migration list; Frequently asked questions"
-      - id: vscode-tools
-        url: "https://code.visualstudio.com/docs/agents/run/tools"
-        checked_on: "2026-10-31"
-        source_kind: vendor-docs
-        locator: "Use tools > Manage available tools"
-      - id: vscode-mcp
-        url: "https://code.visualstudio.com/docs/copilot/customization/mcp-servers"
-        checked_on: "2026-10-07"
-        source_kind: vendor-docs
-        locator: "Add and manage MCP servers > Configure the mcp.json file (locations and example)"
+        locator: Migration options and Migrate with Agent
   - id: mcp-transports-auth
     title: MCP transports and authorization
     role: Which transports the Model Context Protocol specification defines and how it scopes authorization.
@@ -921,21 +916,21 @@ entries:
     role: How named tools offer a step in which the agent researches and proposes a plan before it edits code.
     status: current
     owner: ContextQB editorial
-    review_by: "2026-11-07"
+    review_by: "2027-01-29"
     review_trigger: A listed tool renames, removes or changes its planning mode.
     limits: Describes the documented feature; a planning mode does not by itself stop every action, and permission settings still apply. Devin Desktop and Antigravity were not checked.
     facts:
       - subject: Claude Code — plan mode
-        value: In plan mode Claude reads files and runs read-only shell commands to explore but does not edit source files; with auto mode available, classifier-approved commands also run. Modes are switched with Shift+Tab in the CLI.
+        value: Plan mode supports exploration before source edits. Command permissions depend on the session. Shift+Tab cycles through modes in the CLI.
         applies_to: Claude Code (permission modes documentation)
         evidence: [claude-code-permission-modes]
       - subject: Codex — /plan
-        value: The /plan command switches to plan mode and optionally sends a prompt, so that Codex proposes an execution plan before implementation starts.
-        applies_to: Codex CLI (slash commands)
+        value: Where available, /plan toggles plan mode for a multi-step task.
+        applies_to: ChatGPT slash commands, availability varies by environment
         evidence: [codex-commands]
-      - subject: Cursor — Plan Mode
+      - subject: Grok Build — Agents Window plan mode
         value: Plan Mode creates an implementation plan before writing code; the agent asks clarifying questions, researches the codebase and produces a plan you can edit before building. Shift+Tab rotates to Plan Mode from the chat input.
-        applies_to: Cursor (Plan Mode documentation)
+        applies_to: Plan mode documentation reached from Cursor
         evidence: [cursor-plan-mode]
       - subject: GitHub Copilot in VS Code — Plan mode
         value: Plan mode in a Copilot session has the agent research the project, ask clarifying questions and create a plan, which you can refine and then implement or save.
@@ -943,25 +938,25 @@ entries:
         evidence: [vscode-planning]
     evidence:
       - id: claude-code-permission-modes
-        url: "https://code.claude.com/docs/en/permission-modes"
-        checked_on: "2026-10-07"
+        url: https://code.claude.com/docs/en/permission-modes
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Choose a permission mode > Available modes; Analyze before you edit with plan mode"
+        locator: Choose a permission mode > Available modes; Analyze before you edit with plan mode
       - id: codex-commands
-        url: "https://developers.openai.com/codex/cli/slash-commands"
-        checked_on: "2026-10-07"
+        url: https://learn.chatgpt.com/docs/reference/slash-commands
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Developer commands > Built-in slash commands (/plan)"
+        locator: Slash commands table, /plan
       - id: cursor-plan-mode
-        url: "https://cursor.com/docs/agent/plan-mode"
-        checked_on: "2026-10-07"
+        url: https://cursor.com/docs/agent/plan-mode
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Plan Mode > introduction and How it works"
+        locator: Plan Mode > introduction and How it works
       - id: vscode-planning
-        url: "https://code.visualstudio.com/docs/agents/run/planning"
-        checked_on: "2026-10-07"
+        url: https://code.visualstudio.com/docs/agents/run/planning
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Plan work with agents in VS Code > introduction"
+        locator: Plan work with agents in VS Code > introduction
   - id: platform-secret-settings
     title: Setting secrets on hosting platforms
     role: The documented command-line ways to give a deployed application its secrets on the platforms lessons name, and what each platform says about visibility.
@@ -1117,7 +1112,7 @@ entries:
     role: How named tools store reusable, on-demand instructions that an agent or user can invoke, as distinct from always-loaded project instructions.
     status: current
     owner: ContextQB editorial
-    review_by: "2026-11-07"
+    review_by: "2027-01-29"
     review_trigger: The Agent Skills format or a listed tool's skills or prompt-file support changes.
     limits: Locations and loading behaviour as documented; tools add their own frontmatter fields and precedence rules not recorded here.
     facts:
@@ -1133,40 +1128,40 @@ entries:
         value: Skills build on the open agent skills standard. Codex scans .agents/skills in every directory from the current working directory up to the repository root, starts with each skill's name and description, and loads the full SKILL.md when it uses the skill.
         applies_to: Codex skills documentation
         evidence: [codex-skills]
-      - subject: Cursor — skills
-        value: Cursor supports Agent Skills as folders containing SKILL.md (for example under .agents/skills/) and, for compatibility, also loads skills from .claude/skills/, .codex/skills/, ~/.claude/skills/ and ~/.codex/skills/.
-        applies_to: Cursor Agent Skills documentation
+      - subject: Grok Build — skills
+        value: Project skills can live in .agents/skills/ or .cursor/skills/. The agent also checks Claude and Codex skill directories for compatibility.
+        applies_to: Agents Window skills documentation reached from Cursor
         evidence: [cursor-skills]
       - subject: VS Code (GitHub Copilot) — prompt files
-        value: The Local agent's default location for workspace prompt files is the .github/prompts folder; user-level prompt files live in the VS Code profile.
-        applies_to: VS Code prompt files documentation
+        value: VS Code documents .github/prompts as the workspace location for prompt files. Support depends on the active harness.
+        applies_to: VS Code prompt file documentation
         evidence: [vscode-prompt-files]
     evidence:
       - id: agent-skills
-        url: "https://agentskills.io/home"
-        checked_on: "2026-10-07"
+        url: https://agentskills.io/home
+        checked_on: "2026-12-29"
         source_kind: specification
-        locator: "What are Agent Skills?; How do Agent Skills work? (discovery, activation)"
+        locator: What are Agent Skills?; How do Agent Skills work? (discovery, activation)
       - id: claude-code-skills
-        url: "https://code.claude.com/docs/en/skills"
-        checked_on: "2026-10-07"
+        url: https://code.claude.com/docs/en/skills
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Extend Claude with skills > introduction"
+        locator: Extend Claude with skills > introduction
       - id: codex-skills
-        url: "https://developers.openai.com/codex/skills"
-        checked_on: "2026-10-07"
+        url: https://developers.openai.com/codex/skills
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Build skills > introduction; skill locations (REPO scope)"
+        locator: Build skills > introduction; skill locations (REPO scope)
       - id: cursor-skills
-        url: "https://cursor.com/docs/context/skills"
-        checked_on: "2026-10-07"
+        url: https://cursor.com/docs/context/skills
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Agent Skills > skill directories (compatibility note and folder structure)"
+        locator: Agent Skills > skill directories (compatibility note and folder structure)
       - id: vscode-prompt-files
-        url: "https://code.visualstudio.com/docs/copilot/customization/prompt-files"
-        checked_on: "2026-10-07"
+        url: https://code.visualstudio.com/docs/copilot/customization/prompt-files
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Prompt files > default file locations table"
+        locator: Prompt files > default file locations table
   - id: secret-patterns
     title: Recognisable API key formats
     role: The key prefixes that providers document, so a secrets inventory can recognise which service a credential belongs to and whether it is a test or live key.

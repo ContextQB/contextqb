@@ -78,7 +78,7 @@ Add to `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
 }
 ```
 
-This is the shape `contextqb mcp setup --client cursor` prints. Cursor's documentation shows remote servers without `type`; the [Cursor install page](/install/cursor/) uses that form.
+This is the shape `contextqb mcp setup --client cursor` prints. The former Cursor documentation now shows a Grok Build remote example without `type`; the [Cursor install page](/install/cursor/) uses that form.
 
 ### Claude Desktop
 
@@ -109,7 +109,7 @@ claude mcp add --transport http --scope user contextqb https://mcp.contextqb.com
 
 ### Devin Desktop (formerly Windsurf) — Cascade agent
 
-Devin Desktop's legacy Cascade agent reads `~/.config/devin/mcp_config.json` (macOS and Linux) or `%APPDATA%\devin\mcp_config.json` (Windows):
+**Historical Cascade example.** Devin Local uses the same user file, `~/.config/devin/mcp_config.json`. Do not paste the old configuration there. For Devin Local, follow the [current configuration guide](https://docs.devin.ai/desktop/devin-local/customizations). The example below is for identifying an existing Cascade entry.
 
 ```json
 {
@@ -121,11 +121,11 @@ Devin Desktop's legacy Cascade agent reads `~/.config/devin/mcp_config.json` (ma
 }
 ```
 
-Devin Desktop's default agent configures MCP servers in the Devin CLI's configuration files instead; check its documentation.
-
 ### VS Code (GitHub Copilot)
 
-Add to `.vscode/mcp.json` in your workspace:
+For a new Copilot configuration, put a `mcpServers` object in `.mcp.json` at the workspace root. Use the server name `contextqb` and set its `url` to `https://mcp.contextqb.com/mcp`. For guided setup, see the [VS Code install page](/install/vscode/). In our earlier test the install link saved to the Local profile. If the server is missing in Copilot, check the migration steps on that page before adding another copy.
+
+For the deprecated Local harness only, the workspace example in `.vscode/mcp.json` uses this shape:
 
 ```json
 {
@@ -138,7 +138,7 @@ Add to `.vscode/mcp.json` in your workspace:
 }
 ```
 
-VS Code also reads a portable `.mcp.json` at the workspace root, which uses a top-level `mcpServers` object, and prefers that destination for new servers. The [VS Code install page](/install/vscode/) offers VS Code's install link and the **MCP: Add Server** steps.
+Check the [client reference](contextqb://references/setup#mcp-clients) before migrating an existing configuration. Avoid registering the same server twice.
 
 ### Other tools
 

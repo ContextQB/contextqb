@@ -2,7 +2,7 @@
 id: models
 title: Models and capabilities
 summary: Neutral, dated facts about the model families that lessons mention by role — which models each provider currently lists, the limits it publishes, and how open-weight models are licensed. No quality comparison and no recommendation.
-version: 0.1.0
+version: 0.2.0
 audience:
   - novice-builder
   - founder
@@ -18,42 +18,41 @@ entries:
     role: Which models each provider currently lists, with the context and output limits the provider publishes for them.
     status: current
     owner: ContextQB editorial
-    review_by: "2026-11-07"
+    review_by: "2027-01-29"
     review_trigger: A provider announces a new model generation, changes a published limit or retires a listed model.
     limits: Records what each provider's own documentation says on the check date. It does not compare quality, speed, cost-effectiveness or suitability, does not cover every provider or every specialist model, and is not a recommendation. Context and output figures are the providers' published maximums for their own APIs; a tool that wraps a model can allow less.
     facts:
       - subject: Anthropic Claude — current models
-        value: Claude Fable 5.1, Claude Opus 5.5, Claude Sonnet 5.5 and Claude Haiku 5.5 are listed as the current lineup. Claude Fable 5, Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, Opus 4.5, Sonnet 5, Sonnet 4.6 and Haiku 4.5 are listed as legacy models that are still available.
+        value: The model comparison includes Fable 5.2, Opus 5.6, Sonnet 5.6 and Haiku 5.5.
         applies_to: Claude API (Anthropic's models overview)
         evidence: [anthropic-models]
       - subject: Anthropic Claude — context window and output limit
         value: 1M-token context window and 128K-token maximum output for each of the four current models.
-        applies_to: Claude Fable 5.1, Opus 5.5, Sonnet 5.5 and Haiku 5.5 on the Claude API; the output limit is for the synchronous Messages API
+        applies_to: Claude API comparison for Fable 5.2, Opus 5.6, Sonnet 5.6 and Haiku 5.5
         evidence: [anthropic-models]
-        note: Anthropic states that 1M tokens is roughly 555k words on the current tokenizer.
       - subject: Cohere — text-generation models
         value: The Command family (Command A+, Command A, Command R7B, Command A Translate, Command A Reasoning, Command A Vision, Command R+, Command R and Command) is listed as Cohere's text-generation models, used through the Chat endpoint.
         applies_to: Cohere API v2 documentation
         evidence: [cohere-models]
       - subject: Google Gemini — current models
-        value: Gemini 3.8 Flash (model code gemini-3.8-flash) is listed as stable. Gemini 3.1 Pro (gemini-3.1-pro-preview) is listed as a preview. Gemini 3.7 Flash and 3.6 Flash are described as previous-generation and Gemini 3.5 Flash as legacy.
+        value: Google lists Gemini Carbon (gemini-4-carbon) and Gemini Neon (gemini-4-neon) in the Gemini 4 family.
         applies_to: Gemini API (Google AI for Developers models page)
         evidence: [gemini-models]
       - subject: Google Gemini — context window and output limit
-        value: Input token limit 1,048,576 and output token limit 65,536.
-        applies_to: Gemini 3.8 Flash and Gemini 3.1 Pro Preview on the Gemini API
-        evidence: [gemini-38-flash, gemini-31-pro]
+        value: Both list a 1M-token context window. The output column lists 64K and 1M limits. The higher figure covers long decoding.
+        applies_to: Gemini Carbon and Gemini Neon
+        evidence: [gemini-models, gemini-pricing]
       - subject: Mistral — listed models
-        value: The models page lists Mistral Medium 3.5, Mistral Small 4, Mistral Large 4, Mistral Large 3 and Ministral 3 (14B, 8B and 3B), plus specialist code, audio, OCR, embedding and moderation models.
+        value: The catalog includes Mistral Large 4 and Small 4. The catalog includes retirement dates for individual versions.
         applies_to: Mistral AI models overview
         evidence: [mistral-models]
       - subject: OpenAI GPT — current models
-        value: GPT-6 Astra (gpt-6-astra), GPT-6.1 Sol (gpt-6.1-sol) and GPT-6 Luna (gpt-6-luna) are listed as the flagship models.
+        value: The catalog highlights GPT-6.3 Astra, GPT-6.2 Sol and GPT-6 Luna.
         applies_to: OpenAI API (models page)
         evidence: [openai-models]
       - subject: OpenAI GPT — context window and output limit
-        value: 1.05M-token context window and 128K-token maximum output for each of the three flagship models.
-        applies_to: gpt-6-astra, gpt-6.1-sol and gpt-6-luna on the OpenAI API
+        value: All three list 1.05M tokens of context and up to 128K output tokens.
+        applies_to: GPT-6.3 Astra, GPT-6.2 Sol and GPT-6 Luna
         evidence: [openai-models]
       - subject: xAI Grok — current model
         value: grok-4.7 is listed as the flagship model, with a 500k-token context.
@@ -61,45 +60,40 @@ entries:
         evidence: [xai-models]
     evidence:
       - id: anthropic-models
-        url: "https://platform.claude.com/docs/en/about-claude/models/overview"
-        checked_on: "2026-10-07"
+        url: https://platform.claude.com/docs/en/about-claude/models/overview
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Models overview > Compare models table (Context window, Max output rows) and the 'Legacy models (still available)' line"
+        locator: Model comparison, context window and max output
       - id: cohere-models
-        url: "https://docs.cohere.com/docs/models"
-        checked_on: "2026-10-07"
+        url: https://docs.cohere.com/docs/models
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "An Overview of Cohere's Models > What can these models be used for? (Command family sentence)"
+        locator: An Overview of Cohere's Models > What can these models be used for? (Command family sentence)
       - id: gemini-models
-        url: "https://ai.google.dev/gemini-api/docs/models?hl=en"
-        checked_on: "2026-10-07"
+        url: https://ai.google.dev/gemini-api/docs/models?hl=en
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Models > Gemini 3 model cards (Stable / Preview labels) and 'All Gemini 3 models' endpoint table"
-      - id: gemini-38-flash
-        url: "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash?hl=en"
-        checked_on: "2026-10-07"
-        source_kind: vendor-docs
-        locator: "Gemini 3.8 Flash > Token limits (page last updated 2026-09-02 UTC)"
-      - id: gemini-31-pro
-        url: "https://ai.google.dev/gemini-api/docs/models/gemini-3.1-pro-preview?hl=en"
-        checked_on: "2026-10-07"
-        source_kind: vendor-docs
-        locator: "Gemini 3.1 Pro Preview > Token limits (page last updated 2026-08-18 UTC)"
+        locator: Gemini 4, Carbon and Neon spec cards
       - id: mistral-models
-        url: "https://docs.mistral.ai/models"
-        checked_on: "2026-10-07"
+        url: https://docs.mistral.ai/models
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Models overview tables (model name, licence label and version columns)"
+        locator: Catalog, Large 4 and Small 4
       - id: openai-models
-        url: "https://developers.openai.com/api/docs/models"
-        checked_on: "2026-10-07"
+        url: https://developers.openai.com/api/docs/models
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Models > Flagship models cards (Max output, Context window)"
+        locator: Model selection and the Astra, Sol and Luna cards
       - id: xai-models
-        url: "https://docs.x.ai/developers/models"
-        checked_on: "2026-10-07"
+        url: https://docs.x.ai/developers/models
+        checked_on: "2026-12-29"
         source_kind: vendor-docs
-        locator: "Models > grok-4.7 card (Context)"
+        locator: Models > grok-4.7 card (Context)
+      - id: gemini-pricing
+        url: https://ai.google.dev/gemini-api/docs/pricing?hl=en
+        checked_on: "2026-12-29"
+        source_kind: vendor-pricing
+        locator: Gemini Carbon and Gemini Neon, long-decode generation
   - id: open-weight
     title: Open-weight model families
     role: Which publishers release downloadable model weights that lessons mention, and the licence each publisher attaches.

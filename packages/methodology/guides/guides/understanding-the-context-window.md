@@ -2,7 +2,7 @@
 id: understanding-the-context-window
 title: Understanding the Context Window
 summary: "Tell the chat history apart from what the model can use on this call. Test whether the agent can find and apply the current rule."
-version: 0.4.0
+version: 0.4.1
 audience:
   - novice-builder
   - founder
@@ -77,7 +77,7 @@ You hit the token limit and the tool makes room. Usually it _compacts_ — colla
 
 A tool that drops the earliest messages instead does worse: those are where you established the goal, the constraints, the architecture.
 
-What survives compaction differs by tool. At least one tool re-reads the project's root instruction file from disk after compacting, while instructions you gave only in conversation do not come back ([details by tool](contextqb://references/setup#agent-memory)). That is the practical rule: **the primer carries the constraints, and the status document carries the detail.** Anything that must survive goes in a file, not only in chat.
+What survives compaction differs by tool. At least one tool re-reads the project's root instruction file from disk after compacting, while instructions you gave only in conversation can be lost ([details by tool](contextqb://references/setup#agent-memory)). That is the practical rule: **the primer carries the constraints, and the status document carries the detail.** Anything that must survive goes in a file, not only in chat.
 
 ### 2. An available fact gets missed
 
