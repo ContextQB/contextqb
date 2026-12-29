@@ -2,7 +2,7 @@
 id: secrets-and-credentials
 title: Secrets & Credentials Audit
 summary: A focused security audit of secrets management — inventory all credentials, assess blast radius, check rotation status, and identify exposure risks.
-version: 0.3.0
+version: 0.3.1
 audience:
   - novice-builder
   - founder
@@ -54,9 +54,9 @@ This audit produces a complete inventory of all secrets in your application and 
 
 ## Before you run it: what you prepare
 
-- **Environment-variable names from each dashboard.** List the names set in each hosting platform and service — names only, never values. The agent cannot see dashboards; any service you leave out is reported UNKNOWN.
+- **Names only.** Supply an approved list of environment-variable names for each service. Omit all values and mark unavailable lists UNKNOWN.
 - **Which scanners it may run.** Say whether the agent may run a secret scanner over the working tree and the git history.
-- **What only you know.** Whether any key has been pasted into a chat, an email, a shared document or a screenshot. The agent cannot search those places; tell it what you know, or those checks come back UNKNOWN.
+- **Other exposure.** Report known sharing in messages, documents or screenshots without repeating values. Those sources are outside this review unless separately authorized. Record gaps as UNKNOWN.
 - **The audit only reports.** It does not rotate, revoke or delete anything; you decide what to do with the results.
 
 Run it in a session that did not set the secrets up.
@@ -123,7 +123,7 @@ Check:
 
 #### Deployment platforms
 
-Each hosting platform and service keeps its own environment-variable or secret settings. You cannot see dashboards: list the names I gave you, and mark any service whose list you do not have as UNKNOWN.
+Use only the service names and variable names supplied for this review. Mark missing lists UNKNOWN. Do not open a dashboard or message history without separate authorization.
 
 #### Agent tooling
 
@@ -323,7 +323,7 @@ Produce a Markdown document with:
 ### Important rules for the auditor
 
 - Do NOT assume secrets are managed just because a secrets manager exists
-- Do NOT skip version control history scanning
+- Report history coverage. If a scan is unavailable or unauthorized, record UNKNOWN and the evidence needed. Never expose values.
 - Do NOT trust `.env.example` files — verify they don't contain real values
 - Be thorough — missing secrets are worse than documenting false positives
 - Treat scanner and search matches as leads; confirm each before it becomes a finding

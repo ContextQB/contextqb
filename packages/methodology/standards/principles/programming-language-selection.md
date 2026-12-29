@@ -1,8 +1,8 @@
 ---
 id: programming-language-selection
 title: Programming Language Selection
-summary: The language is the agent's substrate. A typed, compiled language gives the agent a build-time gate; a permissive language puts every error in production.
-version: 0.2.1
+summary: "Compare the checks you can configure, run and maintain for each language in your actual deployment environment."
+version: 0.3.0
 category: structure
 audience:
   - novice-builder
@@ -19,13 +19,13 @@ tags:
   - build-time
 anti_patterns:
   - Choosing a language because "I know it" without considering whether the agent can be verified in it.
-  - Using JavaScript when TypeScript is available and the project is non-trivial.
+  - Assuming type errors stop deployment without checking the build.
   - Using Python without type hints and a type checker for anything that will run in production.
   - Mixing typed and untyped code in the same codebase without clear boundaries.
   - Selecting a language based on ecosystem size alone, ignoring verifier maturity.
 agent_instructions:
   - When proposing a language for a new surface, answer the five substrate questions (see below) explicitly.
-  - Default to TypeScript over JavaScript for any web or Node.js project.
+  - Compare strict TypeScript with checked JavaScript for web projects using the same task.
   - Default to typed Python (with a type checker in strict mode) over untyped Python.
   - If the project already uses a permissive language, propose adding type annotations incrementally rather than rewriting.
   - Document language choices in `docs/architecture/stack.md` with explicit reasoning.
@@ -41,9 +41,9 @@ related:
 
 # Programming Language Selection
 
-Language choice is often treated as a matter of preference or ecosystem. For AI-assisted development, it is a matter of verification. The language is the substrate on which the agent builds. A substrate that rejects invalid output at compile time produces better results than one that waits until runtime — or never.
+Compare working setups. A language can support excellent checks while the release process runs none of them. Ask which mistakes the team can detect and afford to keep checking.
 
-This principle is a narrow application of [`machine-verifiable-substrate`](contextqb://principles/machine-verifiable-substrate). Where that principle covers all verifiers, this one focuses on the single highest-leverage choice: the programming language.
+This principle is a narrow application of [`machine-verifiable-substrate`](contextqb://principles/machine-verifiable-substrate). Where that principle covers all verifiers, this one focuses on how the language and its tools work together.
 
 ## The five substrate questions
 
@@ -51,7 +51,7 @@ When choosing a language for any surface (UI, API, job runner, script), answer t
 
 ### 1. Does the compiler reject before you ship?
 
-A language with a compile step and a type system catches errors before execution. TypeScript rejects `user.nmae` at build time. JavaScript discovers it when a customer reports undefined behavior.
+A configured checker can flag `user.nmae` when it knows the object shape. TypeScript can be transpiled without checking. JavaScript can be checked with `checkJs` and type information. Python annotations need a checker for static enforcement.
 
 The earlier the rejection, the tighter the feedback loop for the agent.
 
@@ -79,26 +79,22 @@ This question changes with every model release, and no neutral source ranks lang
 
 This is the most common decision point in web development, and it illustrates the principle clearly.
 
-| Criterion              | JavaScript                        | TypeScript                            |
-| ---------------------- | --------------------------------- | ------------------------------------- |
-| Compile-time rejection | None                              | Yes — type errors fail the build      |
-| End-to-end types       | None — everything is `any`        | Yes — types flow through the codebase |
-| LSP maturity           | Partial (inferred types, limited) | Excellent                             |
-| Canonical formatter    | Yes (shared with TypeScript)      | Yes                                   |
-| Agent verification     | Runtime only                      | Build time                            |
+| Question                               | JavaScript with checking                 | TypeScript in strict mode                |
+| -------------------------------------- | ---------------------------------------- | ---------------------------------------- |
+| Where does type information come from? | Inference and declarations such as JSDoc | Inference and explicit types             |
+| What catches a typo?                   | A checker covering the file and property | A checker covering the file and property |
+| What stops delivery?                   | A required check that fails              | A required check that fails              |
 
-The cost of TypeScript is configuration (`tsconfig.json`) and occasional type gymnastics. The benefit is that the agent's output is verified before you see it.
-
-**For any non-trivial web or Node.js project, choose TypeScript.**
+Try both on one real task. Neither setup can infer a four-place limit from an integer type alone. Test the rule and check malformed input where it enters the system.
 
 ## The default for a new project
 
-**Use the typed language your agent is strongest in for the job: usually TypeScript (in strict mode) for web apps and services, and Python with type hints and a strict type checker for data work. Let the agent justify anything else in writing.**
+Strict TypeScript is a useful starting candidate for web work. Compare it with the stack you already operate. Include the deployment target, libraries, team experience and cost of maintaining checks.
 
-That one default covers most first projects. Some notes on applying it:
+Consider the needs of each part of your project.
 
-- **Web frontend.** The frontend has the most surfaces (components, hooks, state, API calls) and the highest churn. Types catch prop mismatches, hook dependency errors, and API contract drift.
-- **Backend services.** Using the same typed language as the frontend keeps one set of verifiers. Other compiled, typed languages are good choices when the agent can say why — for example, explicit error handling or a single deployable binary. Avoid plain JavaScript or untyped Python for services that run in production.
+- **Web frontend.** Check component inputs and test what happens with real form data.
+- **Backend services.** Using the same typed language as the frontend keeps one set of verifiers. Other compiled, typed languages are good choices when the agent can say why — for example, explicit error handling or a single deployable binary.
 - **Data pipelines and scripts.** Python dominates data work because of its ecosystem, and that ecosystem is now largely typed — use the types.
 - **Native mobile and desktop apps.** Use the typed language the platform itself currently recommends, and ask the agent to cite the platform's own documentation for that choice. Platform guidance changes; the five questions above don't.
 
@@ -129,7 +125,7 @@ Sometimes the tradeoffs favor permissiveness:
 
 - **Rapid prototyping** — when you will throw the code away in a week, verification overhead may not pay off.
 - **Glue scripts** — a 20-line bash script does not need types.
-- **ML training code** — the model is the artifact; the training script is scaffolding.
+- **Exploratory training runs** — a disposable trial can use lighter checks. Protect sensitive data and validate any pipeline you rely on.
 
 Even here, consider partial strictness. Type hints in a Python training script cost little and help when you return to the code months later.
 
@@ -145,4 +141,4 @@ This becomes the contract. Future changes to the stack require updating the docu
 
 ## How to ask an agent to enforce this
 
-> For each surface in this project (list them), confirm the language choice satisfies the five substrate questions: compile-time rejection, end-to-end types, first-class LSP, canonical formatter, and whether you write and fix this language reliably (show a small example that passes the checks). If any surface fails a question, propose a migration path or document the explicit exception and its justification.
+> Compare candidate setups for each surface using the five questions above. Show which checks actually run, which failure would block release and what behavior still needs a test. Include deployment constraints and the cost of maintaining the toolchain.

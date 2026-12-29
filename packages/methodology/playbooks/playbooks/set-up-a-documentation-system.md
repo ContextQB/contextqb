@@ -2,9 +2,9 @@
 id: set-up-a-documentation-system
 title: Set Up a Documentation System for Your Project
 summary: Scaffold the small, deliberate set of documentation surfaces your project needs — a short AGENTS.md for a local experiment, the four audience surfaces once the repo continues or is shared — ready to grow into a team-sized doc system later without restructuring.
-version: 0.4.0
+version: 0.4.1
 problem: |
-  Without an intentional documentation system, every project drifts into one of two failure modes: a sprawling "docs/" folder no one reads, or no documentation at all. Both leave the agent reinventing the project on every prompt. The cost is paid in every session, not at some far-off handoff.
+  A second session proposes moving bookings back to a service the team already retired. Record that decision and point to it where the next contributor will look.
 when_to_use: |
   When a new project will continue across sessions or be shared, alongside `set-up-agents-md` and `write-a-context-qb`. A local experiment can start with `AGENTS.md` alone. Also: at the start of a new major objective or subsystem, when a new documentation surface (a workstream, scope, runbook, or post-mortem) is about to appear for the first time.
 expected_outputs:

@@ -2,7 +2,7 @@
 id: set-up-drift-detection
 title: Set Up Drift Detection for Your Project Map
 summary: Choose how to check whether your project map still matches the repository. Start with a manual check or use automation where it protects shared work.
-version: 0.4.0
+version: 0.4.1
 problem: |
   A stale context.qb.yaml can send an agent to the wrong file or hide a changed boundary. A drift check compares what your map declares with the parts of the repository it can inspect.
 when_to_use: |
@@ -41,7 +41,7 @@ tags:
 
 Your `context.qb.yaml` is the map your agent reads first. The drift detector is the habit that keeps that map honest.
 
-Set this up when you write the map, while the repo is still simple. A clean first run tells you the file matches reality. After that, every workspace, route or ADR change updates the map before it ships. A local experiment without a map does not need this playbook yet. It becomes useful once a stale map could send an agent to the wrong file or hide a changed boundary ([Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences)).
+A clean check means the inspected fields agreed with the sources the active adapters compared. Check which adapters ran, what they skipped and which revision they inspected. A matching package path cannot establish that its stated purpose is still true. Have its owner confirm that separately. A local trial without a map can skip this playbook.
 
 ## Before you start
 
@@ -126,6 +126,8 @@ Clean output looks like this:
 ```text
 [check-qb] no drift detected.
 ```
+
+Ask the agent to show evidence of adapter coverage. Mark any coverage it cannot establish unknown. Check important descriptions directly with the owner.
 
 If it reports drift on day one, treat that as useful feedback. The most likely cause is not bad code; it is that the first `context.qb.yaml` missed something real:
 

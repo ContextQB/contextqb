@@ -1,8 +1,8 @@
 ---
 id: documentation-as-architecture
 title: Documentation as Architecture
-summary: In the agentic era, documentation is not a byproduct of building — it is load-bearing. Agents re-derive context on every call; without explicit docs, every session starts from guesses.
-version: 0.3.0
+summary: "Record intent, ownership and exceptions that a new contributor could miss when reading the code. Add documents as the need arises."
+version: 0.4.0
 category: documentation
 audience:
   - novice-builder
@@ -66,11 +66,9 @@ related:
 
 # Documentation as Architecture
 
-In a traditional codebase, documentation is helpful. In an agentic codebase, documentation is structural. The difference is that an agent does not accumulate context the way a human teammate does. Some tools now keep memory between sessions ([what agents keep](contextqb://references/setup#agent-memory)), but that memory is partial, owned by the tool, hard to inspect, unreviewed and not shared with your other tools or collaborators. The agent reads what it can find in the working set, makes assumptions about everything else, and acts.
+An agent can search the repository, run permitted checks and recover [saved notes](contextqb://references/setup#agent-memory). Imagine it finds two booking services. Both work. Only one accepts new features because the team promised to keep the older version stable for a partner. Where would a new contributor find that promise?
 
-If the working set is just code, the agent will reinvent your architecture every session. It will guess at naming. It will guess at where state lives. It will guess at which boundaries are intentional and which are accidental. Sometimes it will guess right. Often it will not — and the guesses compound.
-
-Explicit documentation closes that gap.
+Record the decision, its owner and the reason for the exception where the next person or agent will look.
 
 ## The rule
 
@@ -78,7 +76,7 @@ Explicit documentation closes that gap.
 
 You don't have to write it all by hand. The agent drafts and maintains the documentation surfaces as it works; you approve what becomes canon — the decisions, the boundaries and the rules — and you check that what is written is true.
 
-Four documentation surfaces become load-bearing as an agentic project grows. Add each when it starts preventing a real mistake. A local experiment starts with a short `AGENTS.md` that carries its description and security boundaries. A continuing or shared project needs all four, because without them every session starts from guesses and you pay continuously, not once ([Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences)).
+Choose among these four records according to the [consequences of a mistake](contextqb://principles/match-rigor-to-consequences). A local trial may need only a short description, rules and security boundaries. On a continuing project, add a map when navigation becomes difficult, a decision record for a choice someone might reverse and an overview for relationships that are hard to see. Use existing records where they do the job.
 
 ### 1. `AGENTS.md` — the project-level operating instructions
 
@@ -93,13 +91,13 @@ A single file at the repo root that an agent is expected to read first. It tells
 
 `AGENTS.md` is an open convention, stewarded as a shared standard rather than by one vendor, and most agentic coding tools read it — which ones, and which tool-specific files they read alongside it, is in the dated [instruction files reference](contextqb://references/setup#agents-md-support). Even tools that do not auto-load it benefit when a user says "read AGENTS.md first."
 
-Without `AGENTS.md`, every prompt has to either re-explain the project or accept whatever defaults the agent invents. With it, every prompt starts from a shared baseline.
+Check whether the agent actually used the instruction. Ask it to identify a local rule, show where it came from and apply it to a proposed change.
 
 See the [`set-up-agents-md`](contextqb://playbooks/set-up-agents-md) playbook.
 
 ### 2. `context.qb.yaml` — the boot manifest
 
-A small, structured YAML file at the repo root that maps the project for the agent: what it is, what's in it, how it deploys, what decisions are in play, what's in flight. Where `AGENTS.md` carries the rules, the manifest carries the map — the agent reads it first and drills into deeper docs only when the work calls for it. See [`context-quarterback-the-onboarding-map`](contextqb://principles/context-quarterback-the-onboarding-map) and the [`write-a-context-qb`](contextqb://playbooks/write-a-context-qb) playbook.
+A small, structured YAML file at the repo root that maps the project for the agent: what it is, what's in it, how it deploys, what decisions are in play, what's in flight. Where `AGENTS.md` carries the rules, the manifest carries the map — point the agent to it and ask it to open the relevant decision. See [`context-quarterback-the-onboarding-map`](contextqb://principles/context-quarterback-the-onboarding-map) and the [`write-a-context-qb`](contextqb://playbooks/write-a-context-qb) playbook.
 
 ### 3. Architectural Decision Records (ADRs) — the why
 
@@ -123,23 +121,13 @@ These four are the project's foundation surfaces. Process records for work in mo
 
 ## Why this matters more in agentic dev
 
-In traditional dev, the cost of missing documentation falls mostly on new hires and on yourself six months later. The team carries the context.
-
-In agentic dev, the cost falls on every interaction. The agent is close to a new hire in every session. What a tool remembers on its own is partial and private to that tool; the team knowledge you can rely on is what you write down.
-
-The teams that get consistent performance from agents are not the ones with the best prompts. They are the ones with the best documentation, and prompts that point the agent at it.
-
-## The compounding effect
-
-Each undocumented decision generates micro-drift. The agent makes a slightly different call this time than last time. Over weeks, the system becomes a museum of inconsistent choices. Naming drifts. State ownership drifts. Module boundaries soften.
-
-The cure is not more prompts. The cure is documentation that the prompts can point at.
+A future session may recover the names of both services but miss the promise. Ask it which one it would change and why. If it finds the restriction and can show how the current code honors it, the record has served its purpose. If it picks the frozen service, fix the misleading pointer or missing decision and try again.
 
 ## Anti-patterns in detail
 
 - **"We do not have time to write docs right now."** True. You also do not have time to keep re-explaining the architecture to the agent. Pick one.
 - **"The code is the documentation."** The code shows _what_. Documentation shows _why_. Agents need both.
-- **Slack-only decisions.** A decision discussed in chat and never written down is a decision the agent does not know about. The next refactor undoes it.
+- **Decisions left in chat.** A later contributor may have no access to the conversation.
 - **Docs that paraphrase the code.** "`fetchUserProfile` fetches the user profile." Worse than nothing — it crowds out the docs that would be useful.
 - **Docs that go stale.** Documentation only works if it is updated. Treat docs touches as part of every meaningful change.
 
@@ -147,7 +135,7 @@ The cure is not more prompts. The cure is documentation that the prompts can poi
 
 > Audit this repository's documentation surface. First say whether it is a local experiment or a continuing or shared project, and why. Then check:
 >
-> 1. `AGENTS.md` at the repo root, with the project's description and security boundaries. Every project needs this.
+> 1. The project description, rules and security boundaries, in `AGENTS.md` or the project's required location.
 > 2. `context.qb.yaml` at the repo root, if sessions or contributors would otherwise guess about what exists.
 > 3. An ADR directory with an index, holding the real structural decisions a future reader might question.
 > 4. Per-area architecture overviews, once an area is large enough that an agent would misread it.

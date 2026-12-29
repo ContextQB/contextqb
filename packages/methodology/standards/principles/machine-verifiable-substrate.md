@@ -1,8 +1,8 @@
 ---
 id: machine-verifiable-substrate
 title: Machine-Verifiable Substrate
-summary: Agents are generators; verifiers are what keep them honest. Every architectural choice that gives you a mechanical verifier tightens the feedback loop and reduces silent drift.
-version: 0.3.1
+summary: "Choose checks for specific mistakes, demonstrate where they run and test the user’s rule separately."
+version: 0.4.0
 category: structure
 audience:
   - novice-builder
@@ -19,15 +19,15 @@ tags:
   - build-time
 anti_patterns:
   - Accepting agent output without a mechanical check — reviewing generated code line by line instead of letting the compiler reject it.
-  - Using a permissive runtime where a strict one exists (JavaScript when TypeScript is available, Python without type hints when a Python type checker is available).
+  - Assuming a language choice automatically enforces the checks you need.
   - Trusting string-typed data across boundaries instead of validating with a schema.
   - Disabling strict modes, suppressing lints, or skipping CI to "move fast."
   - Treating tests as the only verifier when compile-time checks are available.
 agent_instructions:
   - Prefer languages and configurations with compile-time type checking over dynamic alternatives.
-  - At every I/O boundary (API call, database query, file read, user input), validate with a schema; do not trust raw data.
+  - Identify untrusted inputs and important boundaries. Demonstrate how invalid data is rejected before it can do harm.
   - Enable strict modes in compilers and linters; do not disable them to silence errors.
-  - When generating code, ensure it passes all mechanical verifiers before presenting it as complete.
+  - Show output for agreed applicable checks. Report failures, skipped checks and what remains unknown.
   - If the project has CI gates (typecheck, lint, test), treat a failing gate as a failing change.
 related:
   - agent-substrate
@@ -55,9 +55,9 @@ related:
 
 AI agents are generators. They produce code, configurations, and content at scale. The question is not whether they will produce mistakes — they will — but whether those mistakes are caught before they ship.
 
-The answer is verifiers: compilers, type checkers, schema validators, linters, formatters, and tests. Each verifier is a mechanical gate that rejects invalid output without requiring human review. The more verifiers you have, and the earlier they run, the tighter the feedback loop.
+Compilers, schema validators, linters, formatters and tests each catch particular mistakes. Ask what a failure looks like and whether anyone can ship past it.
 
-**The principle: choose architectures, languages, and configurations that maximise the surface area of mechanical verification.**
+**Choose checks for mistakes that matter.** Find where each check runs and whether a failure actually stops the change.
 
 ## The verifier hierarchy
 
@@ -71,7 +71,7 @@ Not all verifiers are equal. They differ in when they run and what they catch.
 | 4     | **Automated tests** (unit, integration, contract) | Before commit and in CI                | Wrong behaviour in specific cases, broken integrations and API contracts  |
 | 5     | **Review**                                        | After the change, before you accept it | Logic errors, design mistakes, "it works but does the wrong thing"        |
 
-Level 1 is the cheapest and fastest. Level 5 is the most expensive and slowest. Every error you can push to a lower level is a win.
+These levels describe roles. The order, cost and speed depend on the project. A quick review of a booking limit can catch a mistake that a long test suite misses.
 
 Which tool fills each role depends on your language; the dated [verifiers reference](contextqb://references/tools#verifiers-by-language) lists the current options.
 
@@ -79,15 +79,11 @@ Which tool fills each role depends on your language; the dated [verifiers refere
 
 **Review, for you, is not reading every line.** Level 5 is two things: an independent review (a second agent session, or another person, checking the change against the plan) and your own check of the behaviour: use the feature the way a user would and see whether it does what you asked. The [review prompt](contextqb://prompts/review-an-agent-workstream) is a ready-made instruction for the independent half.
 
-**The one rule.** If the build, the type check, the linter and the tests have not all passed — with their output shown to you, not just reported — the work is not done.
+**Before calling the work done**, show results for the agreed applicable checks on the relevant revision. Name anything failed or unrun, explain the consequence and hold affected decisions when required evidence is missing.
 
 ## Why this matters for AI-assisted development
 
-When a human writes code, they hold context in their head. They notice when something feels wrong. Agents do not have that intuition — they have what you give them: the codebase, the prompt, and the verifiers.
-
-If the verifiers are weak, the agent's mistakes reach you. You become the verifier, reviewing every line. That does not scale.
-
-If the verifiers are strong, the agent's mistakes are rejected before you see them. Current agents read a failing check and fix it in a loop, quickly — so every mistake a verifier can catch costs you nothing. You review logic, design and behaviour, not typos and type errors.
+An agent can fix a failing check and rerun it within the agreed limits. Retries consume time and may cost money. If the same check keeps failing, inspect the environment and the expectation before spending more. A local warning only stops delivery if the workflow enforces it.
 
 ## Worked examples
 
@@ -100,7 +96,7 @@ function getUser(id) {
 }
 
 const user = await getUser(123);
-console.log(user.nmae); // typo — no error until runtime
+console.log(user.nmae); // unchecked property may read as undefined
 ```
 
 ```ts
@@ -119,7 +115,7 @@ const user = await getUser(123);
 console.log(user.nmae); // TS2551: Property 'nmae' does not exist. Did you mean 'name'?
 ```
 
-The TypeScript version catches the typo before execution. The agent gets immediate feedback; you never see the bug.
+A type check can flag the typo when it knows the shape of the user. Confirm it runs in the build or CI and that its failure blocks the change.
 
 ### Schema validation at boundaries
 
@@ -162,14 +158,7 @@ Every flag you enable is a verifier you add. The agent's output must satisfy all
 
 ## The cost of permissive substrates
 
-A permissive substrate is one where invalid output can ship without mechanical rejection. Examples:
-
-- **Plain JavaScript** — no types, no compile step, errors only at runtime.
-- **Python without type hints** — the interpreter accepts anything.
-- **YAML/JSON config files without schema** — typos become runtime surprises.
-- **APIs without request/response validation** — malformed payloads propagate silently.
-
-In a permissive substrate, you are the verifier. Every line the agent writes must be reviewed for correctness. That is a tax you pay on every generation, forever.
+An unchecked property can return an unexpected value. A configuration file without a schema can silently accept a misspelled key. Try one safe mistake on a copy, inspect the result and find where it would be stopped. If nothing checks the booking limit, a valid integer like five can still reach storage.
 
 ## When permissive substrates are acceptable
 
@@ -178,8 +167,8 @@ Not every context justifies a strict substrate:
 - **Exploratory programming notebooks and analysis** — tools such as Jupyter, where you run small blocks of code ("cells") one at a time to explore data and see results immediately. (These are code notebooks, not a note-taking app.) The goal is iteration speed, not production durability.
 - **One-off scripts** — if it runs once and is discarded, verification overhead may exceed value.
 
-Even here, consider partial strictness: type hints in Python cost little and catch much.
+A one-off script that changes real records still deserves protection. Python hints help a checker only when you run it.
 
 ## How to ask an agent to enforce this
 
-> Before implementing this feature, list every I/O boundary (API calls, database queries, file reads, user inputs). For each, name the schema validator that will reject invalid data. If no validator exists, create one. Then implement, ensuring the code passes this project's typecheck, lint and test commands with zero suppressions. Show me the commands you ran and their output.
+> Identify likely mistakes and relevant boundaries. For each, name the check, where it runs and what happens on failure. Run the agreed checks within scope and show output for the current revision. Report failures, skips and risks that need a behavior test or review. Do not weaken checks to obtain a pass.

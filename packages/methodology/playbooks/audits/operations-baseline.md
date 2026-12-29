@@ -2,7 +2,7 @@
 id: operations-baseline
 title: Operations Baseline Audit
 summary: A recurring audit of the boring machinery that keeps a live application alive — monitoring, logging, alerting, backups, dependency health, and cost. Check preparation before launch, then repeat on the running system and on an agreed cadence.
-version: 0.2.1
+version: 0.2.2
 audience:
   - novice-builder
   - founder
@@ -73,7 +73,7 @@ Use [Operating a Small App](contextqb://guides/operating-a-small-app) for the le
 
 > You are performing an operations baseline audit of this application. State whether the target is a pre-launch candidate or a live application. Distinguish prepared configuration from observed operation. Your job is not features and not security — it is the machinery that detects trouble, survives data loss, and answers "what happened?" at 2am.
 >
-> Read the project instructions, deployment configuration, CI workflows, environment setup, and any monitoring/logging configuration. You cannot see provider dashboards: use the settings exports and screenshots the operator gives you, and mark anything you could not see as UNKNOWN. Never copy a secret or personal data into the report. Then produce a Markdown document with these sections, in order:
+> Review authorized project files and supplied redacted evidence. Dashboards and live accounts require separate permission. Record the target, source and observation time for each health claim. Mark stale or missing evidence UNKNOWN for current health and say what would settle it. Never copy secrets or personal data. Use these sections in order:
 >
 > 1. **Executive summary.** 3–5 bullets: the overall operational posture and the single most important gap.
 > 2. **Monitoring and alerting inventory.** For each critical user flow (the core action, sign-in if accounts exist, checkout/payment if offered): what signal fires if it breaks? Where does that signal go? Who reads it? Flag any critical flow with no signal.

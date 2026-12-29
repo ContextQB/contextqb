@@ -1,10 +1,10 @@
 ---
 id: bug-as-investigation
 title: Convert a Bug Into an Architectural Investigation
-summary: Most bugs are symptoms of a structural problem. This playbook turns a single bug report into a clean diagnosis of what is actually wrong.
-version: 0.6.0
+summary: "Reproduce the problem and compare explanations. Use recurrence, consequences and cost to decide whether to widen the repair."
+version: 0.6.1
 problem: |
-  Patching the immediate bug fixes the symptom and leaves the structural cause in place. The next bug arrives soon, in a different shape.
+  A symptom can reflect a local mistake, a wider design flaw or a rule that defeats the user’s goal. Choosing a remedy too early can hide the difference.
 when_to_use: |
   When a bug is the second of its kind, or when the obvious fix feels like duct tape.
 expected_outputs:
@@ -40,7 +40,7 @@ tags:
 
 A bug is data. The shape of the bug tells you something about the shape of the system.
 
-If your reaction to a bug is "okay, I'll add an `if` to handle that," you have not finished investigating. The plain trigger for this playbook: **the agent's fix adds an `if` without explaining why the wrong value got there in the first place.** That is a symptom being hidden, not a cause being fixed. It happens in a first build as often as in an old codebase.
+A note vanishes after reopening. Did saving fail, or is the screen reading the wrong record? Reproduce the problem on safe data and inspect the stored result before deciding what to change.
 
 ## The investigation prompt
 
@@ -50,7 +50,7 @@ You can give the agent a useful starting report without diagnosing the code: “
 
 > A bug has been reported: **\[describe the bug, including how to reproduce it].**
 >
-> Before proposing a fix, produce an investigation document with these sections:
+> Reproduce safely or explain why you cannot. Compare the leading explanation with a plausible alternative and name the observation that separates them. Before proposing a fix, report these sections:
 >
 > 1. **Reproduction and finding.** Confirm the steps to reproduce, with specific file references showing what code runs. Name the requirement or rule that governs this behavior and quote where it is recorded, or say you found no record. Then say which finding this is:
 >    - **Implementation defect:** the code breaks a sound requirement. Where possible, write a failing automated test that reproduces the bug, run it, and report the command and its failing result. Continue with sections 2–7.
@@ -58,8 +58,8 @@ You can give the agent a useful starting report without diagnosing the code: “
 >    - **Unclear:** say what evidence would tell the two apart, and stop after section 2.
 > 2. **Symptom.** What the user sees.
 > 3. **Direct cause.** The line or function that produces the wrong behaviour.
-> 4. **Underlying cause.** What about the system's structure made this bug possible. If I have attached or pasted design principles, or named principles below for you to retrieve from the ContextQB MCP server and you retrieved them, name the one this violates and quote the part that applies. If retrieval fails, say so. If none fits, or I supplied none, describe the structural cause in plain words. Cite only principle text you actually have from me or retrieved at my request; do not cite principles from memory.
-> 5. **Related risks.** Where else this same structural cause could produce a different bug.
+> 4. **Underlying cause.** Check whether the structure contributed. A local cause may be sufficient. If I have attached or pasted design principles, or named principles below for you to retrieve from the ContextQB MCP server and you retrieved them, name the one this violates and quote the part that applies. If retrieval fails, say so. If none fits, or I supplied none, describe the structural cause in plain words. Cite only principle text you actually have from me or retrieved at my request; do not cite principles from memory.
+> 5. **Related risks.** Where else could the same cause matter? Report if you found no supported pattern.
 > 6. **Minimum viable fix.** The smallest change that resolves the symptom. State its risks.
 > 7. **Structural option and recommendation.** Describe the structural change, its scope and risks. Say when the minimum fix with a regression check is sufficient. If you recommend structural work, name the recurrence, user impact or ongoing cost that justifies it. Name any action that should wait because an important failure could still recur.
 > 8. **Disputed rule (only for that finding).** Show the conflict between the rule and what the user was trying to do. Identify the original reason for the rule, any protection that still depends on it, and one observation that would help me decide whether to keep or change it. Do not propose a patch around the rule.

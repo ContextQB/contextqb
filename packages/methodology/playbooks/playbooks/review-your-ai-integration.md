@@ -2,7 +2,7 @@
 id: review-your-ai-integration
 title: Review Your AI Integration
 summary: For any agent or LLM call in your system, document what it reads, what it writes, what it can execute, what data it sees, and where untrusted input can influence it.
-version: 0.1.3
+version: 0.1.4
 problem: |
   AI integrations frequently expand in capability without anyone tracking the cumulative trust surface. By the time something goes wrong, no one can answer "what can this thing actually do?"
 when_to_use: |
@@ -57,6 +57,8 @@ A per-integration **AI surface document** — one section per AI/LLM/agent in yo
 7. What is the worst case if it misbehaves?
 
 The artifact lives next to your attack surface inventory (from [`map-your-attack-surface`](contextqb://playbooks/map-your-attack-surface)). The two together describe your full agentic surface.
+
+**Try a lost reply.** A simulated service records a repair notice but the agent times out. Has the worker already queued a retry? Inspect the ticket, delivery history and queue using the same request ID. Have the authorized operator cancel pending duplicates and confirm the stop. If delivery is confirmed, finish without resending. If it remains uncertain, stop and record the gap. Only the designated owner can authorize a retry after confirming non-delivery and clearing outstanding jobs.
 
 ## Before you start
 

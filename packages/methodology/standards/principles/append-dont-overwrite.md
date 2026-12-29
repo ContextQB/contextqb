@@ -1,8 +1,8 @@
 ---
 id: append-dont-overwrite
 title: Append, Don't Overwrite
-summary: Documentation is append-only at three scales — archive whole files, strike through revised lines, and supersede rather than edit ADRs. Agents reading a doc see both the current state and the reasoning trail that produced it.
-version: 0.4.0
+summary: "Show the current rule first. Preserve the superseded decision, its reason and approval so the history survives a plain-text excerpt."
+version: 0.4.1
 category: documentation
 audience:
   - novice-builder
@@ -24,7 +24,7 @@ anti_patterns:
   - Accumulating so many strikethroughs on a single line that the doc becomes unreadable.
 agent_instructions:
   - Archive a scope only after its required review and acceptance are recorded and its remaining obligations are resolved or explicitly transferred. An executor's delivery claim (`SHIPPED`) alone is not enough. Then move it to `docs/archive/scopes/` with an archive header. Do not delete it.
-  - When you revise a load-bearing line in a governance doc (goal, risk, scope boundary, version target), use strikethrough (`~~old~~ new`) to preserve the original.
+  - Put the current rule first. Label older wording superseded in plain text and preserve the reason and approval.
   - Never edit an accepted ADR. If the decision needs to change, propose a new ADR that supersedes the old one.
   - If a paragraph accumulates three or more overlapping strikethroughs, demote the change trail to the revision history table and leave only the current state in the body.
 related:
@@ -63,11 +63,11 @@ If the scope's editor simply replaces “24” with “48,” the latest rule is
 
 ## The three scales
 
-| Scale        | Rule                            | Example                                                                                                                                  |
-| ------------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **File**     | Archive, don't delete           | A reviewed, accepted, closed scope moves to `docs/archive/scopes/`, not to `/dev/null`.                                                  |
-| **Line**     | Strike through, don't overwrite | `~~Cancellation cutoff: 24 hours.~~ Cancellation cutoff: 48 hours — the key holder needs two days' notice.`                              |
-| **Decision** | Supersede, don't edit           | ADR-0003 "Send booking reminders by email" is superseded by ADR-0004 "Send booking reminders by text message"; ADR-0003 stays as it was. |
+| Scale        | Rule                         | Example                                                                                                                                  |
+| ------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **File**     | Archive, don't delete        | A reviewed, accepted, closed scope moves to `docs/archive/scopes/`, not to `/dev/null`.                                                  |
+| **Line**     | State the current rule first | Current cutoff is 48 hours. Superseded cutoff was 24 hours. The key holder needs two days.                                               |
+| **Decision** | Supersede, don't edit        | ADR-0003 "Send booking reminders by email" is superseded by ADR-0004 "Send booking reminders by text message"; ADR-0003 stays as it was. |
 
 All three preserve the trail. An agent (or a future human) can see what the document said at an earlier point and what changed it.
 
@@ -114,17 +114,17 @@ If you find a secret in a doc that needs archiving, redact it in place before mo
 
 ## Which scale applies on day one
 
-One rule applies from the first day: **never edit an accepted ADR; supersede it.** The other two arrive as the project grows. Archiving starts with the first scope or handoff that finishes (see [`set-up-a-documentation-system`](contextqb://playbooks/set-up-a-documentation-system) for the growth curve). Strikethrough starts with the first active governance document — a scope or a plan — whose load-bearing line changes.
+One rule applies from the first day: **never edit an accepted ADR; supersede it.** The other two arrive as the project grows. Archiving starts with the first scope or handoff that finishes (see [`set-up-a-documentation-system`](contextqb://playbooks/set-up-a-documentation-system) for the growth curve). Labelled revision history starts with the first active governance document — a scope or a plan — whose load-bearing line changes.
 
-## Line scale — strike through, don't overwrite
+## Line scale — put the current decision first
 
 Git already keeps every old version of a file. The reason to keep the old wording _in the document_ is visibility: the agent reads the document, not its git history, and won't look at `git log` unless you ask it to. If a load-bearing line changed and the document shows only the new value, the agent can't tell that a decision was revisited — and may "restore" the old one from some other stale source.
 
-So when you revise a load-bearing line in an active governance doc that the agent will keep re-reading — a scope, a plan, a punchlist — preserve the original using strikethrough:
+For a changed decision, put the current rule first. Keep the older value with an explicit label and enough context to explain the change.
 
 ```markdown
-~~Cancellation cutoff: 24 hours before the booking.~~
-Cancellation cutoff: 48 hours before the booking.
+Current cancellation cutoff: 48 hours before the booking.
+Superseded cancellation cutoff: 24 hours before the booking.
 (Revised [date] after the committee confirmed the key-arrangement requirement.
 Approved by [the responsible operator].)
 ```
@@ -133,7 +133,7 @@ The bracketed parts are placeholders: in a real project, record the actual date 
 
 This is about keeping the reasoning where future work is directed. It does not mean showing members two contradictory cutoffs, or preserving every typo forever. For your own project's important change, leave enough history for a new session to know which decision governs now and why the older one should not return.
 
-The canonical markdown form is `~~old text~~ new text`. Strikethrough is part of GitHub-flavoured Markdown rather than core Markdown, so it renders on GitHub and in most documentation tools that follow that flavour; where it doesn't render, the `~~` markers still show. Agents recognise `~~` as strikethrough; the original wording stays in context.
+A search result can strip formatting or return a single line. Keep the label beside each value. Strikethrough is optional visual emphasis.
 
 For anything else — a line that isn't load-bearing, or a document the agent won't re-read — a one-line entry in the document's **revision history table** is cheaper and keeps the body clean. That table is a short log near the top of the document, with one Date / Event row per change:
 
@@ -146,21 +146,9 @@ For anything else — a line that isn't load-bearing, or a document the agent wo
 
 A **tranche** is one bounded batch of a plan's work. `SHIPPED` means the agent that did the batch says it is done; `VERIFIED` means a separate check agreed.
 
-### When to use strikethrough
+### Keep the history readable
 
-| Use strikethrough                       | Use the revision history table instead                                  |
-| --------------------------------------- | ----------------------------------------------------------------------- |
-| Decisions revised mid-flight            | Pure status flips (`Tranche 1 PENDING` → `Tranche 1 SHIPPED`)           |
-| Risks retired or added                  | Typo fixes                                                              |
-| Scope statements re-bounded             | Style or grammar edits                                                  |
-| Items moved in or out of "Out of scope" | Anywhere strikethrough accumulation would make the paragraph unreadable |
-| Version targets changed                 | Transient placeholder text                                              |
-
-### The demote rule
-
-If a single line accumulates three or more overlapping strikethroughs, the inline form has become noise. Promote the change trail to the revision history table at the top of the doc and leave only the current state in the body.
-
-The revision history table is designed for this: "Date / Event" rows that capture what changed and why. Strikethrough is for one or two revisions of a load-bearing line; the table is for the full timeline.
+For a single change, keep the current and superseded lines together with the date and reason. For several revisions, keep the current decision at the top and move the labelled older entries into the revision history table. Check one excerpt without formatting. Can you still tell which rule governs?
 
 ## Decision scale — supersede, don't edit
 
@@ -182,7 +170,7 @@ Agent memory is partial and belongs to the tool ([what agents keep](contextqb://
 - Why it changed.
 - Whether a current constraint is new or old.
 
-When the docs preserve the trail — via archive, strikethrough, and supersession — the agent can reason about change, not just about state.
+When the docs preserve the trail — via archives, labelled history, and supersession — the agent can reason about change, not just about state.
 
 ## Anti-patterns in detail
 
@@ -200,7 +188,7 @@ Run this check when a change is accepted into the version you and your agent wor
 >
 > 1. If the doc is being deleted, stop. Move it to `docs/archive/<category>/` with an archive header.
 > 2. If a scope is being archived, confirm its review, acceptance, and obligation disposition are recorded. A delivery claim alone does not qualify it.
-> 3. If the doc is being edited, check whether any load-bearing line (goal, risk, scope, version) changed. If yes, confirm the old value is preserved via strikethrough or the revision history table.
+> 3. For each revised goal, risk, boundary or version, confirm the current rule comes first. Check the superseded label, reason and approval in plain text.
 > 4. If the doc is an accepted ADR, reject the edit. A new ADR supersedes the old one.
 
 ## Companion principles

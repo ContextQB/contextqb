@@ -1,10 +1,10 @@
 ---
 id: choose-a-language-stack
 title: Choose a Language Stack for Agent-Assisted Development
-summary: A structured process for selecting programming languages that maximise mechanical verification — before any feature code is written.
-version: 0.2.0
+summary: "Compare candidate stacks on a disposable task, including what they catch, where they run and what they cost to maintain."
+version: 0.3.0
 problem: |
-  Teams choose languages by familiarity or fashion, then discover months later that the substrate cannot mechanically check what the agent generates. The result is manual review of every line, which does not scale.
+  A language label can hide missing checks, poor deployment fit or expensive maintenance.
 when_to_use: |
   At project start, before any feature code. Also when adding a new surface (a worker, a script runner, a new service) to an existing repository.
 expected_outputs:
@@ -31,13 +31,13 @@ related:
 
 # Choose a Language Stack for Agent-Assisted Development
 
-Language choice is usually made once, early, and implicitly. For AI-assisted teams, it deserves explicit attention — the language is the substrate on which the agent builds, and a substrate that rejects errors mechanically produces better results than one that relies on human review.
+Choose a setup you can deploy, check and maintain. A compiler can catch a text value where a number belongs and still accept a booking for five when the limit is four.
 
 This playbook walks through the decision before any feature code is written.
 
-**Who does what.** You decide and approve; the agent drafts, explains, wires and runs. The agent proposes the stack and the verifiers, sets them up and runs them. You read the proposal, apply the one rule below, approve it in writing, and check that the verifiers actually run.
+**Who does what.** The agent proposes a comparison. You choose a stack and decide which trials to authorize. Ask for the results before relying on a check.
 
-**The one rule to apply.** You don't need to know every language to review this. Prefer the option where the agent's mistakes make the build fail before anything runs. For example, TypeScript is JavaScript plus types that a checker verifies before the code runs; plain JavaScript finds the same mistakes only when someone runs the broken code. Reject "we'll add type checking later" — later rarely arrives, and every file written before it has to be fixed.
+**Compare the same small task.** Ask what each candidate catches, what slips through, who will maintain it and whether it runs on your target.
 
 ## The planning prompt
 
@@ -60,22 +60,22 @@ Paste this into your agent at project start:
 >    - Lint (linter and configuration)
 >    - Format (formatter)
 > 4. **Alternatives considered** — for each surface, name at least one alternative language you did not choose, and explain why.
-> 5. **Exceptions** — if any surface will use a permissive language (no compile-time types, no strict mode), explain the justification and document how you will mitigate the risk.
+> 5. **Exceptions** — identify any missing protection, its consequence and what controls that risk instead.
 >
-> Be concrete: name the specific current tool for each verifier role (type checker, runtime schema library, linter, formatter), or its current canonical equivalent, and say why. Do not write code.
+> Include deployment fit and ongoing maintenance in the comparison. Propose a disposable trial for each candidate with a wrong type, malformed input and a valid number outside the booking limit. Predict what catches each and where failure blocks delivery. No code yet.
 
 ## What to do with the output
 
 ### 1. Read before approving
 
-This document is the foundation for every generation that follows. Apply the rule above to each surface: if the agent proposes a permissive option (JavaScript where TypeScript would work, untyped Python where typed Python would), push back now — not after a thousand files exist. Ask the agent to explain any term you don't recognise; a good proposal survives a plain-language explanation.
+Ask for a plain-language account of tradeoffs, including the cost of keeping the checks working on the target platform.
 
 ### 2. Verify the verifier inventory
 
 For each surface, confirm:
 
 - The type checker is real and will be enforced in CI.
-- The runtime schema library is specified for every I/O boundary.
+- Untrusted inputs have a named validation step and a check that malformed input is rejected.
 - The linter configuration is strict, not default.
 - The formatter is canonical and will be enforced.
 
@@ -97,24 +97,13 @@ Reply with "Stack approved — implement as written" before any feature work beg
 
 A verifier that exists only in a document checks nothing. In the same pass that sets up the project, ask the agent to:
 
-> Install and configure the verifiers in `docs/architecture/stack.md`. Add one named command for each (for example `typecheck`, `lint`, `format:check`), run each one, and report the exact command and its exit status. Then prove the type checker is live: add a deliberate type error in a scratch file, run the type check and show me that it fails, then delete the scratch file and show that it passes again.
+> In an approved disposable copy with fictional data, run a clean baseline. Try passing text to a numeric function, then sending a malformed request at the boundary. Show which command rejects each, what stops delivery and any gap. Finally request five places when only one through four are allowed. Does a behavior check catch that? Remove the trial mistakes and repeat the checks.
 
-This is your hard check. Do not move on to features until every verifier has a command, every command ran, and you have seen one fail on purpose.
+Compare actual output with the proposal. Resolve important gaps before relying on the setup.
 
 ## Why this matters for AI-assisted teams
 
-An agent generating code in a permissive language (plain JavaScript, untyped Python) can produce output that:
-
-- Has typos in property names.
-- Passes wrong argument types.
-- Misses required fields.
-- Calls undefined functions.
-
-None of these are caught until runtime — or until a user reports a bug. You become the verifier, reviewing every line.
-
-An agent generating code in a strict language (TypeScript, typed Python, Go, Rust) has a mechanical gate. The build fails. The agent reads the error and iterates — current agents do this well and quickly, so every mistake a checker catches costs you nothing. You review logic and design, not typos.
-
-The 15 minutes spent on this playbook saves hours of review on every feature that follows.
+A language can support checks that your build skips. One small trial exposes that gap and helps you decide what to automate. Inspect the actual release configuration before assuming a local failure blocks delivery.
 
 ## Example output
 
@@ -150,9 +139,13 @@ Here is a condensed, illustrative example for a fictional SaaS project. The tool
 
 ## Alternatives considered
 
-- **JavaScript** — rejected for all surfaces. No compile-time verification.
+- **Checked JavaScript** — viable with type information. This team already maintains strict TypeScript on its deployment platform, so a second setup would add upkeep.
 - **Go** — considered for API server. Chose TypeScript for stack consistency.
 - **Python** — considered for background jobs. Chose TypeScript for stack consistency.
+
+## Trial results (illustrative)
+
+The required type check stopped a text argument. The input validator rejected a missing count. Five passed both checks until we added a test for the booking limit.
 
 ## Exceptions
 

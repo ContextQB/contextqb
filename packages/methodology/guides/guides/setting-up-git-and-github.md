@@ -1,8 +1,8 @@
 ---
 id: setting-up-git-and-github
 title: Setting Up Git and GitHub
-summary: Git is the time machine that makes agentic coding safe. Without it, every agent session is a roll of the dice. This guide walks first-time builders through installing git, choosing a remote, and using both day-to-day with an AI coding agent.
-version: 0.2.5
+summary: "Make a Git checkpoint, inspect an agent’s changes and practise undoing one edit without losing other work."
+version: 0.3.0
 audience:
   - novice-builder
   - founder
@@ -10,7 +10,7 @@ audience:
 journey_stage: 0
 journey_rank: 60
 intro: |
-  An AI agent will delete your work at some point. Not maliciously — agents are confident and helpful, which is exactly the combination that overwrites your good code with their new code. Git is the safety net that lets you undo that. This guide shows you how to set it up, what services to use, and how to make committing a reflex.
+  Preserve a checkpoint before an agent edits your project, inspect what changed and recover selected work.
 tags:
   - git
   - github
@@ -40,7 +40,7 @@ next_steps:
 
 # Setting Up Git and GitHub
 
-**Plain language:** Git is an "undo" button for your whole project. It also keeps a record of every change so you can see what happened and when. GitHub (and a handful of alternatives) is where you store a copy of that record online so you don't lose it, and so other people — or other agents — can read it. If you're building with an AI coding agent, you need both. This guide shows you how to set them up.
+**Plain language:** Git records snapshots you choose to commit. GitHub can store a remote copy of the history you push and let collaborators review changes. Your unsaved edits and untracked files need separate care.
 
 ## You're in the right place
 
@@ -62,17 +62,13 @@ Here is what you have to understand before anything else. An AI agent does not w
 
 These are not edge cases. They happen to every builder who works with agents, including expert developers. One of the core ContextQB habits is [_Refactor With Duplicates, Not Overwrites_](contextqb://principles/refactor-with-duplicates) — for exactly this reason.
 
-Git turns the inevitable mistake into a non-event. Before letting an agent loose on a file, you commit. The agent makes a mess. You type one command. You're back where you started, with nothing lost. Without git, the same mistake costs you a day of work and your sanity.
+A commit records the files you staged. If the agent changes the booking limit and a colleague edits the same file, you want to undo just the limit change. First learn to tell those edits apart.
 
-A short rule worth remembering:
-
-> Commit early and often. Git discipline becomes creative discipline.
-
-That's the entire pitch. Git is not paperwork. It's the thing that lets you take real risks with the agent — because you can always reset.
+> Save the work you care about before handing over a task. A commit cannot recover a file it never recorded, undo a sent message or restore a database.
 
 ## What git actually is
 
-Git is a program that runs on your computer. It watches a folder. Every time you say "save a snapshot," git remembers exactly what every file looked like at that moment. Each snapshot is called a **commit**.
+Git records the staged version of your project in a snapshot called a **commit**. Later edits stay outside that snapshot until you stage and commit them.
 
 A repository (or **repo**) is just a folder that git is watching. Inside that folder, git keeps a hidden directory called `.git/` that holds the entire history. The rest of the folder is your code, your docs, your everything — exactly as you see it in your editor.
 
@@ -81,7 +77,7 @@ The mental model:
 | Concept      | What it actually is                                                                                           |
 | ------------ | ------------------------------------------------------------------------------------------------------------- |
 | Repo         | A folder git is watching.                                                                                     |
-| Commit       | A named snapshot of every file in the repo, with a short message describing what changed.                     |
+| Commit       | A snapshot of the staged project, with a short message describing what changed.                               |
 | Branch       | A parallel timeline. You can experiment on a branch without affecting the main one.                           |
 | Remote       | A copy of the repo that lives somewhere else (usually a service on the internet).                             |
 | Push         | Send your commits to the remote.                                                                              |
@@ -175,7 +171,9 @@ Two paths. Pick one based on where you are right now.
 ```bash
 cd /path/to/your/project
 git init
-git add .
+git status                     # Check for secrets and set up .gitignore first
+git add -- README.md           # Substitute a reviewed file you want to include
+git diff --staged              # Inspect exactly what will go into this commit
 git commit -m "Initial commit"
 ```
 
@@ -204,51 +202,29 @@ You can get extremely far in agentic coding with just these:
 
 ```bash
 git status                      # What's changed? What's staged? What branch am I on?
-git add .                       # Stage every change in the current folder for commit
+git add -- limit.txt            # Stage one reviewed file (substitute your filename)
 git commit -m "message here"    # Save a snapshot with a description
 git push                        # Send your commits to GitHub
 git pull                        # Fetch and merge any commits the remote has
 ```
 
-The flow is always: **change files → status → add → commit → push**. That sequence becomes muscle memory in about a day.
+### Practise recovering one edit
 
-A sixth command worth knowing — the panic button:
+Use a new disposable repository with no remote, secrets or connected services. Create `limit.txt` containing `4`, commit just that file, and note its commit ID. Create an untracked `notes.txt` with a sentence you want to keep. Change the limit to `5` without staging it.
 
-```bash
-git reset --hard HEAD           # Undo every uncommitted change to files git already tracks
-```
+Run `git status`, `git diff` and `git diff --staged`. Check that only the limit changed in the tracked file and nothing is staged. **Only in this exercise**, run `git restore --worktree -- limit.txt`. Read both files. The limit should be four and your note should still be there. The command replaces the entire working file from the staging area. It would also discard a colleague's unstaged edit in that file.
 
-That line puts every file git already knows about back the way it was at your last commit. It is the reason you commit before letting the agent run.
-
-It does **not** remove brand-new files the agent created since then — git calls those _untracked_. To clear them as well, preview first:
-
-```bash
-git clean -nd                   # List the untracked files and folders that would be deleted (deletes nothing)
-git clean -fd                   # Delete exactly those untracked files and folders
-```
-
-Keep the `d` in both: without it, the preview leaves out new folders that `-fd` would delete. Run `git clean -fd` only after reading the `-nd` list: anything new and uncommitted on it is gone for good. (Files your `.gitignore` excludes, such as `.env`, are left alone by both commands.)
+**Now try two edits in one file.** Add a second line, `Room B`, as a colleague’s note. Change the first line to five again. In your editor change only the first line back to four and save. Run `git diff -- limit.txt`. The new room line should still appear and the limit should match the commit. Restoring the whole file would have lost the room.
 
 ## The agentic coding workflow
 
-This is the rhythm that makes git earn its keep when you're working with an agent. Memorise this pattern; everything else is detail.
+1. **Record the starting point.** Note the branch and commit ID. Check staged, unstaged and untracked work with its owners. Save anything needed in a reviewed checkpoint or secure separate copy, including useful ignored files. Keep secrets out of commits.
+2. **Agree on the task and limits.** Specify which files may change and whether commits or external actions are allowed.
+3. **Compare against the start.** Inspect the status, both diffs, new files and any intervening commits. Check the actual behavior.
+4. **Keep or repair the result.** Stage only intended changes, review the staged diff and commit. Otherwise reverse just the unwanted lines. If edits overlap or the agent committed, inspect the history with the owner and agree on a targeted correction before changing anything. Never assume the latest commit is your starting point.
+5. **Check again.** Verify unrelated work survived and rerun the task check. Handle external effects separately. Push only when authorized.
 
-1. **Commit before you give the agent a task.** Even if the task is small. The commit is your save point.
-2. **Let the agent do the work.** Watch what it does, but don't fight every detail.
-3. **Read the diff.** Use your editor's git pane or `git diff` to see exactly what changed. Don't trust the agent's summary of what it did; look at the actual changes. When many files changed, ask the agent for a file-by-file summary of what it changed and why, check that `git status` lists the same files, then spot-check the diff of the files that matter most.
-4. **Either commit or reset.**
-   - If it looks good: `git add .` then `git commit -m "describe what shipped"`. New save point.
-   - If it broke something or went off the rails: `git reset --hard HEAD` (plus `git clean -nd`, then `git clean -fd`, for new files and folders, as above) and try again with a clearer prompt.
-5. **Push when you've got something stable.** `git push`. Now it exists somewhere other than your laptop.
-
-That's the loop. It feels slow at first. Within a week it's invisible.
-
-A few refinements:
-
-- **For risky changes, use a branch.** More on this below.
-- **For experimental ideas, also use a branch.** You can always throw the branch away.
-- **For sessions that span multiple commits, push at the end.** No reason to push after every tiny commit unless you're collaborating.
-- **Don't commit broken code to `main` if other people are working on the repo.** Use a branch.
+A hard reset can erase others’ edits. Cleaning untracked files can permanently remove your only copy. Neither is a routine recovery step.
 
 ### What the agent can do for you, and what you keep
 
@@ -261,17 +237,17 @@ You don't have to type every git command yourself. Your agent can run the routin
 
 Some decisions stay with you, because they are how you stay in control:
 
-- **commit or reset** — you decide whether the agent's work becomes a save point;
+- **keep or repair** — you decide whether the agent's work becomes a save point;
 - **push** — you decide when work leaves your machine;
 - **anything with `--force`**, or anything that deletes history or untracked files — you run it, or explicitly approve it, after reading what it will do.
 
-Keep the manual skill even when the agent usually runs the commands. When something goes wrong, you need to be able to press the panic button yourself.
+Practise inspecting and reversing a single edit yourself before asking an agent to handle recovery.
 
 ## Branches: the safety valve for big changes
 
 ContextQB teaches [_Refactor With Duplicates, Not Overwrites_](contextqb://principles/refactor-with-duplicates) — duplicate the file before refactoring it, so the original is preserved. In git, you don't duplicate files. You duplicate _the whole project_, for free, with a branch.
 
-A branch is a parallel timeline. You make a branch, you mess around on it, the agent rewrites half the app, and your `main` branch is completely untouched the whole time. If the experiment works, you merge the branch back. If it doesn't, you delete the branch and forget it ever existed.
+A branch keeps your experiment’s commits separate from `main` until you merge. Uncommitted edits can follow you between branches. Commit the intended work and check for a clean `git status` before switching back.
 
 The minimum branching workflow:
 
@@ -279,7 +255,7 @@ The minimum branching workflow:
 git checkout -b experiment-name    # Create and switch to a new branch
 # ... make changes, commit, repeat ...
 git push -u origin experiment-name # Push the branch to GitHub (optional)
-git checkout main                  # Go back to the main timeline (your changes are safe)
+git checkout main                  # Return only after checking the working tree
 git merge experiment-name          # If you want to keep the work, merge it in
 git branch -d experiment-name      # Delete the branch when done
 ```
@@ -371,7 +347,7 @@ You have set up git correctly enough if:
 - [ ] You have a remote configured (`git remote -v` shows a GitHub URL).
 - [ ] Your repo has a `.gitignore` that excludes `.env` files at minimum.
 - [ ] You've made at least three commits and pushed at least once.
-- [ ] You know the panic button: `git reset --hard HEAD`, and `git clean -nd` to see the new files and folders it leaves behind.
+- [ ] You can undo a specific edit in a practice repository, preserve unrelated work and name an effect Git cannot reverse.
 
 If those are all true, you have everything you need. Everything else — branching strategies, pull requests, rebasing, hooks, CI — is a question for when you actually need it. Don't pre-learn.
 

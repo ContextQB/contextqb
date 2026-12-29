@@ -2,7 +2,7 @@
 id: run-a-multi-agent-workflow
 title: Run a Multi-Agent Workflow (Fleets, Subagents, and Background Sessions)
 summary: Agentic tools now make it easy to run a fleet — background agents, subagents, cloud sessions, scheduled routines. This playbook is the discipline for running several agents at once without lanes colliding, context drifting, or "the fleet shipped something nobody reviewed."
-version: 0.2.0
+version: 0.3.0
 problem: |
   One-agent-one-session was the 2024 mental model; the current tools (background agents, subagents, cloud sessions, scheduled routines) make it trivially easy to run five agents at once — and just as easy to produce five unverified, mutually contradictory changes. Fleet capability without fleet discipline produces parallel spaghetti.
 when_to_use: |
@@ -85,9 +85,14 @@ Before starting anything, write the lane map. One lane per concern, each with:
 - **A written brief** — the same seven-section discipline as a feature plan, scaled down. The brief is the lane's contract (see [`the-plan-is-the-contract`](contextqb://principles/the-plan-is-the-contract)).
 - **Named file/package ownership** — the surfaces this lane may touch, and by implication the ones it may not.
 - **Its own working directory**, if the lane writes files. Branches alone do not isolate parallel writers: two agents on different branches in the _same_ checkout still share the files on disk, and each will see — or overwrite — the other's uncommitted changes. Give each writing lane a separate working directory, such as a separate git worktree or clone (or a cloud agent's own environment), and let the integrator merge the branches. Read-only lanes, such as a review lane, can share.
+- **Shared services.** List databases, queues, test accounts and external destinations. Name a single owner for each final action, when permission ends, who can cancel pending work and how everyone will see the result.
 - **A done condition** that is checkable by someone who did not write the code.
 
 If two lanes need to edit the same file, they are one lane. Split by concern, not by convenience.
+
+**Try two agents and one repair ticket.** Give each a separate directory but connect both to the same fictional ticket and simulated notice queue. Only the first may update the job and send one test notice during this run. The second observes. Have the service record delivery and lose the reply. Interrupt the first agent. Its permission expires.
+
+Before anyone retries, compare the ticket, delivery history and pending jobs. Ask the operator to cancel any queued duplicate and verify its removal. Show one job updated, one notice delivered and no pending resend. Repeat without delivery evidence. Record the unknown and stop the send. Moving work to the second directory does not renew permission or prove the first send failed.
 
 ## Step 2 — Boot every lane on the same map
 
@@ -107,7 +112,7 @@ The integrator is the fleet's orchestrator — [`orchestration`](contextqb://pri
 
 ## Step 4 — Verify each lane in a fresh session
 
-The loop from [`feature-build-loop`](contextqb://playbooks/feature-build-loop) generalises directly: **the session that did the work never verifies the work.** Each lane's output gets a verification pass — walk the lane's brief against the actual diff — before integration.
+The loop from [`feature-build-loop`](contextqb://playbooks/feature-build-loop) generalises directly: **the builder runs checks and a separate reviewer decides whether the work earns VERIFIED.** Each lane's output gets a verification pass — walk the lane's brief against the actual diff — before integration.
 
 For background agents this is non-negotiable: a background lane you never review is not delegation, it's abdication. The [`least-privilege-for-agents`](contextqb://principles/least-privilege-for-agents) posture applies at fleet scale: background lanes get read-mostly scopes and produce PRs, not direct merges.
 

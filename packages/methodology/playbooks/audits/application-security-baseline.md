@@ -2,7 +2,7 @@
 id: application-security-baseline
 title: Application Security Baseline Audit
 summary: A full security audit tailored for a non-developer-built managed-services application. Discovers architecture, enumerates surfaces, audits each, and produces prioritised findings.
-version: 0.4.0
+version: 0.4.1
 audience:
   - novice-builder
   - founder
@@ -72,7 +72,7 @@ If you are preparing your first security review, begin with [Protecting Users an
 
 ## Before you run it: what you prepare
 
-The agent can read your code and configuration. It cannot see your providers' dashboards, your browser or your live site. Without help, many checks come back UNKNOWN. Before the run, collect these and attach them after the instruction:
+For this assignment, limit inspection to repository code, configuration and approved attachments. A connected browser, live site or dashboard is outside scope unless separately authorized. Mark missing evidence UNKNOWN. Collect only relevant redacted material:
 
 - **Settings exports or screenshots** from your hosting, authentication, database and storage dashboards (security, session, access-rule and network settings).
 - **The names of your environment variables** — names only, never their values.

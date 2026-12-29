@@ -12,7 +12,11 @@ problem_intro_paragraphs:
     AI agents can now help you make real software: websites, apps, tools,
     dashboards, automations, and internal systems. But the agent still needs
     direction.
-  - That is where ContextQB begins.
+  - >-
+    Once you have the tools below, save a checkpoint. Try one complete task. Ask the agent to make a local booking form accept
+    one to four places using invented data. Let it find the right files and
+    correct mistakes there. Keep real bookings and deployment out of bounds.
+    Ask it to show four accepted and five rejected. Then try both yourself.
   - >-
     We teach you how to work with AI coding agents in plain English: how to
     explain what you want, organize the information the agent needs, review what
@@ -116,6 +120,9 @@ reads_lede: >-
   If you are not sure where to start, read these in the order we would give to
   a capable friend learning the practice.
 reads_items:
+  - href: /principles/match-rigor-to-consequences
+    title: Match Rigor to Consequences
+    blurb: Decide what to delegate and which results need a second check.
   - href: /guides/what-an-application-is
     title: What an Application Is
     blurb: Files, runtimes, channels, and information flow in plain language.
@@ -134,19 +141,17 @@ reads_items:
   - href: /guides/choosing-your-ide-and-llm
     title: Choosing Your IDE and LLM
     blurb: >-
-      Pick the workshop and the collaborator. They are separate choices, and
-      that gives you more control.
+      Identify where your agent works, which model it uses and how you pay.
   - href: /guides/setting-up-git-and-github
     title: Setting Up Git and GitHub
-    blurb: The safety net that makes agentic coding survivable.
+    blurb: Protect existing work and practise undoing one change.
   - href: /guides/understanding-llms
     title: Understanding LLMs
-    blurb: Each model behaves differently. Learn how to notice the pattern.
+    blurb: Diagnose a stalled task before changing models.
   - href: /guides/understanding-the-context-window
     title: Understanding the Context Window
     blurb: >-
-      The single most important concept in agentic coding, and the reason
-      ContextQB exists.
+      Check which rule the agent actually used and when to start fresh.
   - href: /principles/separation-of-concerns
     title: "Principle: Separation of Concerns"
     blurb: The foundation everything else depends on.
@@ -155,7 +160,7 @@ reads_items:
     blurb: The most common failure mode in AI-generated apps.
   - href: /principles/documentation-as-architecture
     title: "Principle: Documentation as Architecture"
-    blurb: Why writing things down is load-bearing, not optional.
+    blurb: Record decisions the next contributor could miss.
   - href: /playbooks/new-project-foundation
     title: "Playbook: Prepare a new repo for AI-assisted development"
     blurb: The first practical thing to do once you have an idea and a repo.

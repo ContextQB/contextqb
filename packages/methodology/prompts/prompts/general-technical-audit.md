@@ -2,7 +2,7 @@
 id: general-technical-audit
 title: General Technical Audit Prompt
 summary: A comprehensive application audit covering architecture, data, scalability, reliability, infrastructure, security, code quality, and product alignment.
-version: 0.3.0
+version: 0.3.1
 audience:
   - founder
   - developer
@@ -16,7 +16,7 @@ variables:
   - PRODUCT_SUMMARY
   - OUTPUT_PATH
 expected_output: |
-  A long-form Markdown document with an executive summary, current-state assessment by domain (architecture, data, scalability, reliability, infrastructure, security, code quality, product-engineering alignment), findings, risks, recommendations, target state, and a now / next / later plan, saved at the given path; the reply gives the path, the executive summary and the top five findings.
+  A long-form Markdown document with an executive summary, current-state assessment by domain (architecture, data, scalability, reliability, infrastructure, security, code quality, product-engineering alignment), findings, risks, recommendations, target state, and a now / next / later plan, saved at the given path; the reply gives the path, the executive summary and up to five supported findings.
 quality_standard: |
   Each finding must be backed by specific file references or quoted code. Recommendations must be prioritised by impact and risk, not by ease.
 related:
@@ -36,7 +36,7 @@ tags:
 
 Use this when you want one broad document covering an application end to end — typically when you face a decision such as whether to invest, hire or refactor. When your question is only the shape of the code, the [architecture review](contextqb://playbooks/architecture-review) is narrower and faster.
 
-**How it works.** The agent writes the full report to a file and replies with only the path, the executive summary and the top five findings. You read that short reply first, then open the report for the detail.
+**How it works.** The agent writes the full report to a file and replies with only the path, the executive summary and up to five supported findings. You read that short reply first, then open the report for the detail.
 
 **Fill in the three values before you paste.** Replace each `{{…}}` placeholder, including the braces, with your own text:
 
@@ -90,12 +90,12 @@ Tone: Direct. Plain language. Define any technical term the first time you use i
 
 Do not write code in this document. Do not summarise at the end — end with the plan. Make and state any assumptions you need.
 
-Write the full document to the path above; do not change any other file. Then reply with only: the path, the executive summary, and the five most important findings, one line each with its severity. Do not paste the full document into the conversation.
+Write only the full document at the agreed path. In chat return the path, executive summary and up to five supported findings with severity. If none are supported, say so and state coverage limits.
 ```
 
 ## How to read the output
 
-- Start with the agent's short reply: the executive summary and top five findings tell you where to look. Then open the saved report and read the findings section in detail — the summary is for sharing; the findings are for thinking.
+- Start with the agent's short reply: the executive summary and supported findings tell you where to look. Then open the saved report and read the findings section in detail — the summary is for sharing; the findings are for thinking.
 - Verify each finding by opening the cited file. If you cannot find the evidence, treat the finding as suspect.
 - Feed the recommendations into [`refactor-planning`](contextqb://playbooks/refactor-planning) before approving any code change.
 - Before acting on the top findings, give them to a second, independent session — one that did not write the audit and did not build the code — with the audit and the cited files, and ask it to challenge each finding: confirm, weaken or refute it with evidence. A different model can add variety; it does not by itself make the challenge independent.

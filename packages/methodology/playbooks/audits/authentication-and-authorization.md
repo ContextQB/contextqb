@@ -2,7 +2,7 @@
 id: authentication-and-authorization
 title: Authentication & Authorization Audit
 summary: A focused security audit of identity and access — verify login hardening, account recovery, session security against your declared policy, authorization checks, and access control enforcement.
-version: 0.4.1
+version: 0.4.2
 audience:
   - novice-builder
   - founder
@@ -61,7 +61,7 @@ For the concepts and a controlled two-account example, read [Authentication vs. 
 ## Before you run it: what you prepare
 
 - **Write down the policy being checked.** Several checks ask whether sign-in, lockout, account recovery and sessions behave as _you decided_ they should. There is no single correct lockout threshold or session length; the right values depend on what the app protects and how people use it. Attach your written authentication policy — Step 8 of [Harden Your Authentication](contextqb://playbooks/harden-your-authentication) has a short template. The numbers in that playbook are illustrative starting points, not requirements. Also describe how a locked-out owner gets back in — your documented recovery flow. If you have not decided a value yet, say so: the agent will report it as "policy not set", an open decision for you, rather than passing or failing it. Your policy sets the values; it does not switch off security requirements that apply anyway, such as a recovery request never unlocking an account by itself.
-- **Give the agent what it cannot see.** Export or screenshot your auth provider's security, session, password and MFA settings; the agent cannot read the dashboard. Never paste secret keys or session tokens.
+- **Choose evidence for provider settings.** Supply only the relevant redacted security, session, password and MFA settings or explicitly authorize a scoped observation. Identify the account by a safe label and date each observation. Never paste secrets or session tokens.
 - **Check cookies yourself, or accept UNKNOWN.** The cookie-flag checks need someone to look at the sign-in cookie in a browser's developer tools on the test target. Do that and attach what you saw, or the agent will mark those checks UNKNOWN.
 - **Choose the test target and name it in your message.** Some checks send many requests, try passwords and change IDs in requests. Those run only against a local copy or a staging deployment with test accounts. Against production, the agent only reads code and configuration and makes ordinary single requests — never bursts, password guessing or ID tampering without separate authority from the system's owner. If you name no target, the agent writes the tests instead of running them.
 - **Use an independent reviewer.** A session that did not build the auth code, given the code and the settings. A different model can add variety; it does not by itself make the audit independent.
@@ -93,7 +93,7 @@ My policy decides values and design choices; it does not make every choice adequ
 
 ### Evidence you may use
 
-Work only from the code and configuration in this repository and the evidence I attach to this message (my authentication policy, settings exports or screenshots, any browser checks I made, and the test target I named). You have no access to provider dashboards, accounts, browsers, monitoring tools or live systems unless I have given it to you explicitly in this session; do not try to obtain it. When a check depends on evidence you do not have, mark it UNKNOWN, say exactly what evidence would settle it and who can get it (usually me, from a dashboard or a browser), and move on. Never mark a check as passing without evidence. Do not send requests to any live system except as this instruction expressly allows. Where a table below already has example rows, they show the format only; they are not findings about this application. Replace them with what you find.
+Work only from the code and configuration in this repository and the evidence I attach to this message (my authentication policy, settings exports or screenshots, any browser checks I made, and the test target I named). You have no access to provider dashboards, accounts, browsers, monitoring tools or live systems unless I have given it to you explicitly in this session; do not try to obtain it. When a check depends on evidence you do not have, mark it UNKNOWN, say exactly what evidence would settle it and who can get it (usually me, from a dashboard or a browser), and move on. Never mark a check as passing without evidence. Do not send requests to any live system except as this instruction expressly allows. Where a table below already has example rows, they show the format only; they are not findings about this application. Replace them with what you find. Record the account label and observation date for each redacted setting. Do not infer current settings from old evidence.
 
 ### Phase 1 — Authentication Surface Discovery
 

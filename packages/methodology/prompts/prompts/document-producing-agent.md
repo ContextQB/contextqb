@@ -2,7 +2,7 @@
 id: document-producing-agent
 title: Document-Producing Agent Instruction Template
 summary: A reusable template that turns any analytical request into a structured document rather than a conversational reply.
-version: 0.2.1
+version: 0.2.2
 audience:
   - novice-builder
   - founder
@@ -70,7 +70,7 @@ Save the document to: {{OUTPUT_PATH}}
 
 Produce the full document and write it to that path. Then report the path and a two-line description; do not paste the document into the conversation. This instruction authorizes writing that one document only; do not change other files.
 
-Where information is missing, make reasonable assumptions and list them in an "Assumptions" section. Ask me a question only if an assumption would change the document's conclusions; if you ask, wait for my answer before writing. Do not summarise the document at the end.
+Use labeled assumptions only for reversible drafting choices such as section order. Mark missing measurements, approvals and results of checks UNKNOWN. Never imply an unobserved check ran. Name what would settle each gap and draft the unaffected sections now. Ask only about the blocked decision. Do not repeat the document in your reply.
 ```
 
 ## Worked example — code review document (fictional project)
@@ -107,7 +107,7 @@ Save the document to: docs/reviews/auth-module-review.md
 
 Produce the full document and write it to that path. Then report the path and a two-line description; do not paste the document into the conversation. This instruction authorizes writing that one document only; do not change other files.
 
-Where information is missing, make reasonable assumptions and list them in an "Assumptions" section. Ask me a question only if an assumption would change the document's conclusions; if you ask, wait for my answer before writing. Do not summarise the document at the end.
+Use labeled assumptions only for reversible drafting choices such as section order. Mark missing measurements, approvals and results of checks UNKNOWN. Never imply an unobserved check ran. Name what would settle each gap and draft the unaffected sections now. Ask only about the blocked decision. Do not repeat the document in your reply.
 ```
 
 ## Why this template works

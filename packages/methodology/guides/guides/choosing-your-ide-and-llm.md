@@ -1,8 +1,8 @@
 ---
 id: choosing-your-ide-and-llm
 title: Choosing Your IDE and LLM
-summary: Your IDE is the workshop. The LLM is the collaborator. This guide helps you pick both, wire them together, and understand what each costs — without getting locked into a choice you'll regret.
-version: 0.4.2
+summary: "Choose an editor, identify where the agent works and compare model results and bills on a task you can check."
+version: 0.5.0
 audience:
   - novice-builder
   - founder
@@ -10,7 +10,7 @@ audience:
 journey_stage: 0
 journey_rank: 50
 intro: |
-  Agentic coding requires two kinds of software, which may or may not come from the same company: an IDE or agentic tool (where you and the agent work together) and an LLM (the model that actually does the reasoning). They're often bundled in marketing, but they're separable layers — and getting comfortable with that separation is the difference between feeling locked in and feeling in control.
+  A single subscription can bundle an editor, a place to run commands and model access. Find out what each part does.
 tags:
   - ide
   - llm
@@ -40,7 +40,7 @@ next_steps:
 
 # Choosing Your IDE and LLM
 
-**Plain language:** You need two things to start coding with AI. The first is an IDE — basically a fancy text editor where you and the agent can both see and change files — or an agentic tool that plays the same role from a terminal or desktop app. The second is an LLM — the model that does the actual reasoning when the agent works. They're separate layers, and learning that they're separate is the most important lesson in this guide. Once you know that, every other choice gets simpler.
+An IDE is the workspace where you edit and review a project. The agent may run commands on your computer or in a separate cloud checkout. A model generates its responses. The plan determines what you pay for.
 
 ## You're in the right place
 
@@ -48,14 +48,14 @@ If you've never picked an IDE before, or if the difference between the name of a
 
 By the end of this guide you'll know what you're choosing, why, and how to change your mind later without losing work. That's all you need.
 
-## Your IDE is your workshop. Your LLM is your collaborator.
+## Four questions about your setup
 
-The mental model that makes everything else easy:
+- **Editor.** Where can you inspect the changes and compare them with the starting files?
+- **Execution environment.** Which machine, checkout and revision run the tests? A cloud copy may lack your latest edits, tools or test data.
+- **Model.** Which model handled this task, and which tools could the agent use?
+- **Billing.** Does the subscription include these runs, draw down credits or bill a separate account?
 
-- The **IDE** is the room. It's where the files live in front of you, where the agent's changes appear, where the terminal opens, where you commit code, where you browse the codebase. It's a piece of software that runs on your computer.
-- The **LLM** is the brain. It's a service that usually lives on a model provider's servers. When the agent in your IDE "thinks," it's sending a request to that service and getting back text. (You can also run smaller models on your own machine — Pattern C below.)
-
-The IDE talks to the LLM over the internet. Many tools let you swap one without swapping the other: the same tool with a different model, or the same model in a different tool. The skill is recognising which layer you're configuring at any given moment.
+If a fix works in the cloud but fails on your laptop, compare the versions and the command output first.
 
 ## The kinds of tools
 
@@ -75,7 +75,7 @@ A few criteria worth applying when you choose:
 
 1. **MCP support.** The Model Context Protocol is how agents pull in external context — like the ContextQB methodology. Most agentic tools support it now; the [MCP client configuration reference](contextqb://references/setup#mcp-clients) shows the setup for the clients ContextQB has checked.
 2. **Agent mode quality.** "Chat with the editor" is table stakes. The differentiator is the agent mode — can the AI loop on a task, run shell commands, edit multiple files, and report back? Try it on a small real task rather than trusting a feature list.
-3. **Model picker and effort settings.** Are you locked into one model, or can you swap a careful model for hard reasoning and a fast one for routine edits? Many tools also have a reasoning-effort setting — often the first thing to change before switching models.
+3. **Model selection.** Can you compare one model or effort setting on the same task?
 4. **Plan gating.** Some models, effort levels and agent features are only available on higher plans. Check what the plan you're considering actually includes before you pay.
 5. **Bring-your-own-key.** Can you plug in your own API key to bypass the tool's subscription? Useful if you already have credits with a provider, or if you want to run a local model.
 6. **Privacy posture.** Does the tool send your code to its servers? Does the provider train on what you send? Defaults differ by provider and plan — see [whether providers train on what you send](contextqb://references/setup#provider-data-use) and read the privacy page before you start. (Even with privacy settings on, don't paste secrets. See [Setting Up Git and GitHub](contextqb://guides/setting-up-git-and-github) for why.)
@@ -86,12 +86,12 @@ A few criteria worth applying when you choose:
 The deeper version of this section is in [Understanding LLMs](contextqb://guides/understanding-llms). The short version:
 
 - A handful of providers make the leading closed **model families**. You reach them through a provider's own app or API, or through your coding tool's plan.
-- Each family has **tiers**: a careful, expensive model for hard reasoning; a workhorse for most tasks; and a fast, cheap model for routine work.
+- Families can offer several models with different limits and prices. Check the options available on your plan.
 - **Open-weight** models are published for anyone to download and run, on your own machine or a host you choose. They are free to run apart from hardware and electricity, and the ones that fit on a laptop are usually behind the frontier closed models for coding.
 
 Current families, tiers and context limits, with the date they were checked, are in the [model families reference](contextqb://references/models#families) and the [open-weight models reference](contextqb://references/models#open-weight).
 
-You don't need to understand every model. Start with the default your tool offers, do real work with it for a couple of weeks, and you'll develop intuition about when to reach for something else. Most builders end up using two or three models regularly.
+Start with the available default on one checkable task. If it stalls, check the goal, evidence and environment before trying a different model.
 
 ## How to wire them together
 
@@ -134,7 +134,7 @@ ContextQB does not recommend a particular product. A first setup that works with
 1. **One agentic tool** with an agent mode, MCP support and a model picker, chosen from the [agentic coding tools reference](contextqb://references/tools#agentic-ides) using the criteria above.
 2. **Its bundled plan (Pattern A)** for the first month, with its default model. You'll develop a feel for whether you need more control.
 3. **The [ContextQB MCP](https://contextqb.com/mcp)** — five minutes — so your agent has the methodology corpus from session one.
-4. **Git set up first**, so every agent change can be undone. See [Setting Up Git and GitHub](contextqb://guides/setting-up-git-and-github).
+4. **[Set up Git](contextqb://guides/setting-up-git-and-github)** and protect existing changes. A source checkpoint cannot undo a sent notice or recover untracked work.
 
 ## What it costs
 
@@ -148,14 +148,9 @@ For a practice exercise with invented prices rather than vendor prices, use the 
 
 ### How agent sessions spend money
 
-An agent costs more than a chat because it works in loops. Every step sends the conversation so far, plus every file the agent has read, back to the model. A long session, a large file or the same files re-read several times multiply the tokens — see [The cost shape](contextqb://guides/understanding-the-context-window) in the context-window guide. On a bundled plan the same mechanics show up as hitting your usage limit sooner.
+A single request can involve multiple model calls and tool runs. Each call may include different excerpts or summaries. Some repeated input may qualify for cached pricing.
 
-Habits that keep spending predictable:
-
-- **Set a monthly spending limit** in the provider's console before you start any pay-per-token plan, and confirm what kind it is. A _hard limit_ makes requests fail once you reach it; an _alert_ only notifies you, and the agent keeps spending. Providers and plans differ ([where each console's limits are](contextqb://references/setup#provider-console)). If only alerts are available, set one well below your real limit, stop and check usage the day it arrives, and keep sessions short until you know your usage. Choose an amount you could lose without regret. (ContextQB's rough starting estimate for a solo learner is about $50 a month — an estimate, not a price.)
-- **Give the agent scoped tasks.** "Fix the date format on the signup page" costs less than "improve the app", and is easier to check.
-- **Start a fresh session for a new task** instead of continuing a long one.
-- **Look at the usage page after your first few sessions.** If a task read the whole repo three times and edited eight files, it cost noticeably more than a one-file question. That's fine — but be aware.
+Pick one accepted change. Record usage before and after, including retries, failed runs, remote compute and any separate model bill. If two $1 attempts fail and a $2 attempt succeeds, the accepted result cost $4. If none succeeds, report the spend and zero accepted results. Check whether your account offers an enforceable cap or only an alert.
 
 ## You can change your mind later
 
@@ -166,10 +161,10 @@ Resist the urge to research every option to perfection before starting. Pick som
 ## Common pitfalls
 
 - **Pasting secrets into chat.** Your `.env` file is _not_ documentation, and an API key belongs in the tool's settings, not in the conversation. See the [git setup guide](contextqb://guides/setting-up-git-and-github) for what to do instead.
-- **Letting agent mode loose on an uncommitted repo.** Always commit before running a big agent task. Always. See [Setting Up Git and GitHub](contextqb://guides/setting-up-git-and-github) for the rhythm.
+- **Assuming Git protects everything.** Check the working tree and preserve existing work before delegating.
 - **Ignoring billing alerts, or mistaking an alert for a cap.** Pay-per-token plans can rack up faster than you'd expect if an agent goes into a loop. An alert does not stop spending; set a hard limit where your provider offers one, and act on alerts where it doesn't.
-- **Choosing based on benchmarks instead of feel.** Public LLM benchmarks measure things that aren't your work. The model that "wins" on a benchmark may feel worse for your actual codebase. Use the model for a week before deciding.
-- **Conflating the IDE and the LLM.** "This tool is bad at refactoring" usually means "the model the tool was using was bad at refactoring" — or its effort setting was low. Raise the effort or switch the model first.
+- **Choosing on reputation alone.** Compare actual output, elapsed time and cost on the same task.
+- **Blaming the model first.** Verify the version, available tools and last result before changing one setting.
 
 ## What "good enough" looks like at this stage
 
@@ -186,8 +181,8 @@ That's enough. The deeper questions — when to use which model, how to optimise
 
 ## See also
 
-- [Guide: Understanding LLMs](contextqb://guides/understanding-llms) — model tiers, working styles and how pricing works.
-- [Guide: Understanding the Context Window](contextqb://guides/understanding-the-context-window) — why long sessions cost more and drift.
+- [Guide: Understanding LLMs](contextqb://guides/understanding-llms) — how to compare results and costs on a task you know.
+- [Guide: Understanding the Context Window](contextqb://guides/understanding-the-context-window) — how to check which information the agent used and when to start fresh.
 - [Guide: The Mental Model of Your App](contextqb://guides/the-mental-model-of-your-app) — what you think about before you open the IDE.
 - [Guide: Setting Up Git and GitHub](contextqb://guides/setting-up-git-and-github) — the safety net that makes agentic coding survivable.
 - [Playbook: Set Up AGENTS.md for Your Project](contextqb://playbooks/set-up-agents-md) — operating instructions for whatever agent you choose.

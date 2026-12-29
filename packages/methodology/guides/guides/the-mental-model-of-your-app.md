@@ -2,7 +2,7 @@
 id: the-mental-model-of-your-app
 title: The Mental Model of Your App
 summary: Before you write a line of code or prompt a single agent, you have to know — in plain words — what your app is actually for. This guide works through one small invented example, a repair shop's job list, from first idea to a first feature, then helps you do the same with yours.
-version: 0.6.0
+version: 0.6.1
 audience:
   - novice-builder
   - founder
@@ -131,7 +131,7 @@ Builders who insist on a complete blueprint before starting almost never start. 
 
 If you're new to building applications, ContextQB is built for exactly the moment you're in. Two reasons:
 
-**It makes your mental model durable.** Agent memory is partial and belongs to the tool: some tools keep notes between sessions ([what agents keep](contextqb://references/setup#agent-memory)), but you can't see or rely on what each new session actually knows. Without a system, you spend half your time re-explaining your app to the agent. ContextQB's whole point is that the things you've decided — your entities, your architecture, your conventions, your security posture — get written down once and live in places agents and humans can both read. Your mental model stops being a thing in your head and starts being a thing in your repo.
+**It makes your mental model durable.** Some tools let you inspect [saved notes](contextqb://references/setup#agent-memory). A note about a repair ticket can help you resume work. Check it against the current decision and keep the approved rule, its owner and its reason in a record the next person or tool can open.
 
 **It gives you the right shape to start.** When you don't know where to start, "open an editor and write code" is not actionable. "Write an `AGENTS.md`, declare your boot manifest in `context.qb.yaml`, list your entities, run the `feature-planning` playbook" _is_ actionable. ContextQB provides the scaffolding so you can focus on the only part nobody can do for you — the mental model itself.
 
@@ -143,8 +143,8 @@ You don't need to know how to code to start. You do need to do these things, in 
 2. **Have an agent restate your brief back to you.** Ask: "Restate this idea as a clear app concept with: who it's for, what problem it solves, what the core experience should feel like, what the must-have features are for V1." If the agent misunderstands your intent here, it will build the wrong thing later. Read the restatement against what you meant, not for how polished it sounds. A fluent restatement can still be wrong. For example, someone else writes "a reading tracker for my book club", and the agent restates it as "a social reading platform where users discover books and follow friends". It sounds good, but it quietly turned a trusted group into the public and added features nobody asked for. Correct it in plain words and ask for the restatement again.
 3. **List your entities.** What buckets of information does the app need? Don't worry about how they're stored. Just name them. The repair shop's list is short: "Repair jobs: a ticket number, an item description and a stage." The owner is tempted to add "Customers" and "Parts," but nothing in the first promise needs them. Customer contact details stay on the paper slip for now. Both go on the later-ideas list. That list is the first draft of your schema.
 4. **Open a repo.** Even an empty folder counts. Initialise it with `git`. This is where your mental model becomes a durable artefact.
-5. **Set up the project foundation.** Use the [`new-project-foundation`](contextqb://playbooks/new-project-foundation) playbook to give the repo the boundaries, naming, and orchestration story it needs before the first feature ships. Use the [`set-up-agents-md`](contextqb://playbooks/set-up-agents-md) playbook to author the single most leverage-positive file in an agentic codebase.
-6. **Write a `context.qb.yaml`.** This is the boot manifest agents read first. The [`write-a-context-qb`](contextqb://playbooks/write-a-context-qb) playbook walks you through it. It captures the mental model in machine-readable form.
+5. **Set up the project foundation.** Use the [`new-project-foundation`](contextqb://playbooks/new-project-foundation) playbook to give the repo the boundaries, naming, and orchestration story it needs before the first feature ships. Use the [`set-up-agents-md`](contextqb://playbooks/set-up-agents-md) playbook to author instructions for this project.
+6. **Add a map when navigation becomes difficult.** Point the agent to `context.qb.yaml` in your project instructions. The [`write-a-context-qb`](contextqb://playbooks/write-a-context-qb) playbook walks you through it. It captures the mental model in machine-readable form.
 7. **Plan the first feature, don't code it yet.** Use the [`feature-planning`](contextqb://playbooks/feature-planning) playbook to produce a feature brief, surface map, state plan, and risk list before any code is written. Now you let the agent build.
 
 You don't have to write steps 4–6 yourself. Ask the agent to draft the repository setup, `AGENTS.md` and `context.qb.yaml`; your job is to check each draft against your five answers above and correct what doesn't match.
@@ -201,9 +201,9 @@ You are doing the right kind of thinking. Keep going.
 - [Guide: Building for Yourself vs. Building for Others](contextqb://guides/building-for-yourself-vs-others) - decide who the first real user is before the plan hardens.
 - [Guide: Directing Your First Feature](contextqb://guides/directing-your-first-feature) — turn one small promise into a first-feature brief, and judge the result.
 - [Playbook: Prepare a New Repo for AI-Assisted Development](contextqb://playbooks/new-project-foundation) — the practical sequence after this guide.
-- [Playbook: Set Up AGENTS.md for Your Project](contextqb://playbooks/set-up-agents-md) — author the single most leverage-positive file.
+- [Playbook: Set Up AGENTS.md for Your Project](contextqb://playbooks/set-up-agents-md) — author the project’s operating instructions.
 - [Playbook: Write a context.qb for Your Repository](contextqb://playbooks/write-a-context-qb) — encode the mental model machine-readably.
 - [Playbook: Plan a Feature Before Letting the Agent Code](contextqb://playbooks/feature-planning) — when you're ready to start building.
-- [Principle: The Context Quarterback — Every Repo Has a Boot Manifest](contextqb://principles/context-quarterback-the-onboarding-map) — why the mental model has to live in the repo.
+- [Principle: The Context Quarterback — When a Project Needs a Map](contextqb://principles/context-quarterback-the-onboarding-map) — why the mental model has to live in the repo.
 - [Principle: Documentation as Architecture](contextqb://principles/documentation-as-architecture) — why writing it down is the architecture, not a byproduct.
 - [Principle: Product-to-Engineering Alignment](contextqb://principles/product-engineering-alignment) — why the words in your mental model become the vocabulary of your code.

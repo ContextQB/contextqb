@@ -157,7 +157,7 @@ Even anonymous data can reveal too much when a group is small. We use k-anonymit
 - **Maximum 2 dimensions:** Queries can filter by at most 2 attributes simultaneously
 - **Bucketed counts:** Instead of exact numbers, we report "30+", "100+", or "1000+"
 
-These guards mean that even if your project is in an unusual combination (for example, "Rust projects deploying to Railway"), your project's data cannot be singled out.
+These safeguards reduce the risk of singling out a project. An unusual combination of characteristics may still be recognizable to someone with other information. These reporting limits apply to community insights. Website tracking and cooperative participation have separate controls.
 
 **For early adopters:** until the cooperative reaches 30 distinct projects for a given topic, queries on `/insights` and through the `community_*` MCP tools will return "Insufficient data". This is the privacy guard working — not a bug. CLI events without a `project_id` are still accepted and stored, but they do not contribute to cooperative aggregates.
 

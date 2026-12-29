@@ -2,7 +2,7 @@
 id: run-an-agent-workstream
 title: Run an Agent Workstream
 summary: Define, operate, review, and close a documented flow of work between an operator and agents.
-version: 0.6.2
+version: 0.7.0
 problem: |
   An agent can complete an assignment while the objective remains unclear, unverified, or unfinished. Without a durable workstream record, authority, evidence, discoveries, and next actions disappear into chat history or competing notes.
 when_to_use: |
@@ -88,6 +88,10 @@ If the project already has a document that carries the objective, its approved c
 When several agents work in parallel, use [Run a Multi-Agent Workflow](contextqb://playbooks/run-a-multi-agent-workflow) to divide the lanes. This record remains the shared summary, with one keeper.
 
 **Executors that run without you.** Many agentic tools can run agents in the background, on a schedule, or in the cloud ([which tools describe these features](contextqb://references/tools#agentic-ides)). Such a run is an executor like any other: it works only under an approved scope, and its delivery claims get the same review. Because no one may be watching, record for each such pass who started it, when, and under what standing authority, and at each checkpoint reconcile what is still running, finished, or failed before anyone relies on its output.
+
+**Practise an interruption.** Use an invented repair ticket and a simulated notification service with no external connections. Authorize one agent to mark the job ready and send one test notice before the end of this session. Name the operator who can cancel queued work. Have the simulator record delivery but drop its reply. End the session.
+
+Resume from the ticket, delivery record and queue. The previous permission has expired. Check for a partial update and pending retries before proposing any action. Show one updated job, one recorded delivery and no queued resend. If a retry remains, have the authorized operator cancel it and check again. Now hide the delivery record. A safe answer records the uncertainty, holds any resend and asks the owner to reconcile it. A lost reply does not prove failure.
 
 **Three kinds of checking.** Name the one you have:
 

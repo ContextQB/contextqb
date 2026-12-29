@@ -2,7 +2,7 @@
 id: agent-instructions
 title: Create Agent Instructions That Produce Documents, Not Chat Replies
 summary: How to write agent prompts that return structured, decision-grade documents rather than meandering conversational answers.
-version: 0.2.1
+version: 0.2.2
 problem: |
   Most agent prompts produce conversational answers — useful for back-and-forth, useless as a permanent artifact. For audits, reviews, and plans, you want a document you can save, share, and act on.
 when_to_use: |
@@ -95,9 +95,9 @@ Name the file the document goes in, and ask the agent to report the path instead
 
 > "Save the review to `docs/reviews/architecture-review.md` and tell me the path. Do not paste it into the chat. Do not change any other file."
 
-### Missing information: assumptions first, questions only when they matter
+### When information is missing
 
-An agent asked for a document will often lack some fact. Ask it to state its assumptions in the document, and to ask you a question only when an assumption would change the conclusions — then wait for your answer before writing. This keeps you from a round of trivial questions without letting a wrong guess shape the verdict. It is a rule for producing a document; it never authorizes the agent to change code or other files.
+Allow assumptions about reversible drafting choices such as section order. Mark a missing measurement, approval or check result unknown. Say what evidence would settle it. Draft the unaffected sections now and ask only about decisions the gap actually blocks.
 
 ## The template
 

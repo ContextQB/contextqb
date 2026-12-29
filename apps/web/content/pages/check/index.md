@@ -44,12 +44,11 @@ problem_paragraphs:
     of a runtime surprise.
 
 demo_eyebrow: In your terminal
-demo_heading: Three seconds to know whether your map is honest.
-demo_ok_label: When everything matches
+demo_heading: What did the check compare?
+demo_ok_label: When the inspected fields match
 demo_drift_label: When something drifted
 demo_postscript: >-
-  Every finding points at a specific line, names the exact key, and explains
-  what to fix. No grep. No guesswork.
+  A clean result covers only the fields checked by the adapters that ran. A route can match its deployment configuration while the wrong version is live or access rules fail. Check the deployed version and permissions separately.
 
 watches_eyebrow: What it watches
 watches_heading: Three things, three sources of truth.
@@ -115,9 +114,8 @@ fits_heading: Where the check belongs.
 fits_cards:
   - title: On your laptop
     body: >-
-      Run `contextqb check` before every commit. It takes under three seconds.
-      If your map is honest, you commit. If it's not, you know exactly what
-      to fix.
+      Run `contextqb check` before committing map changes. If the checked fields
+      match, continue with your other checks. Investigate any disagreement.
   - title: In your CI
     body: >-
       The detector exits non-zero on drift, so adding it to your pipeline is

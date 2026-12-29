@@ -2,7 +2,7 @@
 id: security-critical-code-review
 title: Security-Critical Code Review
 summary: A code review prompt specifically for security-sensitive changes — authentication, authorization, secrets handling, input validation, and data access.
-version: 0.3.2
+version: 0.4.0
 audience:
   - novice-builder
   - founder
@@ -17,9 +17,9 @@ variables:
   - SCOPE_PATH
   - CHANGE_DESCRIPTION
 expected_output: |
-  A structured security review of the code changes with pass/fail verdicts on critical checks, specific vulnerabilities identified, and a recommendation on whether to accept (merge) the change.
+  A structured security review of the code changes with PASS, FAIL, UNKNOWN or N/A verdicts on critical checks, specific vulnerabilities identified, and a recommendation on whether to accept (merge) the change.
 quality_standard: |
-  Every finding must reference specific lines of code. Generic advice is not acceptable. The review must produce a clear approve/request-changes/block recommendation with justification.
+  Cite evidence for each conclusion. Identify missing evidence and block approval if it could change the decision. Explain the recommendation.
 related:
   - ai-integration-security
   - ai-output-is-untrusted-code
@@ -64,7 +64,7 @@ Where you are permitted to run commands, run the project's tests and its depende
 
 ## Checklist review
 
-For each applicable category, mark PASS, FAIL, or N/A:
+For every check, report PASS or FAIL with evidence, N/A with a reason it does not apply, or UNKNOWN when applicable evidence is unavailable. For UNKNOWN name the missing evidence, who can supply it and whether it could change the decision. Never count an unknown as a pass.
 
 ### Authentication (if login/session code is touched)
 - [ ] **Brute-force protection** — Are failed attempts rate-limited?
@@ -117,7 +117,7 @@ Look for these specific issues:
 10. **Race conditions** — Time-of-check vs time-of-use vulnerabilities
 
 For each vulnerability found:
-- **Line reference** — Specific file and line
+- **Evidence** — Cite file and line where available, otherwise identify the setting or observed result
 - **Issue** — What's wrong
 - **Exploitation** — How it could be abused
 - **Fix** — Specific remediation
@@ -129,9 +129,10 @@ Based on your review, provide:
 **Verdict:** APPROVE / REQUEST CHANGES / BLOCK
 
 **Justification:**
-- If APPROVE: Summarise why the code is secure
+- BLOCK for a critical failure (one that could expose protected data or permit unauthorized action, for example) or any UNKNOWN that could change the decision. State what would clear the hold.
+- If APPROVE: State which checks passed for which revision, what was outside scope and why any remaining uncertainty cannot change this verdict.
 - If REQUEST CHANGES: List required changes before approval
-- If BLOCK: Explain the critical issue that prevents merge
+- No verdict authorizes deployment.
 
 **Confidence:** High / Medium / Low (and why)
 ```
@@ -152,8 +153,8 @@ This includes agent-generated code that touches any of the above.
 
 In the prompt, "merge" means accepting the change. If you don't use PRs, read each verdict as applying to keeping, deploying or building on the commit.
 
-1. **BLOCK** — Do not merge. Without PRs, don't deploy the change or build further work on it; fix the critical issue first, or undo the change.
-2. **REQUEST CHANGES** — Address the listed issues, then re-review. If you decide to accept it now and fix later, record each requested change as an item in your outstanding-items register (see [Run an Agent Workstream](contextqb://playbooks/run-an-agent-workstream), Step 5) with an owner, so it is not lost.
+1. **BLOCK** — Hold acceptance and deployment until the critical failure is fixed or the missing evidence settles the decision. Review again.
+2. **REQUEST CHANGES** — Address required changes and repeat the review before acceptance. Track optional improvements with an owner in your [workstream](contextqb://playbooks/run-an-agent-workstream).
 3. **APPROVE** — This security review found no blocking issue within its scope, so security is no longer a reason to hold the change back. It does not certify the whole change or release as safe, and it does not authorize deployment by itself. Whether to merge (or, without PRs, keep and deploy the commit) remains the owner's decision, after your project's other applicable checks, such as tests and functional review.
 
 If confidence is "Low," consider requesting a second review or doing manual testing.
@@ -169,6 +170,8 @@ If confidence is "Low," consider requesting a second review or doing manual test
 - [ ] **Check is on the right object** — FAIL: Line 18 checks if user is logged in, but doesn't verify they own this order
 - [x] **Check cannot be bypassed** — PASS: Middleware applies to all routes
 - [x] **Failure is handled** — PASS: Returns 403
+
+- [ ] **Production route protection** — UNKNOWN. Ask the operator for the deployed route policy before clearing this hold.
 
 ### Input handling
 
@@ -188,13 +191,15 @@ If confidence is "Low," consider requesting a second review or doing manual test
 
 ## Merge Decision
 
-**Verdict:** REQUEST CHANGES
+**Verdict:** BLOCK
 
 **Justification:** The IDOR vulnerability allows any logged-in user to view any other user's orders. This is a high-severity authorization bypass.
 
 **Required changes:**
 
 1. Add ownership verification at line 18
+
+2. Obtain the deployed route policy and check the denied case before clearing UNKNOWN.
 
 **Confidence:** High — the vulnerability is clear and the fix is straightforward.
 ```

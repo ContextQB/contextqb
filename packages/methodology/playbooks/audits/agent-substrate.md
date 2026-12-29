@@ -1,8 +1,8 @@
 ---
 id: agent-substrate
 title: Agent Substrate Audit
-summary: A retrospective audit that scores an existing repository's language stack on agent-friendliness — are verifiers in place to catch the agent's mistakes before they ship?
-version: 0.2.0
+summary: "Grade the coverage of automated checks. Show which checks ran and what still needs a behavior test."
+version: 0.3.0
 audience:
   - novice-builder
   - founder
@@ -11,7 +11,7 @@ audience:
 journey_stage: 2
 journey_rank: 0
 objective: |
-  Assess whether the repository's language choices and verifier configuration provide sufficient mechanical verification for sustainable AI-assisted development.
+  Assess which mistakes the configured tools can detect and where enforcement is demonstrated.
 scope: |
   All surfaces in the repository: frontend, backend, jobs, scripts, infrastructure-as-code. Focus on language selection, type coverage, schema validation at boundaries, linter strictness, and CI enforcement.
 required_sections:
@@ -22,11 +22,10 @@ required_sections:
   - Blocking findings
   - Non-blocking suggestions
 evaluation_criteria:
-  - Every surface uses a language with compile-time or static type checking, or has an explicit documented exception.
-  - Type coverage is above 90% (no widespread `any`, `unknown`, or untyped code), measured with the language's coverage tool where one exists, or estimated qualitatively and labelled as an estimate.
-  - Every I/O boundary (API call, database query, file read, user input) has schema validation.
-  - CI gates on type check and lint failures; builds do not pass with errors.
-  - A canonical formatter is enforced; formatting is not a manual review concern.
+  - Identify applicable checks and equivalent safeguards for each surface.
+  - Distinguish configured checks from evidence of enforcement.
+  - Report gaps at input boundaries and risks that require separate behavior tests.
+
 deliverables:
   - A single Markdown document with all required sections.
   - A verifier coverage matrix showing each surface and its verifier status.
@@ -53,13 +52,15 @@ This audit evaluates whether an existing repository provides the mechanical veri
 
 ## Use this as an agent instruction
 
-> You are auditing this repository's language stack for agent-friendliness. Your goal is to determine whether the agent's output can be mechanically verified before it ships, or whether human review is required to catch errors.
+> Audit the repository's checks. Grade coverage separately from behavior. An A tells you which checks are enforced. Report evidence of promised behavior separately. For example, a booking for five is a valid integer but breaks a limit of four. Report whether a test actually rejects five and accepts four.
 >
-> Read the repository structure, the type-checker, linter and formatter configuration files for each language in the repository (find them; they differ by language and tool version), the CI workflows, and sample source files. Then produce a Markdown document with these sections:
+> Read the repository structure, the type-checker, linter and formatter configuration files for each language in the repository (find them; they differ by language and tool version), the CI workflows, and sample source files. Inspect recent CI results or run permitted checks. If you only see configuration, mark enforcement Unknown. Then produce a Markdown document with these sections:
 >
 > ### 1. Executive summary
 >
 > 3–5 bullets summarising the overall state: which surfaces are well-verified, which are gaps, and the single most important improvement.
+>
+> Grade coverage only. A means all applicable checks cover the assessed surfaces and recent runs demonstrate enforcement. B means limited gaps on one or two surfaces. C means core checks run with gaps elsewhere. D means important surfaces lack checks or enforcement. F means no mechanical checks. Where missing results could affect the grade, report unconfirmed instead. List revision, actual runs, omissions and behavior evidence separately.
 >
 > ### 2. Surface inventory
 >
@@ -81,13 +82,15 @@ This audit evaluates whether an existing repository provides the mechanical veri
 >
 > Use these values:
 >
-> - **Yes** — verifier is present and enforced.
+> - **Yes** — cite a recent result, revision and evidence that failure stops the change. Configuration alone leaves enforcement unconfirmed.
+> - **Unknown** — evidence is missing. Say what would settle it and withhold a definitive grade where it matters.
+> - **N/A** — explain why this check does not apply.
 > - **Partial** — verifier exists but is not strict or not enforced in CI.
 > - **No** — verifier is absent.
 >
 > ### 4. Gap analysis
 >
-> For each gap (any cell that is not "Yes"), explain:
+> For each gap (each No, Partial or Unknown), explain:
 >
 > 1. What the gap is.
 > 2. What errors could slip through because of it.
@@ -97,11 +100,7 @@ This audit evaluates whether an existing repository provides the mechanical veri
 >
 > ### 5. Blocking findings
 >
-> Issues that should be fixed before significant new AI-assisted work:
->
-> - Surfaces with no type checking at all.
-> - I/O boundaries with no schema validation.
-> - CI that does not gate on type/lint failures.
+> Identify failures or missing evidence that should hold the affected work. Show the consequence and the check that would clear it. Consider missing boundary checks, absent type checks and unenforced CI in light of actual risks and equivalent safeguards.
 >
 > ### 6. Non-blocking suggestions
 >
@@ -115,21 +114,11 @@ This audit evaluates whether an existing repository provides the mechanical veri
 
 ## Scoring guide
 
-Use this rubric to summarise the overall state:
-
-| Score | Meaning                                                                                                                                 |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **A** | All surfaces have compile-time types, strict mode, schema validation at boundaries, and CI enforcement. Agent output is fully verified. |
-| **B** | Most surfaces are verified; one or two have partial gaps (e.g., no schema validation, linter not strict).                               |
-| **C** | Core surfaces are verified, but scripts or secondary surfaces are permissive.                                                           |
-| **D** | Significant surfaces lack type checking or CI enforcement. Agent output requires substantial human review.                              |
-| **F** | No mechanical verification. Agent output is trusted without checks.                                                                     |
-
-Include the score in the executive summary.
+The grading scale appears in the prompt above. An A can coexist with a broken booking rule. Check the behavior evidence before making a release decision.
 
 ## What to do with the output
 
-1. **Triage blocking findings.** These are the highest-leverage improvements. A single PR to enable strict mode or add schema validation can shift the entire codebase from D to B.
+1. **Triage blocking findings.** Address the gaps with the greatest consequences first.
 
 2. **Create tickets for gaps.** Each gap in the matrix is a concrete task. Prioritise by impact.
 

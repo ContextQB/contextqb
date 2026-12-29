@@ -2,7 +2,7 @@
 id: how-to-use-contextqb
 title: How to Use ContextQB
 summary: A first-time orientation to ContextQB for people who have not built much with AI agents yet — what it offers, how to use it with your project, and where to start.
-version: 0.4.4
+version: 0.5.0
 intro: |
   A plain-English orientation for people who want to start building with AI agents, but do not yet know how all the pieces fit together.
 audience:
@@ -78,13 +78,9 @@ If the agent understands the project, the goal, the constraints, and the next st
 
 The name ContextQB is the point. On a team, the quarterback reads the field, calls the offense, and manages the game. They do not run every route themselves — the team does that. Their job is judgment: knowing the play that fits this situation, recognizing when something has changed, and keeping the team out of bad positions.
 
-When you build with an AI agent, you are in that role. The agent runs the routes — it writes the code, scans the files, drafts the language. You read the field, manage the game, and decide whether the result fits the goal. You are not the agent's tool. The agent is on your team.
+You call the play. Decide the useful outcome, which actions you delegate, what evidence will count and how you will recover if something goes wrong. Let the agent discover ordinary details such as which file handles a booking. Give it decisions it cannot discover, like a promise to existing customers.
 
-Our job is to help you become a good **context quarterback**: a game manager for your project. In football, a game-managing quarterback is not the one who throws the spectacular pass. They read the field clearly, keep the offense out of bad situations, and put the team in position to score. The flashy plays come from the team. The good outcomes come from the manager.
-
-In agentic development, the version of game management you have to learn is **managing the agent's contexts** — across files, across sessions, across tasks. Every time you sit down to build, the agent starts mostly from whatever you put in front of it, plus whatever its tool loads on its own. What it sees first, what it sees next, what you asked it to ignore, what it learned last session, what it forgot — those are the variables that decide how the work goes. The single most important of them is the agent's [context window](contextqb://guides/understanding-the-context-window): the finite working memory it can reason over right now. The brand is named for that variable. The methodology is what lets you manage it on purpose.
-
-A good context quarterback briefs the agent cleanly, reviews the work honestly, keeps the project legible to anyone who picks it up next, and steers the build so it stays understandable as it grows. None of that requires being a great coder. It requires being a good operator.
+**Try one decision.** A repair shop authorizes one simulated notice for a fictional job. The service loses its reply and the agent stops. Before trying again, check the ticket, delivery record and pending retries. If it went out, prevent a duplicate. If you cannot tell, hold the send and involve the owner. A new session gets no extra permission.
 
 ## Some words you will see
 
@@ -163,12 +159,12 @@ You do not need to read the entire library in sequence. If the tools are new, be
 Here is a simple first path:
 
 1. Read the [Start Here](/start-here) page.
-2. Read one guide about context.
-3. Pick a small project or existing idea.
+2. Pick a useful outcome you can check with invented data.
+3. Name what the agent may inspect, what it may change and where it must stop.
 4. Write a plain-English description of what you want to build.
 5. Ask your AI agent to help you turn that description into a simple project plan.
-6. Build one small piece.
-7. Review what the agent made.
+6. Let the agent build the agreed piece and correct mistakes within those limits.
+7. Try a case that could prove it wrong and decide whether to keep or undo the change.
 8. Write down what you learned.
 
 That is enough for day one. You do not need to install every tool, read every playbook, or understand every acronym before you begin. Start with one small build, then come back for the next play.
@@ -202,8 +198,8 @@ And if you feel overwhelmed, return to the simple rule: give the agent better co
 
 ## See also
 
-- [Guide: Understanding the Context Window](contextqb://guides/understanding-the-context-window) — the variable the brand is named for, and the thing you are managing as the quarterback.
+- [Guide: Understanding the Context Window](contextqb://guides/understanding-the-context-window) — how to check which information the agent is using.
 - [Guide: What an Application Is](contextqb://guides/what-an-application-is) — the substrate every app sits on, in plain language.
 - [Guide: Choosing Your IDE and LLM](contextqb://guides/choosing-your-ide-and-llm) — set up the workshop where you and the agent will build.
 - [Guide: Understanding LLMs](contextqb://guides/understanding-llms) — how the models behave and why they are not interchangeable.
-- [Principle: The Context Quarterback — Every Repo Needs a Boot Manifest](contextqb://principles/context-quarterback-the-onboarding-map) — the boot manifest you carry into every session.
+- [Principle: The Context Quarterback — When a Project Needs a Map](contextqb://principles/context-quarterback-the-onboarding-map) — a shared record of ownership and decisions.

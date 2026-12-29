@@ -1,8 +1,8 @@
 ---
 id: documenting-for-your-agent
 title: Documenting for Your Agent
-summary: Documentation in agentic dev isn't paperwork for a future hire — it's how you keep your current agent on the architecture you've chosen. This guide is the operator's plain-language introduction to the documentation discipline ContextQB depends on.
-version: 0.4.0
+summary: "Record decisions people and agents need to carry forward. Use a working feature to test whether a new session finds the right evidence."
+version: 0.4.1
 audience:
   - novice-builder
   - founder
@@ -10,7 +10,7 @@ audience:
 journey_stage: 1
 journey_rank: 20
 intro: |
-  If you've been told that "writing documentation" is what you do after the code is finished — for some hypothetical future engineer — you've been told the wrong story for agentic development. In agentic dev, documentation is what you write so the agent you're talking to right now does not reinvent your project on every prompt. This guide reframes the whole exercise and gives you the day-one minimum.
+  Start with the limits of the task. Add records when they explain an important decision the code cannot reveal.
 tags:
   - documentation
   - operator
@@ -38,33 +38,19 @@ next_steps:
 
 # Documenting for Your Agent
 
-**Plain language:** Documentation, in traditional software, is something you write at the end of a project so the next engineer can understand it. In agentic software, documentation is something you write while you build, so the agent you're talking to right now can understand it. The audience is different. The timing is different. The economics are different. Almost everything you've heard about documentation needs to be re-thought.
+When an agent opens your booking app, it can find the form and follow the code that stores a reservation. What it may miss is why the organizer chose four places. Is that the room capacity, a limit per family or an old rule waiting to change?
 
-## You're in the right place
+## What to write down
 
-If you've ever felt that documentation is overhead — the kind of thing serious engineers do but that nobody really reads — you are not wrong about traditional software. You are reading the wrong rulebook for agentic software, though, and the wrong rulebook is expensive. Every session you spend re-explaining your project to an agent is documentation work you are doing anyway, just informally, and forgetting at the end.
+> Record the promise, who made it and when it applies. Point to the place that enforces it.
 
-The mental shift this guide asks you to make is simple. It is also a real shift, not a small one.
+A useful entry might read “The organizer reserves space for several families. A family can book up to four places even when the room has more seats. Confirm a change with the organizer before raising the limit.”
 
-## The shift, in one sentence
-
-> Documentation in agentic dev is not for the engineer you will hire in two years. It is for the agent you are talking to right now, and for yourself five minutes from now in a fresh session.
-
-That sentence is the whole guide. Everything else explains why it is true and what it changes about how you work.
-
-## Why the shift matters
-
-The agent's memory is partial and belongs to its tool. What the agent knows in this turn is what is in its working memory — your message, the files it has read, the system instructions it received, and whatever its tool chose to load or keep. Some tools save notes between sessions ([what agents keep](contextqb://references/setup#agent-memory)), but you can't easily see those notes, they aren't shared with your other tools or collaborators, and they can be wrong. Your repository is the only memory you fully control.
-
-If the working memory does not include your project's structure, conventions, and decisions, the agent makes them up. Sometimes the guesses are good. Often they are not, and over a week of work the project quietly drifts as each session makes slightly different calls than the last.
-
-The teams getting consistent results from agents are not the teams with better prompts. They are the teams whose documentation is the prompt — short instructions like "before doing X, read these three files," pointing at documents that exist and say what they need to say.
-
-Your job, as the operator, is to make sure those documents exist and say what is true. You don't have to type them: the agent can draft them. Your part is judging whether each draft describes your project correctly. Not all of them. Not perfectly. The day-one minimum.
+An agent can draft this from your explanation. Check that it says what you agreed. Some [tool memories](contextqb://references/setup#agent-memory) are inspectable, but a current project record is easier to share and correct across tools.
 
 ## The day-one minimum
 
-For a local experiment with made-up data, the minimum is a short `AGENTS.md` carrying the project's description and security boundaries. Once the project will continue across many sessions or be shared, these four pieces pay back the time you spend on them in the first session you do not have to re-explain your project. Set them up then, even if you have not written a feature yet. Record an ADR when you make a real decision a future reader might question.
+For a local experiment with invented data, start with short instructions covering the task and security boundaries. As work continues, choose records from this table by asking which decision a careful reader could not recover from the code.
 
 | Document                                | What it answers                                              | Where it lives                 |
 | --------------------------------------- | ------------------------------------------------------------ | ------------------------------ |
@@ -73,23 +59,17 @@ For a local experiment with made-up data, the minimum is a short `AGENTS.md` car
 | One Architectural Decision Record (ADR) | "Why did we decide \[the first thing you decided]?"          | `docs/architecture/decisions/` |
 | One architecture overview               | "What does this part of the system look like today?"         | `docs/architecture/`           |
 
-Four files. Each one short. Together they let you write a prompt like "before this work, read AGENTS.md and the ADR for our database choice" — and that prompt actually works because those files actually exist.
+For example, the code may show two databases without revealing why a partner still relies on the older one. Record that decision, then ask a new contributor to find it.
 
 The [`set-up-a-documentation-system`](contextqb://playbooks/set-up-a-documentation-system) playbook is the step-by-step. If you want the deeper "why" first, the principle behind all of this is [`documentation-as-architecture`](contextqb://principles/documentation-as-architecture).
 
-## What about future engineers?
+## Does the record help both readers?
 
-If your project grows enough to bring on people, the documentation you wrote for your agent will help them too. That is a real, valuable benefit — but it is not the goal. It is a bonus. Writing for the agent first produces shorter, sharper, more current documentation than writing for a hypothetical future engineer first. The future engineer gets the same docs, written better, because they were forced to survive the test of being read every session by an audience with no reliable memory of its own.
+Ask another person to explain who can change the rule. Ask a new agent to locate the current decision and apply it to a family requesting five seats. If either answer is missing, improve the relevant passage.
 
-This is one of the genuinely good surprises of agentic dev: doing the thing that helps you most today turns out to also be the thing that helps future contributors most.
+## When to add detail
 
-## The "I'll do it later" tax
-
-In a traditional project, "I'll document later" defers a cost that may or may not come due — depending on who joins the team and when. In an agentic project, "I'll document later" defers a cost that is paid in every subsequent session. Each prompt that does not have access to the unwritten constraint is a prompt where the agent re-derives or invents it. Over a week of work, the unwritten constraint has been re-litigated dozens of times and applied inconsistently.
-
-The cleanup cost rises faster than linearly because each inconsistent application is a new fact the next session has to reconcile.
-
-The cure is not "write more documentation." The cure is to write the small, specific document that the agent would have invented from, the moment you realise the agent would have invented from it. Usually that is one or two paragraphs. Usually it goes into `AGENTS.md`, an ADR, or the relevant architecture overview. Usually it takes five minutes.
+If a later session reopens the same settled question, check whether the decision is missing, hard to find or out of date. Repair the smallest part that would have helped. A pointer to an existing agreement can be enough.
 
 ## Naming the files matters more than you think
 
@@ -111,7 +91,7 @@ You do not need to set everything up at once. You do need to set each thing up _
 
 A reasonable growth curve looks like this:
 
-- **Day 1.** `AGENTS.md`, `context.qb.yaml`, the first ADR, the first overview, and `docs/archive/` (empty but with a README explaining the archive policy, so the first time a document is retired there is already a rule saying it is moved here, not deleted).
+- **Day 1.** For a disposable trial, preserve a checkpoint, set permissions and write short instructions. Add a map when navigation becomes difficult, an ADR for a real decision and an overview when relationships need explanation.
 - **First feature that takes more than a session.** Add `docs/scopes/` with a `README.md` describing the naming pattern. Then create the scope for the feature.
 - **First time you ask for a handoff mid-feature.** When another session will pick up the work, add `docs/handoffs/` with a `README.md` describing the naming pattern and write the handoff. You can also request one when a different model takes over in the same session. An ordinary reply or a pause for feedback needs no handoff.
 - **First incident.** Add `docs/post-mortems/` with a `README.md`. Then write the post-mortem.
@@ -148,14 +128,14 @@ If this guide reframed something for you, the next steps depend on where you are
 - **You already have a project and the structure feels coherent.** Run the one-prompt test above. If you get a wrong answer, you have your next documentation task.
 - **You want to internalise the underlying principles.** Read the three documentation principles in order: [`documentation-as-architecture`](contextqb://principles/documentation-as-architecture), [`documentation-for-agent-alignment`](contextqb://principles/documentation-for-agent-alignment), [`documentation-file-naming`](contextqb://principles/documentation-file-naming). Five minutes each. They become the spine you reason from.
 
-The shift from "documentation is for future engineers" to "documentation is how I direct my agent" is small in words and large in effect. Once you make it, every other ContextQB principle gets easier — because most of them rely on documentation being the medium that carries them between sessions.
+Start with the next decision someone could misunderstand. A short record earns its keep when a reader can use it correctly.
 
 ## See also
 
 - [Playbook: Set Up a Documentation System for Your Project](contextqb://playbooks/set-up-a-documentation-system) — the step-by-step.
-- [Playbook: Set Up AGENTS.md for Your Project](contextqb://playbooks/set-up-agents-md) — the single most leverage-positive file.
+- [Playbook: Set Up AGENTS.md for Your Project](contextqb://playbooks/set-up-agents-md) — the project’s operating instructions.
 - [Playbook: Write a context.qb for Your Repository](contextqb://playbooks/write-a-context-qb) — the boot manifest agents read first.
 - [Principle: Documentation for Agent Alignment](contextqb://principles/documentation-for-agent-alignment) — the deeper "why."
 - [Principle: Documentation File Naming](contextqb://principles/documentation-file-naming) — how to name the files.
 - [Principle: Documentation as Architecture](contextqb://principles/documentation-as-architecture) — the foundational principle.
-- [Principle: The Context Quarterback — Every Repo Has a Boot Manifest](contextqb://principles/context-quarterback-the-onboarding-map) — the boot-manifest principle behind `context.qb.yaml`.
+- [Principle: The Context Quarterback — When a Project Needs a Map](contextqb://principles/context-quarterback-the-onboarding-map) — the boot-manifest principle behind `context.qb.yaml`.

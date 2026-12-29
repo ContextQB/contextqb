@@ -2,19 +2,19 @@
 id: new-project-foundation
 title: Prepare a New Repo for AI-Assisted Development
 summary: A practical sequence for setting up a fresh repository so agents have the structure, naming, and boundaries they need. A local experiment starts with a checkpoint, permission boundaries and a short description. A continuing or shared repo adds a map, decision records and checks as they earn their place.
-version: 0.5.0
+version: 0.5.1
 problem: |
   Agents generate code based on the structure they observe. An empty or poorly-structured repo produces sprawling, inconsistent output that compounds quickly.
 when_to_use: |
   At the very start of a new project, before letting an agent write any feature code. Use the short start for a local experiment with made-up data, and the full sequence once the repo will continue across many sessions or be shared.
 expected_outputs:
-  - A repo with explicit package boundaries.
-  - A documented naming convention.
-  - A single `AGENTS.md` at the repo root that future agents read first, with security boundaries and a pointer to `context.qb.yaml`.
+  - A small working change with an observable result. Name package boundaries where packages exist.
+  - Naming rules as the project grows.
+  - A short project description and security boundaries in the applicable instructions. Verify which rules load.
   - Agent tool permission settings that block or ask before destructive, deploy and secret-reading actions.
   - A recoverable checkpoint of the starting files.
-  - "For a continuing or shared repo: a `context.qb.yaml` map, a decision record for each real structural decision, and a drift check where a stale map could mislead an agent."
-  - A defined orchestration layer (where workflows live).
+  - For continuing work, add a map when navigation matters, a decision record for a real choice and drift checks where needed.
+  - Name a coordinator when a workflow spans several parts.
 audience:
   - novice-builder
   - founder
@@ -87,7 +87,7 @@ You decide what the product is and approve every structural choice. Your agent d
 
 Once the overview exists, a prompt like this gets the drafting done:
 
-> Read `docs/product/overview.md`. This repo is **\[a local experiment / a continuing or shared project]**. Propose a folder structure, naming rules, an orchestration note and an `AGENTS.md` following the set-up-agents-md template, including security boundaries. For a continuing or shared project, also propose a `context.qb.yaml` with the `AGENTS.md` first line pointing to it, and an ADR for each real structural decision a future reader might question. Put everything in one change, list your assumptions, and do not write feature code.
+> Read the project description or the overview I provide. This is a **[local trial / continuing project]**. For a trial, check the checkpoint and permission settings and propose short instructions with boundaries and one useful change to test. For continuing work, also propose naming and ownership rules, a map where needed and a decision record for each real structural choice. Identify missing permissions and leave those actions on hold. Propose only, without changing files.
 
 ## Step 1 — Decide the shape
 
@@ -144,11 +144,11 @@ Have the agent draft `docs/architecture/orchestration.md` (or an `AGENTS.md` sec
 
 ## Step 5 — Create the AGENTS.md
 
-Have the agent draft `AGENTS.md` at the repo root — the single most leverage-positive file in an agentic codebase. Many agent tools load it automatically, and the rest read it when asked; which tools do which is in the [instruction-files reference](contextqb://references/setup#agents-md-support). It is also the stable thing every future prompt can point at ("read AGENTS.md first").
+Have the agent draft root instructions where the tool supports them. Check the [instruction-files reference](contextqb://references/setup#agents-md-support) and test what applies in the working folder.
 
 Include:
 
-- A first line telling the agent to read `context.qb.yaml`.
+- A pointer to `context.qb.yaml` if this project has a map.
 - The product overview.
 - The naming rules.
 - The package or folder boundaries.
@@ -164,7 +164,7 @@ Before the agent runs commands freely in this repo, set the two layers from [`se
 
 ## Step 7 — Add the map and decision records for a continuing repo
 
-For a continuing or shared repo, two small files make the structure you just created durable. The agent drafts both. You check the map's summary and status for truth and approve the decision. A local experiment can skip this step until it becomes a continuing project.
+For a disposable local trial, check your checkpoint and permission controls, skip this step and try one useful change with fictional data in Step 8. For continuing work, add each record as its need arises.
 
 1. **`context.qb.yaml` at the repo root** — the agent's boot manifest: what this repo is, what's in it, how it deploys, what decisions exist. Follow [`write-a-context-qb`](contextqb://playbooks/write-a-context-qb) and keep it under ~2,000 tokens. Then choose how to keep it honest with [`set-up-drift-detection`](contextqb://playbooks/set-up-drift-detection), sized to how many people and agents change the structure.
 2. **A decision record for a real decision** — `docs/architecture/decisions/0001-<your-first-decision>.md`, once you make a structural choice a future reader might question, such as choosing a framework over a close alternative or deciding where data lives. Follow [`write-an-adr`](contextqb://playbooks/write-an-adr), which explains when a decision qualifies.

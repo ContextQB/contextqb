@@ -1,8 +1,8 @@
 ---
 id: public-endpoints-are-battlegrounds
 title: Public Endpoints Are Battlegrounds
-summary: Every URL, API route, and webhook exposed to the internet is under constant attack. Assume they are being scanned, probed, and abused soon after going live.
-version: 0.1.3
+summary: "Plan for unwanted requests to public routes. Inventory what is reachable and check the protections on each route."
+version: 0.1.4
 category: security
 audience:
   - novice-builder
@@ -46,11 +46,11 @@ agent_instructions:
 
 # Public Endpoints Are Battlegrounds
 
-**Plain language:** The moment you expose a URL to the internet, bots will find it and try to break it. Every API route, every form handler, every webhook you deploy is actively being probed for vulnerabilities. Design accordingly.
+**Plain language:** Assume an unfamiliar caller may try any public form, webhook or API route. Plan for that possibility before you see it in your logs.
 
 ## What it is
 
-A public endpoint is any URL that accepts requests from the internet — your marketing page, your login form, your API, your webhooks, your file upload handler. The moment that URL goes live, it enters a battlefield.
+A public endpoint is any URL that accepts requests from the internet — your marketing page, your login form, your API, your webhooks, your file upload handler.
 
 Automated scanners continuously sweep the internet looking for vulnerable endpoints. Common attack patterns include:
 
@@ -61,7 +61,7 @@ Automated scanners continuously sweep the internet looking for vulnerable endpoi
 - **Denial of service** — overwhelming endpoints with requests to exhaust resources
 - **Webhook forgery** — sending fake webhook payloads to trigger actions in your system
 
-This is not theoretical. Any endpoint exposed to the internet will quickly receive automated attack traffic. The question is not whether you will be attacked, but whether your endpoints are ready.
+Treat probing as a planning assumption. Use your own logs to say what has actually happened. Check the controls even if no suspicious traffic appears.
 
 ## Why it matters in agentic dev specifically
 
@@ -103,7 +103,7 @@ You can claim this principle if you meet all of the following:
 
 - **Your webhooks process any request.** If your payment or code-hosting webhook handler (Stripe and GitHub are common examples) does not verify signatures, anyone can forge events.
 
-- **You have `/test`, `/debug`, or `/admin` routes.** If these exist in production without strong gating, they are being scanned.
+- **Test or admin routes in production.** Assume an outside caller may find them. Check whether they need to exist and who can reach them.
 
 - **Your file upload accepts anything.** If users can upload executables, HTML files, or arbitrarily large files without restriction, your upload endpoint is an attack vector.
 

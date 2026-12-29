@@ -2,7 +2,7 @@
 id: respond-to-a-suspected-compromise
 title: Respond to a Suspected Compromise
 summary: When you discover or suspect a security incident — leaked credentials, unauthorized access, suspicious activity — follow this structured response to contain damage, investigate, and recover.
-version: 0.2.1
+version: 0.2.2
 problem: |
   When something security-related goes wrong, panic leads to mistakes. Without a plan, people either overreact (taking down everything) or underreact (ignoring the problem). A structured response limits damage and preserves evidence.
 when_to_use: |
@@ -227,13 +227,15 @@ Use your [Triage Your Secrets](contextqb://playbooks/triage-your-secrets) invent
 
 Based on root cause, fix the vulnerability:
 
-| Root cause       | Remediation                                                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Secret in repo   | Rotate first; then remove from history with a history-rewriting tool (git filter-repo is one) and add a pre-commit secret check |
-| Missing MFA      | Enable and require MFA                                                                                                          |
-| Weak auth        | Implement rate limiting, lockout                                                                                                |
-| Misconfiguration | Fix config, add validation                                                                                                      |
-| Vulnerable code  | Patch, add tests, add security review step                                                                                      |
+| Root cause       | Remediation                                                                                                          |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Secret in repo   | Revoke or rotate immediately, check for use and remove the exposed value from current files. Add a prevention check. |
+| Missing MFA      | Enable and require MFA                                                                                               |
+| Weak auth        | Implement rate limiting, lockout                                                                                     |
+| Misconfiguration | Fix config, add validation                                                                                           |
+| Vulnerable code  | Patch, add tests, add security review step                                                                           |
+
+**Decide separately about history.** After containment, assess what sensitive material remains, who has copies and the cost of disrupting collaborators, open changes and automation. Obtain approval and coordinate any rewrite with repository owners. It cannot erase previous clones, forks or cached copies.
 
 #### Step 3.3 — Verify remediation
 

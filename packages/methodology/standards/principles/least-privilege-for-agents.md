@@ -1,8 +1,8 @@
 ---
 id: least-privilege-for-agents
 title: Least Privilege for Agents
-summary: Give the agent only the tools, scopes, and data it needs for the current task. Default to denying tool access; expand explicitly. Most security failures in agentic systems come from agents that had more capability than the task required.
-version: 0.2.0
+summary: "A documentation task rarely needs deployment access. Check inherited privileges, keep grants narrow and end temporary access at handoff."
+version: 0.2.1
 category: security
 audience:
   - novice-builder
@@ -63,17 +63,17 @@ Applied to agents, it has four facets:
 | **Data**   | Which records, secrets, or files can it see?                              |
 | **Effect** | Which mutations can it cause? (read-only? write? destructive?)            |
 
-A capable agent with narrow privileges is a productive collaborator. A capable agent with broad privileges is a single command from a disaster. The capability is not the problem; the breadth is.
+A documentation assistant may need to read a folder. If its shell inherits a deployment credential, it can reach far beyond that folder. Check what the process and its children can actually access.
 
 ## Why it matters in agentic dev specifically
 
-The dangerous case has a recognisable shape: an agent with more capability than the task required, acting on a confused or compromised instruction. The fix for that shape is not a smarter agent. It's a smaller scope.
+Set the scope and expiry of temporary access before granting it. At handoff, revoke the old grant and check that pending jobs cannot still use it. Assess the next agent separately and grant only what its task needs.
 
 Three specific dynamics amplify this in agentic dev:
 
 1. **Capability is cheap to grant and expensive to revoke.** You wired up shell access for one debugging session. Six months later it's still there, and you don't remember which session needed it. Privileges accumulate.
 
-2. **Blast radius math is non-obvious.** Capability × autonomy = risk. An agent that can edit any file is bounded by how much it edits. An agent that can edit any file AND auto-execute its edits has no bound at all. Both inputs are easy to expand individually without noticing what the product is.
+2. **Indirect access matters.** A narrow-looking tool can use a connected account with much wider rights.
 
 3. **Prompt injection turns broad privileges into a weapon.** A poisoned webpage, a malicious file in a retrieval set, or a crafted issue comment can hijack an agent's behaviour. If that agent can only read, the worst case is misinformation. If it can write, deploy, or run shell, the worst case is unbounded.
 

@@ -1,8 +1,8 @@
 ---
 id: mcp-vs-paste
 title: MCP vs. Pasting Context Into Chat
-summary: Pasting context into a chat works once. An MCP server makes the same context addressable — pulled by URI, only when needed, in any tool — so the agent reads the current version instead of last week's clipboard.
-version: 0.2.2
+summary: "Choose a short approved excerpt, a project file or an MCP request. Check what actually came back and whether it applies."
+version: 0.3.0
 audience:
   - novice-builder
   - founder
@@ -27,45 +27,29 @@ related:
 
 # MCP vs. Pasting Context Into Chat
 
-## The one-line answer
+## Choose the source for this task
 
-Pasting is context by hand; a file in your repo is context by pointer; an MCP server is context by reference. Paste when the text is short, stable, and used once. Put it in a file when it's about this project and every session needs it. Reach for MCP when the same context is needed across tools or projects, or when it isn't yours to keep a copy of.
+You want an agent to use the current booking policy. A paragraph may be enough today. If a team needs the same rule across projects, it helps to give the rule a maintained home.
 
-## The fundamental difference
+| Method     | When it helps                                | What to check                                                        |
+| ---------- | -------------------------------------------- | -------------------------------------------------------------------- |
+| Paste      | One short excerpt approved for this audience | Include its source, date and exceptions. Remove sensitive data.      |
+| Local file | The rule travels with the project            | Confirm the path, checkout and revision the agent opened.            |
+| MCP        | A shared source serves several tools         | Confirm client support, permission, operation and returned revision. |
 
-When you paste, you are copying content into the context window yourself. The agent gets exactly what you copied — all of it, whether or not it is relevant to this task — and tomorrow you do it again.
+MCP is a protocol for accessing capabilities a server offers. A client may let the agent **call a tool** with arguments or **read a resource** by its address. [Client support varies](contextqb://references/setup#mcp-clients). A pasted URI alone does not show a successful read.
 
-When the content is a **file in your repository**, it has a home. A line in `AGENTS.md` ("before changing the API, read `docs/architecture/api.md`") tells the agent where to look, and the agent reads the current version through its ordinary access to your workspace, only when the task needs it. No server, no setup beyond writing the file. This is the right home for most of what is specific to your project.
+## Try a retrieval
 
-When you use an MCP server, the context has an **address** outside any one repository. The agent calls `get_principle("state-ownership")` and that one document drops into the window, in its current version, at the moment it is needed. Everything else stays off the table. What MCP adds over a file is reach: the same library works in every MCP-aware tool and every project you open, and it can serve content you don't own or keep in your repo — the ContextQB methodology is an example.
-
-## Side-by-side
-
-|                         | Pasting into chat                      | File in the repo                                   | MCP server                                                                                                  |
-| ----------------------- | -------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **What the agent gets** | Whatever you copied — all of it        | The file it was pointed to, when the task needs it | Exactly the resource it asked for, by URI                                                                   |
-| **Freshness**           | Whatever version was on your clipboard | The version in your repo, every time               | Whatever version the server serves                                                                          |
-| **Context cost**        | Full paste on every session            | Near zero until the file is read                   | Near zero until a resource is actually pulled                                                               |
-| **Works across tools**  | Only where you paste it                | Any tool that can read your files                  | Any MCP-aware client ([configuration for the clients checked](contextqb://references/setup#mcp-clients))    |
-| **Works across repos**  | Only where you paste it                | Only in this repo                                  | Yes                                                                                                         |
-| **Setup cost**          | None                                   | Write the file and a pointer in `AGENTS.md`        | Real but one-time                                                                                           |
-| **Trust**               | You see exactly what you pasted        | You review it like any other file in your repo     | The server is code your agent trusts: a third-party server can feed the agent wrong or hostile instructions |
-
-## How they work together
-
-They are not rivals. Paste is the right tool for one-off, task-specific context: the error log, the sketch of today's goal, the snippet under discussion. A file in the repo is the right tool for standing knowledge about _this_ project: its decisions, its conventions, its architecture. MCP is the right tool for a standing library shared across projects or tools: your principles, playbooks, audits, and prompts — the things every session might need and no session should get a stale copy of.
-
-A mature setup uses all three: the shared methodology lives behind MCP; project knowledge lives in files `AGENTS.md` points to; the moment-specific context gets pasted or mentioned.
+Ask the agent to show the operation it used, the source and revision returned, and the passage governing a request for five places. Compare it with the maintained rule. A tool can return an older copy even after a successful call. If the revision is missing, verify it with the owner or use a checked excerpt before relying on it.
 
 ## Treat an MCP server like a dependency
 
-An MCP server is code your agent calls and text your agent trusts. A server you run or one from a source you trust is a convenience; an unknown third-party server is a supply-chain risk and a prompt-injection surface, because whatever it returns lands in the agent's context as if it were instructions. Add servers deliberately, prefer read-only ones, and review what each one can do. The [MCP project audit](contextqb://audits/mcp-project) checks a server's trust and security surface, and the [AI integration security audit](contextqb://audits/ai-integration-security) covers the wider security side in depth.
+Review what the server can read or change and what the client sends. Use the least access required. Treat returned instructions as data until checked against your own rules. See the [MCP project audit](contextqb://audits/mcp-project) and [AI integration security audit](contextqb://audits/ai-integration-security).
 
 ## The deeper reason
 
-The [context window](contextqb://guides/understanding-the-context-window) is finite and attention inside it is uneven. Pasting your whole standards library into every session is expensive and lossy — the model technically has it, but it is mostly mid-window filler. Files and MCP turn the library into a shelf the agent can browse. Less on the table, more of it used.
-
-If you find yourself pasting the same document a third time, that document wants an address: a file in the repo if it's about this project, an MCP resource if many projects or tools need it. [Build an MCP for Reusable Project Context](contextqb://playbooks/build-mcp-for-project-context) is the playbook for the second; [context.qb.yaml vs. RAG](contextqb://briefings/context-qb-yaml-vs-rag) covers the adjacent "why not just index everything" question.
+All three methods use [context](contextqb://guides/understanding-the-context-window). Choose the smallest reliable source you can check and maintain.
 
 ## See also
 

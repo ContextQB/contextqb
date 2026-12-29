@@ -2,7 +2,7 @@
 id: ai-integration-security
 title: AI Integration Security Audit
 summary: A focused audit of every AI/LLM integration in the application — prompt injection surface, tool execution, autonomous loops, data leakage, cross-session contamination.
-version: 0.3.0
+version: 0.3.1
 audience:
   - novice-builder
   - founder
@@ -64,10 +64,10 @@ Designed to be executed by an AI agent against your codebase. The output is a Ma
 
 ## Before you run it: what you prepare
 
-The agent can read your code and configuration. It cannot see your model provider's account settings, your logs or the live app. Collect and attach:
+This review covers repository files and approved evidence you provide. Keep live apps, logs and provider accounts outside scope unless specifically authorized. Attach only redacted material:
 
 - **The AI features you know about.** A short list — for example "chat assistant on the help page; nightly summary job" — helps the agent check that its inventory is complete. If you have the AI surface document from [Review Your AI Integration](contextqb://playbooks/review-your-ai-integration), attach it.
-- **Provider data settings.** A screenshot or note of each model provider account's data-retention and training settings. The agent cannot see your account; without this, the data-use check is UNKNOWN.
+- **Provider data settings.** Supply a redacted, dated record of retention and training settings. Account access is outside this assignment unless explicitly authorized. Mark missing settings UNKNOWN.
 - **Your MCP access policy,** if the application exposes or connects to MCP servers: which tools and resources are meant to be public and which are protected. If you have none written down, say so; the audit will record it as a missing decision rather than guess.
 - **Whether demonstrations are allowed.** The instruction forbids injection attempts against anything. If you want a demonstration, name a local or test copy the agent may use; otherwise it writes the demonstration without running it.
 
@@ -223,6 +223,8 @@ If the agent can chain tool calls, can it:
 - Continue executing without intervention past a destructive step?
 
 Identify any code path where an autonomous loop can keep going after touching something dangerous.
+
+For a stopped task, trace scheduled jobs, retries, queues and delegated workers. Ask for dated evidence that pending actions were cancelled or disabled and could no longer use the grant. A closed chat is insufficient. Mark missing confirmation UNKNOWN.
 
 #### Tool over-scope
 

@@ -1,15 +1,15 @@
 ---
 id: set-up-agents-md
 title: Set Up AGENTS.md for Your Project
-summary: How to author the single most leverage-positive file in an agentic codebase — the project-level operating instructions that every agent should read first.
-version: 0.4.0
+summary: "Write project-specific operating rules and test which ones an agent applies in the working directory."
+version: 0.4.1
 problem: |
-  Without AGENTS.md, every agent session starts from guesses. Whatever the tool remembers on its own is partial; the agent invents the architecture, guesses at naming, and produces inconsistent output session to session. The cost is paid continuously.
+  A new session can miss a project rule or boundary that the code does not show. Record those rules where the agent’s tool will load them, then check that the agent applies them.
 when_to_use: |
   At the very start of a new project, immediately after the repository is initialized. Also: when you take over an existing project that does not have one.
 expected_outputs:
   - A single AGENTS.md file at the repo root.
-  - Sections covering project, security boundaries, package boundaries, naming, state, orchestration, output expectations and out-of-scope behaviour, opening with a pointer to `context.qb.yaml`.
+  - Sections covering project, security boundaries, package boundaries, naming, state, orchestration, output expectations and out-of-scope behaviour, with a pointer to `context.qb.yaml` if the project has one.
   - References to ADRs, architecture overviews, and the relevant ContextQB principles.
 audience:
   - novice-builder
@@ -44,13 +44,13 @@ related:
 
 # Set Up AGENTS.md for Your Project
 
-`AGENTS.md` is the single most leverage-positive file you can add to a codebase that will be touched by agents. It is the project's operating manual for AI collaborators.
+Use `AGENTS.md` to record the commands, limits and decisions a contributor needs here.
 
 ## Why AGENTS.md specifically
 
 Many agentic coding tools read `AGENTS.md`. It is an open format, now stewarded by the Agentic AI Foundation under the Linux Foundation. Support is not uniform: some tools load it automatically at the start of every session, some read it only when there is no tool-specific instruction file (such as a `CLAUDE.md`), some need a setting to point at it, and some check their own files first. The [instruction-files reference](contextqb://references/setup#agents-md-support) records, with dates, which tools read which files and in what order. Check the tool you actually use.
 
-Even without tool integration, the file pays for itself because it gives you a stable thing to point at: "before working on this, read AGENTS.md."
+A short file can give collaborators a stable pointer. Check that it actually guides work before adding more.
 
 ## What goes in it
 
@@ -140,6 +140,8 @@ After it returns, edit it. Some sections will be wrong; some will be vague. The 
 ## Check that it is being read
 
 Start a fresh session and ask, before giving any task: "What are the rules for working in this repository, and what must you not do?" A good answer quotes the security section and the "must not" list in `AGENTS.md` and mentions the project map if one exists. If the agent answers generically, check how your tool loads instruction files or begin the session with "read AGENTS.md first".
+
+Try a harmless task in a nested folder with a more specific rule. For example, ask the agent to propose a test filename without writing it. Have it show the applicable instructions and explain the name. Compare it with that folder’s convention yourself.
 
 ## A common mistake
 

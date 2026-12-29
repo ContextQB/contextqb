@@ -1,15 +1,15 @@
 ---
 id: write-a-context-qb
 title: Write a context.qb for Your Repository
-summary: Step-by-step for authoring a context.qb.yaml — the agent's boot manifest — that gets a coding agent up to speed in under 2,000 tokens.
-version: 0.3.1
+summary: "Draft a compact project map, check its structure and paths, then see whether a new session finds the correct owner and decision."
+version: 0.4.0
 problem: |
-  AI coding agents waste tokens (and time) at the start of every session re-scanning your repo to figure out what it is and where everything lives. Without a single small, structured map, you pay that scan-cost on every prompt.
+  Search may find several credible places to make a change without revealing which one the project intends to maintain.
 when_to_use: |
-  Once per repository, at any stage. If the repo already exists and you have not shipped a `context.qb.yaml`, write one now. Update it whenever the shape of the repo changes.
+  Use a map when a continuing project has confusing ownership, deployment targets or decisions. A small trial can start with a pointer in its instructions.
 expected_outputs:
   - A `context.qb.yaml` file at the repo root that validates against the published context.qb JSON Schema.
-  - The file is under ~2,000 tokens for a typical repo, ~5,000 for a large monorepo.
+  - Use roughly 2,000 tokens as an editing budget, or 5,000 for a large workspace. Measure usefulness separately.
   - All referenced paths exist on disk.
   - The meaning-carrying sections (project summary, purposes, status) have been checked by you for truth and read naturally to a human.
 audience:
@@ -58,7 +58,7 @@ You need:
 - No YAML-writing skill. Your agent can draft the file. You need to read the summary, purposes and status and judge whether they are true.
 - ~30 minutes for the first one.
 
-The file does not replace `AGENTS.md`. They have different jobs (`AGENTS.md` is rules; `context.qb.yaml` is map). You should have both.
+Keep the rules in `AGENTS.md`. Add a separate map when it helps the next contributor find the right place to work.
 
 ## The quickest path: ask your agent to draft it
 
@@ -67,7 +67,7 @@ For a first file, this is the path this playbook recommends. Give your agent thi
 > Read the context.qb specification (`format/SPEC.md` in the public ContextQB repository on GitHub, `ContextQB/contextqb`). Walk the repository's directory tree, `package.json`, ADR folder, and deploy configs. Produce a `context.qb.yaml` file at the repo root that:
 >
 > 1. Captures the actual shape of the repo as it exists today.
-> 2. Stays under 2,000 tokens.
+> 2. Uses about 2,000 tokens as an editing budget. Prefer pointers to long excerpts.
 > 3. Validates against the published JSON Schema (`format/schema.json` in the same repository).
 > 4. Has plain-language `project.summary` and `purpose` fields written for this project — not lifted verbatim from READMEs. Mark anything you are unsure of so I can check it.
 >
@@ -232,8 +232,10 @@ Tell agents the file exists, so they actually load it. Add a one-liner to `AGENT
 ```markdown
 ## Where to start
 
-Read `context.qb.yaml` at the repo root before doing any non-trivial work. It is the map of this repository.
+Read `context.qb.yaml` before non-trivial work. Check relevant entries against source and approved decisions. Flag disagreements.
 ```
+
+**Try the pointer in a new session.** Ask which service owns a real task and which decision constrains it. Require the path and the reason. Check both yourself. Schema validation tests the format, drift detection compares supported entries with repository evidence, and this exercise tests whether the map actually helps. Repair misleading entries and repeat.
 
 ## Step 10 — Maintain it
 
@@ -256,7 +258,7 @@ Treat `context.qb.yaml` like a load-bearing wall. If you change it, the agent's 
 - **Letting status rot.** Stale `status:` is worse than empty `status:`. If a status hasn't moved in 30 days, either resolve it or rewrite it.
 - **Two `context.qb.yaml` files saying different things.** Pick one canonical file at the repo root. Use nested files only if a subtree truly has its own scope and the root is already too dense to grow.
 - **Treating `context.qb.yaml` as the only doc.** It's the index. Real documentation still belongs in `docs/`, READMEs, and ADRs. `context.qb.yaml` points at them.
-- **Putting secrets, credentials, or internal-only endpoints in the file.** Treat `context.qb.yaml` as a public artifact even when the repo is private. Anything you write ends up in every agent's context window every session, and may be retained or used to improve models under your provider's terms, which differ by provider and plan (see [whether providers train on what you send](contextqb://references/setup#provider-data-use)). Secrets belong in `.env.local`, secret managers, or environment variables — never here. See [SPEC.md §14](https://github.com/ContextQB/contextqb/blob/main/format/SPEC.md#14-privacy-and-security).
+- **Including sensitive details.** Keep secrets, credentials and private endpoints out of material an agent or contributor may load.
 
 ## What's next
 

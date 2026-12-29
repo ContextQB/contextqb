@@ -1,8 +1,8 @@
 ---
 id: security-drift-is-the-real-threat
 title: Security Drift Is the Real Threat
-summary: Most breaches come from changes that bypassed earlier protections, not from never having protections. A passing audit on Tuesday is not a passing audit on Friday. Continuous drift detection beats one-time hardening.
-version: 0.1.6
+summary: "A temporary exception can outlive its purpose. Recheck protections after changes to code, configuration or permissions."
+version: 0.1.7
 category: security
 audience:
   - novice-builder
@@ -46,7 +46,7 @@ agent_instructions:
 
 # Security Drift Is the Real Threat
 
-**Plain language:** Security is not a checklist you complete. It's a state you maintain — and it drifts every time someone (or something) changes the code.
+**Plain language:** A passing audit describes a particular version and setup. When either changes, check whether the protections still work.
 
 ## What it is
 
@@ -63,9 +63,9 @@ Each individual change looks safe. The drift is what they add up to.
 
 Drift is the real threat because:
 
-1. **Static audits go stale immediately.** The audit is a snapshot. The system mutates. By the time you act on the audit, you're acting on a description of the past.
-2. **New code rarely inherits old protections automatically.** Unless the architecture makes inheritance mechanical (a single middleware, a declared shape, a type system check), every new feature is a chance to forget.
-3. **The change pace is the threat.** Agentic dev makes change cheap. Cheap change without cheap verification produces fast drift.
+1. **Evidence has a scope.** A result remains useful until a relevant change calls it into question.
+2. **New paths need checks.** Confirm each new route uses the expected protection.
+3. **Exceptions can persist.** Give a temporary rate-limit exception an owner and expiry. After removal, repeat the check that demonstrates enforcement.
 
 So the centre of gravity for application security is not "do we have protections?" — it's "are our protections still in place against the system as it exists right now?"
 
@@ -79,7 +79,7 @@ Agentic systems amplify drift in three concrete ways:
 
 3. **The diff is not the right unit.** A diff that adds a public endpoint is small. A diff that removes an auth check is small. A diff that adds a third-party API key is small. None of these stand out next to a sea of trivial changes, but each is a posture change. The unit that matters is "what changed about our security shape" — not "what changed in the file system."
 
-The discipline this principle requires is to **declare the security shape explicitly** and check the system against it on every change. Declared shape + automated diff is the only way to keep up.
+Record the protections you rely on and repeat relevant checks after changes. Automate comparisons where that helps catch regressions.
 
 ## Minimum acceptable posture
 

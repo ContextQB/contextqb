@@ -2,7 +2,7 @@
 id: anti-spaghetti-review
 title: Anti-Spaghetti Review Prompt
 summary: A targeted prompt that runs the ContextQB anti-spaghetti checklist over a feature or codebase and produces a structured diagnostic document.
-version: 0.3.0
+version: 0.3.1
 audience:
   - founder
   - developer
@@ -17,7 +17,7 @@ variables:
 expected_output: |
   A Markdown document that evaluates each of the eight anti-spaghetti signals against the target scope, with evidence and a prioritised remediation plan.
 quality_standard: |
-  Every signal must be evaluated explicitly (present / partly / absent) with quoted evidence or a stated absence. Generic best-practice advice is not acceptable — only project-specific findings.
+  Report a verdict for every signal. Cite inspected files and evidence or name what prevented assessment.
 related:
   - anti-spaghetti
   - changing-software-without-losing-control
@@ -50,10 +50,10 @@ Evaluate only this scope. You may read other files to understand how it is used;
 
 For each of the eight anti-spaghetti signals listed below, produce a section in your output with:
 - Signal name.
-- Verdict: PRESENT / PARTLY PRESENT / ABSENT.
-- Evidence: quoted code with file paths and line numbers (or a stated absence).
+- Verdict: PRESENT / PARTLY PRESENT / ABSENT / NOT ASSESSED.
+- Name files examined and cite relevant lines. ABSENT requires a search of the relevant paths. Use NOT ASSESSED when coverage is insufficient and name the missing evidence.
 - Impact: in plain language, what this is costing or what it might cost.
-- Smallest viable fix.
+- For supported problems, propose the smallest viable fix. Treat writer counts and tracing time as leads. Explain the conflicting writes or confusing path before calling either a defect.
 
 The eight signals are:
 
@@ -78,5 +78,5 @@ Write the report to {{OUTPUT_PATH}} and do not change any other file. Then reply
 
 ## How to read the output
 
-- If three or more signals are PRESENT, you have a structural problem, not a bug.
+- Look for a demonstrated effect, such as two writers undoing each other’s changes. The number of signals alone cannot establish the cause.
 - Pair this output with [`refactor-planning`](contextqb://playbooks/refactor-planning) before approving any code change.

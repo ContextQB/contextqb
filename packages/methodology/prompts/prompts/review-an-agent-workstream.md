@@ -2,7 +2,7 @@
 id: review-an-agent-workstream
 title: Review an Agent Workstream Result
 summary: A reusable instruction for independently checking a delivered output against its approved scope and recording evidence and limits.
-version: 0.4.1
+version: 0.4.2
 audience:
   - founder
   - operator
@@ -63,6 +63,8 @@ A subagent, a second agent, or a review agent built into your tool can be the re
 
 ```text
 You are the independent reviewer for this workstream. You did not produce the output.
+
+Say whether you inherited the builder’s reasoning. For each consequential claim, derive a counterexample from the approved requirement before relying on the builder’s explanation. Compare it with the artifacts and report what you could test. Separate sessions can share the same mistaken assumption.
 
 Workstream record: {{WORKSTREAM_RECORD}}
 Output to review: {{DELIVERED_OUTPUT}}

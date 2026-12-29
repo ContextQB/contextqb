@@ -1,8 +1,8 @@
 ---
 id: refactor-with-duplicates
 title: Refactor With Duplicates, Not Overwrites
-summary: When changing how existing code works, build the new version next to the old one and switch the places in your code that use it over one at a time — never let an agent overwrite working behaviour in place. The duplicate is the safety net; deletion is the last step, not the first.
-version: 0.3.0
+summary: "For a risky refactor, migrate callers gradually and retire the old path on evidence. A small, tested edit can stay in place."
+version: 0.3.1
 category: maintainability
 audience:
   - novice-builder
@@ -22,10 +22,10 @@ anti_patterns:
   - A refactor and a behaviour change land in the same commit, so neither can be reviewed or reverted independently.
   - The duplicate ships to production permanently because nobody scheduled the deletion.
 agent_instructions:
-  - When asked to refactor working code, create the new implementation alongside the old one. Do not overwrite the old one in place.
+  - Use parallel implementations when losing the old behavior would be costly. For a small reversible change with a focused check, edit in place.
   - Migrate call sites one at a time, verifying behaviour after each migration.
   - Delete the old implementation only after the new one is verified in real use, and say so explicitly when you do.
-  - If you catch yourself overwriting working code, stop and propose the duplicate-first path instead.
+  - When two versions coexist, name the owner, current version and evidence required to remove the old one.
 related:
   - anti-spaghetti
   - architectural-hardening-loop
@@ -43,15 +43,15 @@ related:
 
 # Refactor With Duplicates, Not Overwrites
 
-**Plain language:** When you change how working code works, don't let anyone — especially an agent — erase the old version before the new one is proven. Build the new thing next to the old thing. Switch the places in your code that use it over to the new version one at a time. Delete the old thing last.
+**Plain language:** You can rename a private helper in place when the change is easy to undo and covered by tests. Replacing a billing calculation calls for a way back while you compare results.
 
 The things being moved are parts of the code, not people. A **call site** is one place in the code that uses the module — for example, the checkout page calling the billing calculation. Moving people gradually onto a new behaviour is a different technique (a feature flag or staged rollout), covered below under "What this is not."
 
 ## What it is
 
-A refactor changes the shape of code while keeping its behaviour. The dangerous way to do it is in place: open the file, rewrite the guts, hope. The safe way is with duplicates: the old implementation keeps running while the new one is built beside it, call sites migrate one at a time, and the old one is deleted only when nothing depends on it.
+A refactor changes the structure while preserving behavior. When two versions will coexist, give the migration an owner. Agree which version handles real work and what evidence permits deletion.
 
-The sequence is always the same four steps:
+For a gradual migration, use four steps.
 
 1. **Duplicate.** Create the new module next to the old one. Nothing breaks, because nothing moved.
 2. **Migrate.** Switch call sites — the places that use the old module — to the new one, one at a time. The system works after every single step.
@@ -66,7 +66,7 @@ Agents default to overwriting. The easiest place to put a rewritten function is 
 
 1. **Agents are confident.** The rewritten version looks cleaner and the agent will say so. "Looks cleaner" is not "behaves the same."
 2. **Overwrites are invisible in chat.** The agent reports "refactored the module." What actually happened — including any behaviour that silently changed — lives in a diff you now have to read line by line.
-3. **Git is not a migration strategy.** `git reset --hard` rescues you when the overwrite is caught immediately. It does nothing for the overwrite that shipped Tuesday and broke a workflow on Friday.
+3. **Git and migration serve different purposes.** A commit preserves a tracked version. It cannot recover unrelated unstaged edits or undo a billing transaction. Test the migration and recovery path separately.
 
 Duplicates turn an agent's rewrite impulse into a safe sequence. The old code stays live as the reference implementation — the executable specification the new one must match. Review becomes a comparison instead of an act of faith.
 
@@ -98,7 +98,7 @@ Concretely:
 
 You can claim this principle if all of the following hold:
 
-1. **No in-place rewrites of working code.** Refactors of live behaviour go through duplicate → migrate → verify → delete.
+1. **Match the method to the risk.** A tested reversible edit can stay in place. For a risky migration, keep a recovery path and a named owner until retirement.
 2. **Deletions are their own change.** Removing the old implementation is a separate commit (or PR) from building the new one.
 3. **Call sites migrate incrementally.** Each migration is small enough to revert on its own.
 4. **Duplicates carry an expiry.** Each has a named owner and a deletion condition ("delete when checkout-flow runs on the new path for a week"), recorded where it will be seen — if you keep a workstream record, as an item in its outstanding-items register ([Run an Agent Workstream](contextqb://playbooks/run-an-agent-workstream), Step 5), not in someone's memory.
@@ -111,7 +111,7 @@ Use [Changing Software Without Losing Control](contextqb://guides/changing-softw
 
 **Anti-Spaghetti** — Spaghetti is what accretes when every change is a bolt-on or an in-place tangle. This principle is the remediation motion that anti-spaghetti's checklist detects the need for.
 
-**Failure Modes** — An in-place overwrite is the failure mode. Duplicates are the designed response: the failure of the new path leaves the old path standing.
+**Failure Modes** — Losing the only working version is one risk. Letting two versions drift indefinitely is another.
 
 **Machine-Verifiable Substrate** — Verifiers are what make "verify" real. Types, tests, and schemas are how you prove the duplicate matches the original before the original goes away.
 

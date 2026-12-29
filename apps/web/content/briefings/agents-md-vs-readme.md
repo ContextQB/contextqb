@@ -1,8 +1,8 @@
 ---
 id: agents-md-vs-readme
 title: AGENTS.md vs. README.md
-summary: They sit at the same spot in the repo and look like siblings, but they answer different questions for different readers. The README is the human's front door; AGENTS.md is the agent's operating manual. A repo that confuses them serves neither.
-version: 0.2.0
+summary: "Give people a way into the project and agents instructions for the working folder. Check which rule actually applied."
+version: 0.2.1
 audience:
   - novice-builder
   - founder
@@ -31,18 +31,18 @@ The README tells a human what this project is. `AGENTS.md` tells an agent how to
 
 ## The fundamental difference
 
-A README is read **once, by a person, deciding whether to care.** It earns its place with a pitch: what the project is, why it exists, how to install it, where to learn more.
+People often start with the README to understand the project and return for setup instructions. An agent can use those instructions too.
 
-`AGENTS.md` is read **at the start of every session, by a machine, deciding what to do.** It earns its place with constraints: the naming rules, the package boundaries, where state lives, what the agent must not do, and where to look next.
+Use `AGENTS.md` for working rules and boundaries. A tool may load it automatically, select a more specific file or require an explicit pointer.
 
-The tells are different too. A good README has a logo and a quickstart. A good `AGENTS.md` has a banned-filenames list.
+Keep each command in one maintained location. Point both readers there so a change to the test command only needs one edit.
 
 ## Side-by-side
 
 |                  | README.md                              | AGENTS.md                                                                                                              |
 | ---------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | **Reader**       | A human browsing the repo              | An agent about to edit the repo                                                                                        |
-| **Read when**    | Once, at discovery                     | Every session, at boot (many tools load it automatically)                                                              |
+| **Read when**    | At discovery or whenever setup changes | When applicable instructions are loaded or requested                                                                   |
 | **Voice**        | Inviting, outward-facing               | Direct, second person, operational                                                                                     |
 | **Content**      | What and why; install; links           | How to work here: rules, boundaries, prohibitions                                                                      |
 | **Failure mode** | Out of date → a human is mildly misled | Out of date → an agent confidently builds wrong                                                                        |
@@ -52,13 +52,13 @@ The tells are different too. A good README has a logo and a quickstart. A good `
 
 Keep both, small, and cross-linked. The README points at `AGENTS.md` for contributors using agents; `AGENTS.md` points at the README for the product pitch and at the deeper docs for the rules. What neither should do is contain the other: a README with a "Rules for AI" appendix nobody maintains is worse than a two-line pointer to a real `AGENTS.md`.
 
-And neither replaces the map. The README is the front door, `AGENTS.md` is the operating manual, and [`context.qb.yaml`](contextqb://principles/context-quarterback-the-onboarding-map) is the play-sheet the agent boots from. Three small files, three jobs.
+When navigation becomes difficult, a [project map](contextqb://principles/context-quarterback-the-onboarding-map) can point to the owner and decision.
 
 ## The deeper reason
 
-Little of a session carries into the next one. Some tools keep notes of their own ([what agents keep](contextqb://references/setup#agent-memory)), but that memory is partial and belongs to the tool; the agent mostly starts from the files it is pointed at. The README was never designed for that reader.
+[Saved notes](contextqb://references/setup#agent-memory) may outlive a session. Check them against current rules.
 
-The same mechanics make `AGENTS.md` unusually powerful — and unusually dangerous when it's wrong. Because the root instruction file is read at the start of every session (and, in at least one tool, read again after the conversation is compacted), a stale rule in `AGENTS.md` is the most durable mistake a project can carry. When a rule changes, change the file the same day. [`documentation-as-architecture`](contextqb://principles/documentation-as-architecture) is the principle: in an agentic project, the operating instructions are load-bearing, so they get their own file with its own conventions. [Set Up AGENTS.md for Your Project](contextqb://playbooks/set-up-agents-md) is the playbook.
+In the working directory, ask for the applicable test command and its source. If the agent quotes the root instructions but the package has a different rule, resolve that conflict before using the result. Keep the rule and its pointer current as part of [Documentation as Architecture](contextqb://principles/documentation-as-architecture).
 
 ## See also
 

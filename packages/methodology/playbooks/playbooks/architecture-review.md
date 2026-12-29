@@ -2,7 +2,7 @@
 id: architecture-review
 title: Ask an Agent for a Comprehensive Architecture Review
 summary: How to commission a real architectural review from an agent — not a list of nitpicks, but a structured assessment with findings, risks, and a remediation plan.
-version: 0.2.0
+version: 0.2.1
 problem: |
   "Review my code" produces a list of small comments. What you actually want is a structural assessment of the system as a whole.
 when_to_use: |
@@ -51,7 +51,7 @@ Use a session that did not build the code: a fresh session, a second agent, or a
 > Read the repository. For a non-trivial repository, start from `context.qb.yaml` (or the project's map) to list the surfaces, then read selectively rather than every file. If you are permitted to run commands, run the project's verifier commands (type check, lint, tests, build) before writing, and record each command and its exit status in Current state; if you are not, say so there. Produce a document with these sections, in order:
 >
 > 1. **Executive summary.** 3–5 bullets, plain language.
-> 2. **Current state.** A description of the architecture as it actually exists. Use real file paths. Identify the major surfaces and how they relate.
+> 2. **Current state.** Compare the map with workspace files, entry points and deployment configuration. Add omitted components to the inventory and flag mismatches. List what you inspected, sampled (how and why) and could not see. Cite paths and relationships. Limit conclusions to that coverage.
 > 3. **Findings.** Group by severity (Critical / Important / Minor). For each finding, include: the file or files involved, a short description of the problem, evidence quoted from the code, and the ContextQB principle it violates ([`separation-of-concerns`](contextqb://principles/separation-of-concerns), [`modularity`](contextqb://principles/modularity), etc.).
 > 4. **Risks.** What becomes more expensive if nothing changes? Be concrete: which features are about to become hard.
 > 5. **Recommendations.** Ordered by impact. For each, name the principle it advances, the surface it touches, and the estimated risk.
@@ -60,7 +60,7 @@ Use a session that did not build the code: a fresh session, a second agent, or a
 >
 > Be specific. Quote code. Use file paths. Do not write code in this document. Do not summarise the document at the end — it ends with the implementation plan.
 >
-> Make and state any reasonable assumptions you need.
+> Label assumptions only for reversible drafting choices. Mark missing evidence, approvals and unobserved results unknown. Complete unaffected sections and name the observation needed for each blocked conclusion.
 
 ## How to read the output
 

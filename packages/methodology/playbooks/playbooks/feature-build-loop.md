@@ -1,17 +1,17 @@
 ---
 id: feature-build-loop
 title: Run a Feature Build Loop From an Approved Plan
-summary: A planner-executor loop that turns the seven-section feature brief from the feature-planning playbook into shipped code, with each section verified against the actual implementation before the next tranche begins.
-version: 0.7.0
+summary: "Choose how much of an approved feature to delegate. Use focused checks for reversible work and independent review for a governed build."
+version: 0.8.0
 problem: |
-  An approved feature plan does not ship itself. Letting an agent execute the plan top-to-bottom in one session reproduces every failure mode the plan was supposed to prevent — the agent picks the easiest place to put each line, edge cases get acknowledged but not handled, and "done" means "the agent said so."
+  A change can pass its own tests yet miss the agreed outcome. Choose evidence and review boundaries before deciding how much work to delegate.
 when_to_use: |
-  After the feature-planning playbook has produced an approved feature brief, and before any code is written. The brief is the input contract. If you do not have an approved brief yet, run feature-planning first.
+  Use the small path for a reversible change with a clear check. Use the governed loop when risk or project rules call for a full plan and independent review.
 expected_outputs:
   - A working feature whose behaviour matches the approved brief, end to end.
-  - A tranche history log showing what was built, what drifted, what was rolled forward, and what was learned.
-  - A status-tracked version of the original brief, with each of its seven sections marked VERIFIED against the actual implementation.
-  - A feature contracts entry listing the public surface the feature now exposes (types, state shape, orchestrator entry point) for future agent sessions to respect.
+  - For the governed path, a history showing what was built, checked and carried forward.
+  - For the governed path, the approved seven-section brief with verification status and evidence.
+  - A record of new public contracts where applicable.
 audience:
   - novice-builder
   - founder
@@ -59,15 +59,11 @@ This playbook is the executor for the artifact produced by [`feature-planning`](
 
 Choose the path below before preparing a full brief. The governed loop starts from an approved seven-section feature brief and an explicit "Implement plan as written" approval. [Plan a Feature Before Letting the Agent Code](contextqb://playbooks/feature-planning) supplies the format for either path.
 
-## Why one-shot execution fails the plan
+## How much work can one session take on?
 
-You wrote the plan to prevent three failure modes. A single-session execution reproduces all three:
+An agent can implement a complete change and run meaningful checks in one session. For a local label change, ask it to find the right screen, change the label and show the result. Let it correct mistakes inside the brief. A change to who can see a customer record calls for stronger evidence, including a denied request and an independent review.
 
-- **Plan amnesia.** The agent reads the plan, starts coding, and by file three has stopped re-checking it. The plan becomes background noise.
-- **Edge-case theater.** "Edge cases and risks" gets acknowledged in chat ("yes, I'll handle empty state") and never lands in code. The agent self-reports completion against the plan without anyone walking the actual implementation.
-- **Scope creep into out-of-scope.** While implementing one section, the agent notices something adjacent that "would be quick" and ships it anyway. The "Out of scope" list is the first casualty.
-
-The build loop is designed to defend against all three.
+Set checkpoints by consequence. Between them, delegate only as much as this agent has shown it can check. Stop affected work for missing authority, conflicting requirements or evidence that cannot settle a consequential decision.
 
 ## When to use the loop, and when not
 
@@ -107,9 +103,9 @@ This section is the one shared description of how a governed loop works. The [ar
 
 - **Planner.** Reasons about the plan. Defines tranches. Never executes code changes.
 - **Executor.** Implements one tranche. Preserves existing behavior outside the tranche scope. Reports completion in a structured format. Never self-certifies.
-- **Verifier.** Checks the completed tranche against the plan and the actual code, in a context that did not produce it. In this playbook the planner, started fresh, does the verifying; the executor never does.
+- **Verifier.** Checks the completed tranche against the plan and the actual code, in a context that did not produce it. In this playbook the independent planner reviews the executor’s work.
 
-What matters is separation of _role and context_, not separate app windows. In a tool with subagents or parallel lanes ([which tools describe them](contextqb://references/tools#agentic-ides)), the planner can run in your main session, hand each tranche to an executor subagent or lane, and have a fresh session or subagent verify. If you run planning, execution and verification in the same context, the loop collapses into single-shot execution.
+What matters is separation of _role and context_, not separate app windows. In a tool with subagents or parallel lanes ([which tools describe them](contextqb://references/tools#agentic-ides)), the planner can run in your main session, hand each tranche to an executor subagent or lane, and have a fresh session or subagent verify. A self-check can demonstrate behavior. It cannot provide the independent judgment required by this governed loop.
 
 **Independence.** A verifier counts as independent only when it did not produce the work and is given the plan (or audit), the governance record (the status-tracked brief and its tranche log, described below) and the actual artifacts. The executor's completion report is a claim for the verifier to test, not evidence. A different model can add variety to verification; it does not by itself make it independent. [Review an Agent Workstream Result](contextqb://prompts/review-an-agent-workstream) is a ready-made independent-review prompt.
 
@@ -177,7 +173,7 @@ Cross-reference: [`refactor-planning`](contextqb://playbooks/refactor-planning) 
 
 ## Verification — walking the seven sections
 
-Verification is the step that turns the plan from a one-time artifact into a contract. The planner, in a fresh session, walks the plan before any new tranche is planned. Every pass includes the Goal and Out-of-scope walks and every section the tranche could have affected. For a section the tranche did not touch, the planner may carry forward its earlier result, saying so and why it still applies. Before the feature is accepted, every one of the seven sections has a current result:
+Verification is the step that turns the plan from a one-time artifact into a contract. The planner, in an independent context, walks the plan before any new tranche is planned. Every pass includes the Goal and Out-of-scope walks and every section the tranche could have affected. For a section the tranche did not touch, the planner may carry forward its earlier result, saying so and why it still applies. Before the feature is accepted, every one of the seven sections has a current result:
 
 1. **Goal walk.** Open the feature. Use it as the person it is for would, with representative data. Does that person achieve the Goal sentence and the need behind it? An agent that can drive a browser can walk the flow and report what it saw, but your own use of the feature is the standard. If yes, mark Goal `SHIPPED` (only `VERIFIED` after every other section is also clean). If something the brief agreed gets in the way, see "Plan revisions" below.
 2. **Surfaces walk.** Diff the tranche against the surfaces named in the plan. Any file changed outside the named surfaces is unauthorized — surface it as a finding, decide whether to revert or to revise the plan.
@@ -200,7 +196,7 @@ Use can also show the plan is wrong while every check, and even the Goal sentenc
 When this happens:
 
 1. **Stop the affected work.** Do not silently roll forward, and do not patch around agreed behavior. Silent roll-forward turns the plan into a fiction — and a fiction is worse than no plan, because future agents will read it as truth.
-2. **Return to feature-planning.** Revise the affected sections of the brief. Strike through revised lines (`~~old~~ new`) for substantive changes. If one line has been revised several times, move its history to a short revision history table near the top of the brief, one Date / Event row per change. Mark the change in the tranche history log with the rationale. When the trigger came from use, record what the person attempted, what happened, the passing result against the old requirement (keep it; it is still true) and the decision that belongs to the owner. Carry forward the checks whose claims still apply.
+2. **Return to feature-planning.** Revise the affected sections of the brief. Keep the current rule first. Label proposals pending until approved, then put the new rule first and label the earlier rule superseded. If one line has been revised several times, move its history to a short revision history table near the top of the brief, one Date / Event row per change. Mark the change in the tranche history log with the rationale. When the trigger came from use, record what the person attempted, what happened, the passing result against the old requirement (keep it; it is still true) and the decision that belongs to the owner. Carry forward the checks whose claims still apply.
 3. **Re-approve.** "Implement revised plan as written" — the contract is amendable, but only deliberately. A change to the Goal, the promise or the architecture goes through this same approval and log. Work the revision does not affect continues under the existing approval.
 4. **Resume the loop** with the revised brief as the new input.
 
@@ -217,8 +213,8 @@ Staff can find an item anywhere in the catalogue by name.
 
 ## 4. State plan — PROPOSED REVISION (awaiting approval)
 
-~~The screen loads the whole catalogue and searches it on screen.~~
-The catalogue store remains the source of truth for every item. A search asks
+Current: The screen loads the whole catalogue and searches it on screen.
+Proposed, pending approval: The catalogue store remains the source of truth for every item. A search asks
 the store for matching items and returns them in bounded pages.
 Owner of the current search text and the displayed page of results: the search
 screen. It never holds a copy of the whole catalogue.
@@ -315,7 +311,7 @@ After this turn returns, hand the Tranche 1 spec to a **separate executor sessio
 
 ## Prompt 2 — Loop continuation (recurring)
 
-Use this for every cycle after Tranche 1 has been executed. Run it in a **fresh planner session** — not the session that planned the previous tranche, and never the session that executed it.
+Use this after each governed tranche. Give a verifier who did not produce the change the current brief, actual artifacts and relevant evidence. Reuse a suitable independent context when it remains current. Start fresh if obsolete assumptions persist.
 
 > If your tool has a planning or read-only mode, use it for this turn.
 >
@@ -392,7 +388,7 @@ After this turn returns, hand the next tranche to a fresh executor session.
 
 ## The executor session — completion-reporting contract
 
-The executor never plans the next tranche and never verifies its own work. Its job is to implement the given tranche and report completion in a format the planner can verify against the seven plan sections. Require this structure in every executor reply:
+The executor implements the agreed tranche, runs applicable checks and reports evidence. It can support SHIPPED. The independent verifier decides whether the governed work earns VERIFIED. Leave the next tranche to the planner. Ask for this report:
 
 > ```
 > ## Plan sections advanced

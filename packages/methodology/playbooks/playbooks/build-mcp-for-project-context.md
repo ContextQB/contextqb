@@ -2,7 +2,7 @@
 id: build-mcp-for-project-context
 title: Build an MCP for Reusable Project Context
 summary: Turn the prompts, principles, and standards your project relies on into an MCP server so any agent in any tool can pull them in.
-version: 0.2.1
+version: 0.2.2
 problem: |
   Project context — naming conventions, architectural decisions, prompts — lives in scattered Markdown files. An agent with access to your workspace can read them, but each tool, project and person has to find them, and copies drift apart. An MCP server makes the same content addressable and consistently delivered across tools, projects and people.
 when_to_use: |
@@ -92,6 +92,8 @@ Resist the urge to add embeddings, AST parsing, or repo analysis on day one. The
 ## Step 5 — Document the integration
 
 Add example configurations for at least one current MCP-aware client. Client configuration shapes differ and change; the dated [MCP client configuration reference](contextqb://references/setup#mcp-clients) records the documented shape for the clients ContextQB has checked. Keep tokens and other secrets out of any example you commit.
+
+**Test the intended client.** Name the person who maintains the content. Have them identify a known revision and one expected passage. In the client, call the intended tool or read the resource. Compare the returned passage and revision with the owner’s record. Request a missing item and verify an explicit absence or error. If the revision is unavailable, report that limitation instead of claiming freshness.
 
 ## Step 6 — Distribute
 

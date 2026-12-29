@@ -1,8 +1,8 @@
 ---
 id: skills-mcp-and-agents-md
 title: Skills vs. MCP vs. AGENTS.md
-summary: Three ways to give an agent context that lasts beyond one chat. AGENTS.md holds the rules every session follows. A skill holds a procedure the agent loads only when it is needed. An MCP server serves shared content or actions to any compatible tool. Choose by when the context is needed and who needs it, not by how much of it there is.
-version: 0.1.1
+summary: "Check which instruction loaded, which skill was selected and which authorized MCP operation actually returned a result."
+version: 0.1.2
 audience:
   - novice-builder
   - founder
@@ -28,7 +28,7 @@ related:
 
 ## The one-line answer
 
-`AGENTS.md` holds the rules every session should follow. A **skill** holds a procedure the agent loads only when it is needed. An **MCP server** serves content or actions to any compatible tool, across projects and people. Most projects need the first, many benefit from the second, and some need the third.
+An instruction file records rules. A skill describes a procedure. MCP exposes tools or resources. Discovery only shows availability. Ask which rule applied, whether the skill ran and what the authorized operation returned. For a booking limit, compare the returned passage and revision with the current policy.
 
 ## The three, in plain terms
 
@@ -40,14 +40,14 @@ related:
 
 ## Side-by-side
 
-|                        | `AGENTS.md`                                  | Skill                                                              | MCP server                                                         |
-| ---------------------- | -------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| **Loaded when**        | At the start of every session, in many tools | When invoked, or when its description matches the task             | When the agent calls one of its resources or tools                 |
-| **Good for**           | Rules and boundaries that always apply       | Procedures you repeat, on demand                                   | Content or actions shared across tools, projects or people         |
-| **Lives in**           | Your repository                              | Your repository or your user profile, per tool                     | A separate program, local or hosted                                |
-| **Works across tools** | Where the tool reads it                      | Where the tool supports the format                                 | Any MCP-aware client                                               |
-| **Setup**              | Write one file                               | Write one folder or file per skill                                 | Build or install a server, then configure each client              |
-| **Trust**              | You review it like any project file          | Skills can bundle scripts the agent may run: review them like code | Code your agent trusts: check what it can reach and who can use it |
+|                        | `AGENTS.md`                                | Skill                                                              | MCP server                                                         |
+| ---------------------- | ------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| **Loaded when**        | When the tool picks up the applicable file | When selected and loaded                                           | When a supported operation returns content                         |
+| **Good for**           | Rules and boundaries that always apply     | Procedures you repeat, on demand                                   | Content or actions shared across tools, projects or people         |
+| **Lives in**           | Your repository                            | Your repository or your user profile, per tool                     | A separate program, local or hosted                                |
+| **Works across tools** | Where the tool reads it                    | Where the tool supports the format                                 | Any MCP-aware client                                               |
+| **Setup**              | Write one file                             | Write one folder or file per skill                                 | Build or install a server, then configure each client              |
+| **Trust**              | You review it like any project file        | Skills can bundle scripts the agent may run: review them like code | Code your agent trusts: check what it can reach and who can use it |
 
 ## How to choose
 
@@ -61,7 +61,7 @@ The amount of context does not decide this; when it is needed and who needs it d
 
 ## Trust is different for each
 
-A wrong line in `AGENTS.md` misleads every session until someone fixes it, so review changes to it. A skill is instructions first; loading it does not run anything. But a skill can bundle scripts and tell the agent to run them when needed, subject to your tool's permission settings — so read a skill, scripts included, before you install someone else's. An MCP server is code your agent trusts and whose output lands in its context. Before connecting a remote server, find out its access policy: intentionally public, read-only content may be open to anyone, while protected data and actions need authentication and authorization. The [MCP project audit](contextqb://audits/mcp-project) checks a server against that policy.
+A wrong line in `AGENTS.md` can mislead sessions that load it until someone fixes it, so review changes to it. A skill is instructions first; loading it does not run anything. But a skill can bundle scripts and tell the agent to run them when needed, subject to your tool's permission settings — so read a skill, scripts included, before you install someone else's. An MCP server is code your agent trusts and whose output lands in its context. Before connecting a remote server, find out its access policy: intentionally public, read-only content may be open to anyone, while protected data and actions need authentication and authorization. The [MCP project audit](contextqb://audits/mcp-project) checks a server against that policy.
 
 ## See also
 

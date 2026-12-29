@@ -2,7 +2,7 @@
 id: architectural-hardening-loop
 title: Run an Architectural Hardening Loop on a Drifted Codebase
 summary: A repeating planner-executor loop that converges an AI-built codebase back toward governed architectural invariants — without a rewrite, and without trusting an agent's own claim that work is done.
-version: 0.3.0
+version: 0.3.1
 problem: |
   Codebases built across hundreds of agent sessions drift away from their own foundations. A one-shot audit cannot hold — the next 100 turns will undo it. You need a continuous loop that hardens the system faster than entropy returns to it.
 when_to_use: |
@@ -326,7 +326,7 @@ After this turn returns, hand the next tranche to a fresh executor session.
 
 ## The executor session — completion-reporting contract
 
-The executor never plans the next tranche and never verifies its own work. Its job is to implement the given tranche and report completion in a format the planner can verify against. Require this structure in every executor reply:
+The executor runs checks and reports evidence. The independent reviewer determines VERIFIED and the planner chooses the next tranche. Ask for this report.
 
 > ```
 > ## Completed
@@ -367,6 +367,8 @@ The loop has done its job when:
 - Where tranches changed behavior people rely on, a representative attempt at the ordinary task succeeds. Closed items and passing checks alone do not show this.
 
 A rule waiting for the owner's decision does not keep the loop running. It stays open in its audit entry, and the rest of the work can still converge.
+
+Stop repeating a pass when it finds no consequential change or returns to the same unresolved dependency without new evidence. Record the affected item as open, name its owner and state what decision or new observation would justify resuming it. Continue independent work that still has a useful check.
 
 At that point, the loop becomes a maintenance cadence: one tranche when a new symptom appears, not a continuous program. The invariants document is what keeps the codebase converged between cycles.
 

@@ -2,7 +2,7 @@
 id: repo-readiness
 title: Repo Readiness Audit
 summary: A quick audit for a newly-prepared repo — does it have the boundaries, naming, and orchestration story it needs before the first feature ships?
-version: 0.3.0
+version: 0.3.1
 audience:
   - novice-builder
   - founder
@@ -63,17 +63,17 @@ It checks the footprint the [foundation playbook](contextqb://playbooks/new-proj
 
 > You are auditing whether this repository is ready for sustained AI-assisted development. Read the top-level structure, `AGENTS.md`, `context.qb.yaml` if it exists, package or folder READMEs, and any architecture documentation. First state whether this is a local experiment or a continuing or shared project, and why. Judge every gap by the mistake it could cause for that kind of project.
 >
-> Do the mechanical checks first (sections 2, 4 and 5), then spend your judgment on boundaries and orchestration (sections 3 and 6).
+> Inspect each command and target before running anything. Run only authorized, suitable checks with safe data. If permission, target or effects are uncertain, mark that check UNKNOWN and name the evidence needed. Start with sections 2, 4 and 5.
 >
 > Produce a Markdown document with these sections:
 >
 > 1. **Executive summary.** 3–5 bullets.
-> 2. **Verification check.** Name the commands that typecheck, lint, format-check and test this project (whichever exist, and say which are missing). Run each and report its exit status. If `context.qb.yaml` exists, validate it against the published schema. Run the drift check where the project already uses one. Report each result and explain any missing check or map in terms of what it could cause.
+> 2. **Verification check.** Name the available type, lint, formatting and test commands. Include schema validation for an existing map and any established drift check. Report the target and exit status of each permitted run. Distinguish missing checks from unrun checks and explain their impact.
 > 3. **Package boundary check.** For a multi-package repo, state each package's single responsibility (from its README) and flag any package with no README, an ambiguous responsibility, or overlapping responsibility with another package. For a single app, do the same for its top-level folders, using wherever the project documents them.
 > 4. **Naming check.** Scan for `utils.ts`, `helpers.ts`, `misc.ts`, `manager.ts`, `common.ts`, `lib.ts` at unscoped paths, and their equivalents in the project's languages (for example `utils.py` or `helpers.go`). Flag each occurrence.
 > 5. **Documentation check.** Confirm that a README at the repo root and `AGENTS.md` exist with meaningful content. For a continuing or shared project, also check for `context.qb.yaml`, a naming conventions document or section, package or folder boundary documentation, and a decision record for each real structural decision a future reader might question. For each missing item, say what mistake its absence could cause.
 > 6. **Orchestration check.** Confirm there is a documented answer to "where do workflows live?" for at least one example user flow.
-> 7. **Agent instructions check.** Confirm `AGENTS.md` covers naming, boundaries, security boundaries (what the agent must never do without approval) and out-of-scope behaviour, and tells the agent to read `context.qb.yaml` where one exists. Confirm the agent tool's permission settings enforce those security boundaries and that a recoverable checkpoint of the project exists.
+> 7. **Agent instructions check.** Confirm `AGENTS.md` covers naming, boundaries, security boundaries (what the agent must never do without approval) and out-of-scope behaviour, and tells the agent to read `context.qb.yaml` where one exists. Confirm the agent tool's permission settings enforce those security boundaries and that a recoverable checkpoint of the project exists. If settings are unavailable, mark permissions UNKNOWN and request a redacted view of the effective controls or an authorized harmless demonstration. Identify the checkpoint and the work it excludes.
 > 8. **Blocking findings.** Gaps that could cause a meaningful mistake in the next feature work, such as missing permission settings, no recoverable checkpoint, or missing orientation that would mislead a continuing project.
 > 9. **Non-blocking suggestions.** Improvements that can wait, including infrastructure this project does not need yet.
 >

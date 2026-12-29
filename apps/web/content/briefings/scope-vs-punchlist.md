@@ -1,8 +1,8 @@
 ---
 id: scope-vs-punchlist
 title: Scope vs. Punchlist
-summary: A scope is the contract you write before the build; a punchlist is the remediation list you write at the end of one. Most working records that steer a build are scopes; true punchlists are rare. Naming yours correctly is what keeps the archive navigable.
-version: 0.3.1
+summary: "Agree on the outcome, limits and check before work begins. Track remaining corrections separately as you find them."
+version: 0.3.2
 audience:
   - operator
   - developer
@@ -28,9 +28,9 @@ related:
 
 ## The one-line answer
 
-**If this is your first project:** write a scope before the agent builds anything. You may never need a punchlist.
+**For a reversible trial**, one sentence can be enough. “Change only the local booking label to ‘Places’ and show me the form with the new label.” Use a fuller plan for consequential changes or when project rules require one.
 
-A **scope** is written before the work: what we're building, what it touches, what's out of bounds. A **punchlist** is written near the end: the specific defects between "it works" and "it's done." If the document exists before the build, it's a scope. If it exists because the build almost passed inspection, it's a punchlist.
+The **scope** records the agreement. A **punchlist** records specific corrections needed to meet it. Classify each by its purpose, even when both appear in the same file.
 
 ## The construction origin
 
@@ -39,13 +39,13 @@ Both terms come from construction, and the construction meaning is the whole poi
 - The **scope** (scope of work) is agreed before anyone picks up a tool. It says what will be built, what it will and won't include, and what risks are accepted.
 - The **punchlist** is the walk-through at the end: the door sticks, the paint is thin by the window, the outlet in the hall is dead. Small, specific, verifiable items between "substantially complete" and "done."
 
-A pre-build remediation list is a contradiction. A post-build plan is a scope for the _next_ build.
+A project may already have corrections to make when a new feature begins. Keep those separate from the agreement about the new work.
 
 ## Side-by-side
 
 |                  | Scope                                           | Punchlist                                      |
 | ---------------- | ----------------------------------------------- | ---------------------------------------------- |
-| **Written**      | Before the work starts                          | At the end, when the work is nearly done       |
+| **Written**      | Before the affected work starts                 | As specific gaps emerge                        |
 | **Contents**     | Goal, surfaces, state plan, risks, out-of-scope | Specific defects, each small enough to verify  |
 | **Answers**      | "What are we building, and why this shape?"     | "What exactly is left before we ship?"         |
 | **Lifetime**     | Lives and is updated through the build          | Burns down to zero, then is archived           |

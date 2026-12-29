@@ -2,7 +2,7 @@
 id: ai-output-is-untrusted-code
 title: AI Output Is Untrusted Code
 summary: When an agent generates code that runs (tool calls, file edits, shell commands, API requests), treat it like input from the public internet. Constrain it, validate it, and never execute it without intent.
-version: 0.1.4
+version: 0.1.5
 category: security
 audience:
   - novice-builder
@@ -77,7 +77,7 @@ You can claim this principle if all of the following hold:
 
 3. **Secrets are not in the agent's reach during normal operation.** The agent does not have ambient access to `.env` (the local file where an app's secret keys and environment settings are often kept), the production database, or your cloud account. If it needs them for a specific task, the access is scoped, time-bound, and named.
 
-4. **The agent's tool list is enumerable.** You can name every tool the agent can call and what each one does — the tool's permission settings and its list of connected MCP servers are where to look. "Whatever the IDE supports" is not an answer.
+4. **The agent's tool list is enumerable.** You can name every tool the agent can call and what each one does — the tool's permission settings and its list of connected MCP servers are where to look. "Whatever the IDE supports" is not an answer. Follow each tool one step further. Which accounts can it reach with inherited credentials? Which subprocesses and connected services can it invoke? A single build command may also publish a package. Record the effective reach without copying secret values.
 
 5. **A failed agent action is logged.** If the agent tried to do something it wasn't allowed to do, there is a record — at minimum the session transcript, and the logs of any hooks you add. You learn from refusals, not just from successes.
 

@@ -2,9 +2,7 @@
 eyebrow: MCP
 headline: Give your agent the ContextQB playbook.
 subhead: >-
-  Add the ContextQB MCP to any MCP-aware agent tool. Your agent gets access to
-  every guide, briefing, principle, playbook, audit, prompt and reference table
-  on this site, addressable by URI.
+  Connect a supported client to the library. Check which tools and resources the client exposes and what it actually retrieves.
 meta_title: "ContextQB MCP: Guides and Playbooks for Your AI Agent"
 meta_description: "Connect your AI coding agent to ContextQB through MCP. Retrieve practical guides, principles, playbooks, audits and prompts inside your workflow."
 
@@ -30,7 +28,9 @@ contextqb://briefings/<id>
 contextqb://references/<group>
 ```
 
-It also exposes tools that return structured Markdown:
+**Check one result.** A client can call the tool `get_playbook` with the ID `feature-planning`. A client with resource support can instead read `contextqb://playbooks/feature-planning`. Inspect the operation and returned text. Compare the planning rule with the maintained source and check the revision if available. A displayed address alone does not demonstrate a read.
+
+The server also exposes tools that return structured Markdown:
 
 - `list_principles` / `get_principle`
 - `list_playbooks` / `get_playbook`
@@ -170,7 +170,7 @@ Expect a Markdown report with the audit's ten sections, from an executive summar
 
 > Use the ContextQB MCP. Get the playbook with id `feature-planning` and follow it to plan the first feature of the app I describe below. Do not write any code. [Who the app is for, and the one thing it must do first.]
 
-Expect a written plan in the playbook's seven sections, and no code. Even before there is any app code, your project folder may already hold files such as a README or `AGENTS.md`. Every file path the plan names should either already exist or be marked NEW, and you can ask the agent to confirm that it checked each one. Check that its goal describes what you meant in your own words. If you can't yet say who the app is for and what it must do first, start with [The Mental Model of Your App](contextqb://guides/the-mental-model-of-your-app).
+Expect a written brief for a reversible trial or seven sections for consequential work, and no code. Even before there is any app code, your project folder may already hold files such as a README or `AGENTS.md`. Every file path the plan names should either already exist or be marked NEW, and you can ask the agent to confirm that it checked each one. Check that its goal describes what you meant in your own words. If you can't yet say who the app is for and what it must do first, start with [The Mental Model of Your App](contextqb://guides/the-mental-model-of-your-app).
 
 **Your app has no screens**, such as a command-line tool, a background service or an MCP server. The UI audit does not fit. Use the planning prompt above for your next feature, or ask the agent to call `list_audits` and choose an audit that matches, for example `backend-architecture` for a service or `mcp-project` for an MCP server.
 

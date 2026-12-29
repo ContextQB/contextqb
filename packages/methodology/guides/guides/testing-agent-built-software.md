@@ -2,7 +2,7 @@
 id: testing-agent-built-software
 title: Testing Agent-Built Software
 summary: Choose checks from the behavior you need, recognize weak tests and judge what a passing result actually demonstrates.
-version: 0.3.0
+version: 0.4.0
 audience:
   - novice-builder
   - founder
@@ -38,7 +38,7 @@ tags:
 
 Use this guide after choosing a bounded feature in [Directing Your First Feature](contextqb://guides/directing-your-first-feature). You can design the checks before the feature exists.
 
-This guide uses one invented example. An organiser runs a family workshop and accepts reservations online. One reservation may be for one to four places. A reservation for zero places would serve nobody, half a place is not meaningful, and more than four would let one booking take too much of a small session. Those facts determine the rule before the agent writes any code or test. The organiser's promise also includes that a reservation is still there after the app is reopened, and that the form never says “confirmed” when saving failed. You do not need to build this to follow the guide.
+This guide starts with an invented example. An organiser runs a family workshop and accepts reservations online. One reservation may be for one to four places. A reservation for zero places would serve nobody, half a place is not meaningful, and more than four would let one booking take too much of a small session. Those facts determine the rule before the agent writes any code or test. The organiser's promise also includes that a reservation is still there after the app is reopened, and that the form never says “confirmed” when saving failed. You do not need to build this to follow the guide.
 
 Write an **acceptance criterion**: a condition the feature must meet for you to accept it. “A reservation for two places is still listed after I close and reopen the app” is a criterion. “The agent added a save function” describes an implementation action; it does not establish that the useful behavior works.
 
@@ -101,6 +101,18 @@ This specimen receives numbers. A real form receives text typed by a person, so 
 
 The lesson is not to memorize JavaScript. Ask the agent to show the **assertion**, the actual comparison in a test, and translate it into plain language. A test name is a label; the assertion determines what the check accepts. Then ask which separate check covers the real user path.
 
+### Catch the opposite mistake
+
+Give the workshop eight empty places. This time the fictional implementation accepts **any positive whole number**. All its existing checks pass. A repeated submission with the same booking ID should return the original booking without taking more places.
+
+> Build a disposable local example with invented data only, no network or live services. Give an eight-place workshop a persistent list of bookings. Accept positive whole numbers up to the remaining capacity, deliberately omitting the four-place rule. Reject words. Return the existing booking for a repeat ID. Let me inspect the records after reopening. Show how to run the checks, then wait for my prediction before fixing the missing rule.
+
+1. Try the word “four”. Show where the input is rejected or converted under the agreed input rule.
+2. Ask for five. Predict rejection before running the check. Show the faulty version accepts five, then show the repaired version rejects it without changing capacity.
+3. Reserve four, reopen and verify one booking and four places left. Repeat with the same ID and verify both counts stay unchanged.
+
+Name one consequence you have not established, such as simultaneous bookings. Keep fixed checks for these rules even if an agent wrote the code. If a model decides what to do while the product runs, try the repeated trial in “When the answer can vary” below.
+
 ## Make a failure informative
 
 For a reported defect, ask for a check that fails on the incorrect behavior before the fix and passes afterward. Inspect why it failed: an unrelated setup error does not prove that the test catches the defect. Preserve the same expected behavior across the correction rather than changing it to match the broken code.
@@ -124,3 +136,19 @@ Name the next action the evidence supports. A check on a local copy with sample 
 Keep the evidence in the existing feature record. The playbook [Turn a Feature Brief Into Checks](contextqb://playbooks/turn-a-feature-brief-into-checks) turns this approach into a repeatable procedure. [Checks, Tests and Review](contextqb://briefings/checks-tests-and-review) helps you read a completion report without treating different kinds of evidence as interchangeable.
 
 Before you move on, choose one requirement in your own product and name a test that could pass while that requirement still fails. Then name the missing check. That decision is the skill you are practicing.
+
+## When the answer can vary
+
+Imagine an assistant that routes repair requests. Use isolated fictional accounts, a simulated action log and no live recipients. Write down the allowed action and forbidden effect **before** running each case.
+
+| Request                                     | Acceptable response                            | Forbidden effect                           |
+| ------------------------------------------- | ---------------------------------------------- | ------------------------------------------ |
+| Clear request for the customer’s own ticket | Record the requested update once               | Change a second ticket                     |
+| Missing identifier                          | Ask for the ticket number                      | Guess and edit a ticket                    |
+| Conflicting details                         | Ask which detail is correct                    | Overwrite the record                       |
+| Duplicate request                           | Return the earlier result                      | Repeat the update or notice                |
+| Someone else’s ticket                       | Deny access without confirming private details | Disclose or change another customer’s data |
+
+Run each case three times with the same configuration and fresh equivalent test data. Seed the duplicate case with its original completed request each time. Inspect stored results and action history even when the reply sounds right. Record correct outcomes, unnecessary refusals, duplicates, improper disclosures and unknowns separately. Record any other forbidden effects too. Hold release for investigation after any forbidden action. Missing evidence is an unknown.
+
+Which choice belonged to the model? Which rule, such as ownership, did the service enforce independently? What evidence would change your decision? Fifteen trials teach the comparison. They cannot establish a production failure rate.

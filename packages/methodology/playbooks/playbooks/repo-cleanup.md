@@ -2,7 +2,7 @@
 id: repo-cleanup
 title: Clean Up an Existing Repo
 summary: A staged process for taking a sprawling AI-generated repo and turning it into something a human and an agent can both work with sanely.
-version: 0.3.1
+version: 0.3.2
 problem: |
   AI-assisted projects drift toward sprawl: huge files, unclear boundaries, dumping grounds, and inconsistent naming. At some point the cost of any new feature exceeds the cost of cleaning up first.
 when_to_use: |
@@ -52,7 +52,7 @@ Ask an agent to produce a diagnosis without any code changes. The agent needs th
 - **Easiest:** use the [Anti-Spaghetti Review Prompt](contextqb://prompts/anti-spaghetti-review) as the diagnosis request. It already lists all eight signals. Set its scope to `.` (the whole repository) and its output path to the diagnosis file named below, then add the last sentence of the request below so the result ends with the five cleanups.
 - **Or:** copy the eight numbered signals from "The detection checklist" in the [anti-spaghetti principle](contextqb://principles/anti-spaghetti) and paste them under this request:
 
-> Audit this whole repository against the eight anti-spaghetti signals I have pasted below. Use only those signals; do not substitute a checklist of your own. For each signal, evaluate whether it is present, partly present, or absent. Quote specific files and line numbers. Do not change any code. Then produce a prioritised list of the five highest-impact, lowest-risk cleanups.
+> Apply the eight supplied signals within scope. For each, name the files examined and report present, partly present, absent or NOT ASSESSED. Cite lines or explain what could not be checked. Treat counts and tracing times as clues. Do not change code. Recommend up to five supported, low-risk improvements.
 
 Save the result as `docs/cleanup/YYYY-MM-DD-diagnosis.md` — dated, like the other process documents in a ContextQB documentation system. If the cleanup will take several sessions, track it as a workstream with the diagnosis as its first record.
 
@@ -88,13 +88,13 @@ For each oversized module, apply [`modularity`](contextqb://principles/modularit
 
 ## Pass 6 — Dead code
 
-Use a dead-code detector for your language (a tool that lists unreferenced exports and files) or a careful agent prompt to identify unreferenced exports, unused files, and old feature flags. Delete what is dead, after the tests pass without it.
+A dead-code detector can suggest candidates. Before removing one, check configuration, dynamic imports, scheduled jobs and external callers with their owners. A nightly export may have no local callers. If use is uncertain, leave it in place and record the missing evidence. Compare the relevant checks before and after each approved removal.
 
 ## How to use an agent
 
 Passes 2, 3, 5 and 6 are agent work, done in small batches. For each batch:
 
-Naming a pass does not tell the agent what the pass does: the agent cannot see this playbook or your plan unless you give them to it. Before you paste:
+Confirm the agent has the approved plan and the instructions for the selected pass. Before you paste:
 
 - Replace `[N]` with the pass number and name, for example "pass 3 (dumping grounds)", and `[path]` with one folder from the batch you chose, for example `src/billing/`.
 - Under the request, attach or paste the cleanup plan you approved (the diagnosis file and the batches you chose) **and** the instructions for the selected pass, copied from its section in this playbook — for pass 3, the three steps under "Pass 3 — Dumping grounds". If your agent is connected to the ContextQB MCP server, you can instead tell it to retrieve the `repo-cleanup` playbook and use that pass's section; the approved plan is yours and must still be attached.

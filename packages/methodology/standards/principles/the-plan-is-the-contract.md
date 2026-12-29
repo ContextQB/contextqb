@@ -2,7 +2,7 @@
 id: the-plan-is-the-contract
 title: The Plan Is the Contract
 summary: A plan that nobody verifies against is fiction. When an agent executes a plan, the plan is the contract — each batch of work (a tranche) is checked against it, divergences are deliberate amendments, and "done" means the plan's own sections say so.
-version: 0.4.0
+version: 0.4.1
 category: orchestration
 audience:
   - novice-builder
@@ -64,6 +64,8 @@ A plan without those properties is a prompt with delusions.
 
 The contract's size follows the consequences ([Match Rigor to Consequences](contextqb://principles/match-rigor-to-consequences)). For an authorized change that is easy to undo, where a mistake could not meaningfully harm the behavior people depend on, a short brief is the whole contract: the outcome, the boundary and one check that could show it failed. A clear request can serve as that brief, and the authorization already given carries it unless the project's rules call for a separate approval. Work with more at stake gets the full plan, its written approval and the governed checking described below. Either way, the contract is checked against what was actually built.
 
+**What can the executor decide?** Choose local variable names, arrange private helper code or adjust test fixtures within the agreed design and permissions. Reopen the plan if a choice changes a promise, needs wider permission, creates a material risk or changes an accepted check. Pause that part while the owner decides. Continue unaffected work within scope.
+
 ## Why it matters in agentic dev specifically
 
 Agents are brilliant executors and unreliable accountants. Left alone with an approved plan, three failure modes show up in almost every long build:
@@ -105,7 +107,7 @@ The plan is not a rule against learning. It is how the product promise survives 
 
 In code-heavy work the same thing happens with technical constraints. For example, the plan puts a step in one part of the app and the framework turns out to require it somewhere else. The response is the same.
 
-The move is: stop, revise the affected sections on the record (strike through the old line; log the reason), re-approve, resume. The move that kills projects is silently rolling forward — then the plan describes a system that was never built, and every future session reads fiction as truth.
+Pause affected work. Record the proposed change and reason alongside the current rule. After approval put the new rule first and label the previous rule superseded. Resume against the approved version.
 
 ## Signals you're getting this wrong
 
@@ -134,7 +136,7 @@ You can claim this principle if all of the following hold:
 
 **Match Rigor to Consequences** — Decides how large the contract needs to be. A label change and a data migration both have a contract, and only one needs the full plan and governed loop.
 
-**Append, Don't Overwrite** — Plan revisions preserve the trail: strikethrough for the old line, a log entry for the reason. The contract's history is part of the contract.
+**Append, Don't Overwrite** — Plan revisions preserve the trail: the current rule first, the earlier rule labelled superseded, a log entry for the reason. The contract's history is part of the contract.
 
 ## See also
 
