@@ -1,4 +1,39 @@
 ---
+pitch: "Keep your AI agents on task."
+pitch_intro: "You set the goal. ContextQB gives you and your agents a shared playbook to plan the work, stay in scope, and check the result."
+example_link: "See how it works"
+quick_label: "One-click install"
+reinstall_warning: "Already connected? Skip setup. Reinstalling in Cursor or VS Code replaces your saved connection settings."
+starting_heading: "Where are you starting?"
+example_heading: "Give your agent a clear brief."
+example_intro: "Two students want the last seat in a pottery class. Try these three prompts to keep your agent focused on preventing double bookings."
+example_action: "Try this with your own idea"
+example_href: "/playbooks/turn-a-feature-brief-into-checks/"
+library_heading: "Resources for you and your agents"
+starting_points:
+  - title: "I have an idea"
+    body: "Pick one thing your first user needs and turn it into a clear request for AI."
+    action: "Plan your first feature"
+    href: "/guides/directing-your-first-feature/"
+  - title: "I have a prototype"
+    body: "Find out what works, what breaks, and what your AI may have missed."
+    action: "Test your prototype"
+    href: "/guides/testing-agent-built-software/"
+  - title: "I have users"
+    body: "Make changes safely while people rely on the software you’ve shipped."
+    action: "Plan a safe change"
+    href: "/guides/changing-software-without-losing-control/"
+example_steps:
+  - title: "Define"
+    prompt: "Use ContextQB’s feature planning playbook. A student needs to reserve the last seat in a class. What should we decide first?"
+    body: "Your agent can look up the playbook in your coding app and ask about the decisions that affect the booking."
+  - title: "Direct"
+    prompt: "Before writing code, explain how you’ll prevent two students from getting the same seat. Leave payments alone."
+    body: "Give your agent a boundary. Read its plan and ask about anything you can’t explain back."
+  - title: "Check"
+    prompt: "Try booking the last seat from two accounts at the same time. Show me both screens and the saved bookings."
+    body: "Look for one confirmed booking, one clear “class full” message, and exactly one new reservation on file."
+
 eyebrow: Practical AI Building for Everyone
 headline: Turn your ideas and expertise into working products.
 subhead: >-
